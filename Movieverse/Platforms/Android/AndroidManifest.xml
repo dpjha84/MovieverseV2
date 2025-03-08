@@ -4,7 +4,7 @@
           android:versionName="4.0.0"
           package="com.dpjha.moviebuddy"
           android:installLocation="auto">
-	<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>
+	<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35"/>
 	<application android:hardwareAccelerated="true"
                  android:debuggable="true"
                  android:largeHeap="true"
