@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          android:versionCode="400"
+          android:versionName="4.0.0"
+          package="com.dpjha.moviebuddy"
+          android:installLocation="auto">
+	<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>
+	<application android:hardwareAccelerated="true"
+                 android:debuggable="true"
+                 android:largeHeap="true"
+                 android:allowBackup="true"
+                 android:usesCleartextTraffic="true"
+                 android:icon="@mipmap/icon"
+                 android:label="Movieverse"
+                 android:supportsRtl="true"
+                 android:theme="@style/AppTheme">
+		<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
+                   android:value="ca-app-pub-9351754143985661~7563396418"/>
+	</application>
+	<uses-permission android:name="android.permission.INTERNET"/>
+	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+	<uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
+</manifest>

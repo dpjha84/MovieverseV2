@@ -1,0 +1,19 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+             x:Class="Movieverse.CustomControls.SearchControl">
+    <!--<Border
+            StrokeShape="RoundRectangle 30"
+            Background="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource PrimaryDark}}">-->
+        <!--<Border.GestureRecognizers>
+        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=SearchCommand}" />
+    </Border.GestureRecognizers>-->
+        <ImageButton HeightRequest="25"
+               Margin="10" Padding="8"
+               Source="{StaticResource IconSearch}"
+                Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MoviesViewModel}}, Path=SearchCommand}" />
+
+    <!--</Border>-->
+</ContentView>
+
+    

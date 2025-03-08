@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:customControls="clr-namespace:Movieverse.CustomControls"
+             x:Class="Movieverse.CustomControls.MediaDetailOptions"
+             x:Name="this"
+             x:DataType="customControls:MediaDetailOptions">
+    <Border Padding="5"
+           Margin="10"
+           BackgroundColor="{AppThemeBinding Light={StaticResource DarkThemeShade}, Dark={StaticResource DarkThemeShade}}">
+        <HorizontalStackLayout Spacing="20">
+            <VerticalStackLayout>
+                <Border Style="{StaticResource RoundBorderWithImageIcon}">
+                    <ImageButton x:Name="BtnBookmark"
+                                 HeightRequest="22" WidthRequest="22"
+                                 Source="{Binding Source={x:Reference this},Path=WatchlistIconSource}"
+                                 Command="{Binding Source={x:Reference this},Path=AddToWatchlist}" />
+                </Border>
+                <Label x:Name="LblBookmark"
+                       Margin="0,5"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+                       Style="{StaticResource SmallLabel}"
+                       Text="Watchlist" />
+            </VerticalStackLayout>
+            <VerticalStackLayout>
+                <Border Style="{StaticResource RoundBorderWithImageIcon}">
+                    <ImageButton x:Name="BtnHistory"
+                                 HeightRequest="22"
+                                 Source="{Binding Source={x:Reference this},Path=HistoryIconSource}"
+                                 Command="{Binding Source={x:Reference this},Path=AddToHistory}" />
+                </Border>
+                <Label x:Name="LblHistory"
+                       Margin="0,5"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+                       Style="{StaticResource SmallLabel}"
+                       Text="Watched it?" />
+            </VerticalStackLayout>
+            <VerticalStackLayout>
+                <Border
+                    IsVisible="{Binding Source={x:Reference this}, Path=ImdbId, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                       Style="{StaticResource RoundBorderWithImageIcon}">
+                    <ImageButton x:Name="BtnImdb"
+                                Padding="2"
+                                 HeightRequest="22"
+                                 Source="imdb"
+                                 Command="{Binding Source={x:Reference this},Path=GotoImdb}" />
+                </Border>
+                <Label x:Name="LblImdb"
+                       Margin="0,5"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+                       Style="{StaticResource SmallLabel}"
+                       Text="{Binding Source={x:Reference this},Path=ImdbRating}" />
+            </VerticalStackLayout>
+            <VerticalStackLayout>
+                <Border Style="{StaticResource RoundBorderWithImageIcon}">
+                    <ImageButton x:Name="BtnTmdb"
+                                 Padding="2"
+                                 HeightRequest="22"
+                                 Source="tmdb"
+                                 Command="{Binding Source={x:Reference this},Path=GotoTmdb}" />
+                </Border>
+                <Label x:Name="LblTmdb"
+                       Margin="0,5"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+                       Style="{StaticResource SmallLabel}"
+                       Text="{Binding Source={x:Reference this},Path=TmdbRating}" />
+            </VerticalStackLayout>
+
+        </HorizontalStackLayout>
+    </Border>
+</ContentView>

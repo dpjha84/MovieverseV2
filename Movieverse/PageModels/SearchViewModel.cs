@@ -1,0 +1,132 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Movieverse.Models;
+using TMDbLib.Objects.Search;
+
+namespace Movieverse.PageModels;
+
+public partial class SearchViewModel : ObservableObject// : BaseViewModel
+{
+    // private readonly int _searchedMoviesPage = 1;
+    // private readonly int _searchedPersonsPage = 1;
+    // private readonly int _searchedTvShowsPage = 1;
+    private readonly StorageService _storageService;
+
+    private readonly TmdbService _tmdbService;
+    //private IEnumerable<MovieList> _movieLists;
+    [ObservableProperty] private string _searchQuery;
+
+    public SearchViewModel(TmdbService tmdbService, StorageService storageService, IConnectivity connectivity,
+        OClient oClient)
+        //: base(tmdbService, connectivity, oClient, storageService)
+    {
+        _tmdbService = tmdbService;
+        _storageService = storageService;
+        //SearchHistory.AddRange(_storageService.GetSearchHistory());
+    }
+    protected List<MediaList> mediaLists = new();
+    public ObservableRangeCollection<MediaList> MovieListsToDisplay { get; } = new();
+    public ObservableRangeCollection<WatchableVisualMedia> SearchedMovies { get; } = new();
+    public ObservableRangeCollection<WatchableVisualMedia> SearchedTvShows { get; } = new();
+
+    public ObservableRangeCollection<WatchableVisualMedia> SearchedPersons { get; } = new();
+    public ObservableRangeCollection<WatchableVisualMedia> SearchHistory { get; } = new();
+
+    //protected override async Task FillMediaLists()
+    //{
+    //    if (string.IsNullOrWhiteSpace(SearchQuery))
+    //    {
+    //        await base.FillMediaLists();
+    //        return;
+    //    }
+
+    //    var data = await _tmdbService.SearchMovies(SearchQuery);
+    //    var m = data.Results.OfType<SearchMovie>();
+    //    mediaLists = new List<MediaList>
+    //    {
+    //        new()
+    //        {
+    //            Title = "Movies",
+    //            Items = data.Results.OfType<SearchMovie>().ToMediaList(),
+    //            Container = SearchedMovies
+    //        },
+    //        new()
+    //        {
+    //            Title = "TV Shows",
+    //            Items = data.Results.OfType<SearchTv>().ToMediaList(),
+    //            Container = SearchedTvShows
+    //        },
+    //        new()
+    //        {
+    //            Title = "People",
+    //            Items = data.Results.OfType<SearchPerson>().ToMediaList(),
+    //            Container = SearchedPersons
+    //        }
+    //    };
+    //    await base.FillMediaLists();
+    //}
+
+    private void ResetLists()
+    {
+        //base.ResetLists();
+        SearchedMovies.Clear();
+        SearchedTvShows.Clear();
+        SearchedPersons.Clear();
+    }
+
+    [RelayCommand]
+    public async Task PerformSearch(string query)
+    {
+        SearchQuery = query;
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+	        await FillMediaLists();
+	        SentryHelper.Send(() => SentrySdk.CaptureMessage($"PerformSearch query: {query}"));
+        });
+    }
+    [RelayCommand]
+    private async Task Back()
+    {
+        await Shell.Current.GoToAsync("..", true);
+    }
+
+    private async Task FillMediaLists()
+    {
+        if (string.IsNullOrWhiteSpace(SearchQuery))
+        {
+            //await base.FillMediaLists();
+            return;
+        }
+
+        ResetLists();
+        var data = await _tmdbService.SearchMovies(SearchQuery);
+        var m = data.Results.OfType<SearchMovie>();
+        mediaLists = new List<MediaList>
+        {
+            new()
+            {
+                Title = "Movies",
+                Items = data.Results.OfType<SearchMovie>().ToMediaList(),
+                Container = SearchedMovies
+            },
+            new()
+            {
+                Title = "TV Shows",
+                Items = data.Results.OfType<SearchTv>().ToMediaList(),
+                Container = SearchedTvShows
+            },
+            new()
+            {
+                Title = "People",
+                Items = data.Results.OfType<SearchPerson>().ToMediaList(),
+                Container = SearchedPersons
+            }
+        };
+
+        MovieListsToDisplay.AddRange(mediaLists);
+        foreach (var list in MovieListsToDisplay)
+            if (list.Items != null)
+                list.Container.AddRange(list.Items);
+        //await base.FillMediaLists();
+    }
+}
