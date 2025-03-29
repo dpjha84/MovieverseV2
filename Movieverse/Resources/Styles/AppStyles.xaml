@@ -78,6 +78,21 @@
                      FontFamily="{x:Static f:FluentUI.FontFamily}"
                      Color="{AppThemeBinding Light={StaticResource LightOnDarkBackground}, Dark={StaticResource LightOnDarkBackground}}"
                      Size="{StaticResource IconSize}" />
+    <FontImageSource x:Key="IconUser"
+                 Glyph="{x:Static f:FluentUI.person_24_regular}"
+                 FontFamily="{x:Static f:FluentUI.FontFamily}"
+                 Color="{AppThemeBinding Light={StaticResource LightOnDarkBackground}, Dark={StaticResource LightOnDarkBackground}}"
+                 Size="{StaticResource IconSize}" />
+    <FontImageSource x:Key="IconCheck"
+                 Glyph="{x:Static f:FluentUI.checkmark_circle_24_regular}"
+                 FontFamily="{x:Static f:FluentUI.FontFamily}"
+                 Color="{AppThemeBinding Light={StaticResource LightOnDarkBackground}, Dark={StaticResource LightOnDarkBackground}}"
+                 Size="{StaticResource IconSize}" />
+    <FontImageSource x:Key="IconSettings"
+             Glyph="{x:Static f:FluentUI.settings_24_regular}"
+             FontFamily="{x:Static f:FluentUI.FontFamily}"
+             Color="{AppThemeBinding Light={StaticResource LightOnDarkBackground}, Dark={StaticResource LightOnDarkBackground}}"
+             Size="{StaticResource IconSize}" />
 
     <FontImageSource x:Key="IconProjects"
                      Glyph="{x:Static f:FluentUI.list_24_regular}"
@@ -125,6 +140,16 @@
                 FontFamily="{x:Static f:FluentUI.FontFamily}"
                 Color="{AppThemeBinding Light={StaticResource LightOnDarkBackground}, Dark={StaticResource LightOnDarkBackground}}"
                 Size="{StaticResource size240}" />
+        <FontImageSource x:Key="IconPlay"
+            Glyph="{x:Static f:FluentUI.play_24_regular}"
+            FontFamily="{x:Static f:FluentUI.FontFamily}"
+            Color="{StaticResource LightOnDarkBackground}"
+            Size="{StaticResource size240}" />
+        <FontImageSource x:Key="IconMore"
+            Glyph="{x:Static f:FluentUI.arrow_right_24_regular}"
+            FontFamily="{x:Static f:FluentUI.FontFamily}"
+            Color="{StaticResource LightOnDarkBackground}"
+            Size="{StaticResource size240}" />
 
     <Style TargetType="Label">
         <Setter Property="TextColor"

@@ -13,10 +13,23 @@
              x:Name="shelltab_0">
             <ShellContent ContentTemplate="{DataTemplate pages:MainPage}" />
         </Tab>
-        <Tab Title="Watchlist"
-             Icon="{StaticResource IconWatchlist}"
+        <Tab Title="Your data"
+             Icon="{StaticResource IconUser}"
              x:Name="shelltab_1">
-            <ShellContent ContentTemplate="{DataTemplate pages:MainPage}" />
+            <ShellContent Title="Watchlist"
+                          Icon="{StaticResource IconWatchlist}"
+                          ContentTemplate="{DataTemplate pages:WatchlistPage}" />
+            <ShellContent Title="History"
+                          Icon="tv"
+                          ContentTemplate="{DataTemplate pages:HistoryPage}" />
+            <ShellContent Title="Favorite People"
+                          Icon="tv"
+                          ContentTemplate="{DataTemplate pages:FavoritePeoplePage}" />
+        </Tab>
+        <Tab Title="Settings"
+             Icon="{StaticResource IconSettings}"
+             x:Name="shelltab_2">
+            <ShellContent ContentTemplate="{DataTemplate pages:SettingsPage}" />    
         </Tab>
         <!--<Tab Title="Discover"
              Icon="discover"

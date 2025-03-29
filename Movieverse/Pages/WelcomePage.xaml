@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+             xmlns:models="clr-namespace:Movieverse.Models"
+             x:Class="Movieverse.Pages.WelcomePage"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             x:DataType="viewModels:IntroScreenViewModel"
+             Title="IntroScreenView">
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+    <Grid Margin="20" ColumnDefinitions="*,2*,*" RowDefinitions="*,2*,3*">
+        <Image Source="icon1" Grid.Column="1" Grid.Row="1"
+               Aspect="AspectFit"  VerticalOptions="Start" HorizontalOptions="Center" />
+
+        <Label Grid.Row="1"
+               Text="Movieverse" HorizontalOptions="Center" VerticalOptions="Center"
+                   Style="{StaticResource BoldLargeLabel}"
+                   FontAttributes="Bold"
+                   Grid.ColumnSpan="3" />
+
+            <Label Grid.Row="2"
+                   Text="Discover, track and Enjoy: Your ultimate Movie and TV shows Tracker"
+                   HorizontalOptions="Center"
+                   Style="{StaticResource MediumLabel}"
+                   FontAttributes="Bold"
+                   Grid.ColumnSpan="3" />
+
+        <Button Text="Get started" TextColor="Black" FontAttributes="Bold" Grid.Row="2" Grid.ColumnSpan="3" Clicked="Button_OnClicked" VerticalOptions="End" Margin="10"></Button>
+    </Grid>
+        
+</ContentPage>

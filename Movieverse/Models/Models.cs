@@ -227,7 +227,6 @@ public class SeriesDetailPageMedia : WatchableVisualMedia
 public class MovieDetailPageMedia : WatchableVisualMedia
 {
     public string OriginalLanguage { get; set; }
-    public string Backdrop { get; set; }
     public string ReleaseYear { get; set; }
     public List<Genre> Genres { get; set; }
     public string Tagline { get; set; }
@@ -241,9 +240,7 @@ public class MovieDetailPageMedia : WatchableVisualMedia
     public string ReleaseDate { get; set; }
 
     //public string TmdbRating { get; set; }
-    public string Image { get; set; }
     public string GenreText { get; set; }
-    public bool ContainsTrailer { get; set; }
     public IEnumerable<WatchableVisualMedia> Cast { get; set; }
     public IEnumerable<WatchableVisualMedia> Similar { get; set; }
     public IEnumerable<WatchableVisualMedia> Trailers { get; set; }

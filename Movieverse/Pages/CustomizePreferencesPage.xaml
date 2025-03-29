@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+             xmlns:models="clr-namespace:Movieverse.Models"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="Movieverse.Pages.CustomizePreferencesPage"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             x:DataType="viewModels:PreferencesViewModel"
+             Title="IntroScreenView">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing"
+                                        Command="{Binding RefreshCommand}" />
+    </ContentPage.Behaviors>
+
+        <Grid>
+    <VerticalStackLayout Spacing="30"
+          Margin="10,0,10,10">
+        <Label VerticalTextAlignment="Start"
+               Style="{StaticResource BoldLargeLabel}"
+               Text="Customize Preferences" />
+        <CollectionView ItemsSource="{Binding Settings}">
+            <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="viewModels:SettingsItem">
+                        <Border Background="Transparent" Margin="0,10">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                Command="{Binding x:DataType='viewModels:SettingsPageModel', Source={RelativeSource AncestorType={x:Type viewModels:SettingsPageModel}}, Path=ItemSelectedCommand}"
+                CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Margin="0">
+                                <Label Text="{Binding Name}" Style="{StaticResource MediumLabel}"
+                   TextColor="{StaticResource LabelTextDark}" />
+                                <Label Text="{Binding Value}" Style="{StaticResource SmallLabel}" TextColor="Gray" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+    </CollectionView>
+    </VerticalStackLayout>
+        <Button TextColor="Black" FontAttributes="Bold" Margin="20" Text="Continue" Clicked="Button_OnClicked"
+            VerticalOptions="End"></Button>
+    
+        </Grid>
+</ContentPage>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Movieverse.Pages.VideoPage"
+             xmlns:viewmodels="clr-namespace:Movieverse.PageModels"
+             Title=""
+             x:DataType="viewmodels:FullScreenImagePageModel"
+             Shell.TabBarIsVisible="False"
+             Shell.NavBarIsVisible="False"
+             Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
+             Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+             NavigationPage.HasBackButton="False">
+    <WebView Loaded="Wv_OnLoaded" />
+</ContentPage>

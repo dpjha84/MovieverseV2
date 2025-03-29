@@ -1,18 +1,15 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.Platform;
-using Movieverse.Caching;
 using Movieverse.Models;
-using Movieverse.Pages;
 //using Plugin.MauiMTAdmob;
 using System.Diagnostics;
-using TMDbLib.Objects.Movies;
 using TMDbLib.Objects.Search;
 using TMDbLib.Objects.TvShows;
 
 //using Sentry;
 
-namespace Movieverse.ViewModels;
+namespace Movieverse.PageModels;
 
 public class PageParams
 {
@@ -34,13 +31,13 @@ public class EpPageParams
 
 public abstract partial class BasePageModel : ObservableObject
 {
-    private static bool _preFetching;
-    private static bool _done;
     protected readonly IConnectivity connectivity;
     protected readonly OClient oClient;
     protected readonly StorageService _storageService;
 
     protected readonly TmdbService tmdbService;
+    protected bool _dataLoaded;
+    protected bool _isNavigatedTo;
 
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsNotBusy))]
     private bool _isBusy;
@@ -57,7 +54,7 @@ public abstract partial class BasePageModel : ObservableObject
     [ObservableProperty] private int _tvShowId;
 
 
-	protected List<MediaList> mediaLists = new();
+    protected List<MediaList> mediaLists = new();
     protected Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>> pageToDataMapping;
 
     protected BasePageModel()
@@ -75,11 +72,11 @@ public abstract partial class BasePageModel : ObservableObject
     public bool IsNotBusy => !IsBusy;
     public ObservableRangeCollection<MediaList> MovieListsToDisplay { get; } = new();
 
-    [RelayCommand]
-    private async Task Search()
-    {
-        await Shell.Current.GoToAsync(nameof(TestPage));
-    }
+    //[RelayCommand]
+    //private async Task Search()
+    //{
+    //    await Shell.Current.GoToAsync(nameof(TestPage));
+    //}
 
     protected virtual void ResetLists()
     {
@@ -87,14 +84,14 @@ public abstract partial class BasePageModel : ObservableObject
         MovieListsToDisplay.Clear();
     }
 
-    protected virtual Task FillMediaLists()
-    {
-        return Task.FromResult(mediaLists);
-    }
+    //protected virtual Task FillMediaLists()
+    //{
+    //    return Task.FromResult(mediaLists);
+    //}
 
-    protected virtual async Task LoadData()
-    {
-    }
+    //protected virtual async Task LoadData()
+    //{
+    //}
 
     
   //  [RelayCommand]
@@ -179,30 +176,30 @@ public abstract partial class BasePageModel : ObservableObject
         await Shell.Current.GoToAsync("..", true);
     }
 
-    //[RelayCommand]
-    //private async Task OpenDiscoverItem(WatchableVisualMedia item)
-    //{
-    //    try
-    //    {
-            
-    //        if(item.Name == "Trailers")
-    //        {
-	   //         IsBusy = true;
-				//await Shell.Current.GoToAsync(nameof(TrailersPage));
-    //            return;
-    //        }
-    //        var data = await tmdbService.DiscoverMoviesAsync(genreId: item.Id);
-    //        // convert data to ObservableRangeCollection
-    //        var container = new ObservableRangeCollection<WatchableVisualMedia>(data);
-    //        await Shell.Current.GoToAsync(nameof(ItemsPage), true, new Dictionary<string, object> { { "Items", container} });
-    //    }
-    //    finally
-    //    {
-    //        IsBusy = false;
-    //    }
-    //}
+    [RelayCommand]
+    private async Task OpenDiscoverItem(WatchableVisualMedia item)
+    {
+        try
+        {
 
-	[RelayCommand]
+            if (item.Name == "Trailers")
+            {
+                IsBusy = true;
+                await Shell.Current.GoToAsync(nameof(TrailersPage));
+                return;
+            }
+            var data = await tmdbService.DiscoverMoviesAsync(genreId: item.Id);
+            // convert data to ObservableRangeCollection
+            var container = new ObservableRangeCollection<WatchableVisualMedia>(data);
+            await Shell.Current.GoToAsync(nameof(ItemsPage), true, new Dictionary<string, object> { { "Items", container } });
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
     private async Task Home()
     {
 	    await Shell.Current.Navigation.PopToRootAsync(true);
@@ -216,26 +213,26 @@ public abstract partial class BasePageModel : ObservableObject
         return null;
     }
 
-    //[RelayCommand]
-    //private async Task GoToPage(string page)
-    //{
-    //    if (IsBusy || string.IsNullOrWhiteSpace(page))
-    //        return;
-    //    //IsBusy = true;
-    //    try
-    //    {
-    //        var queryParams = GetPageParameters(page);
-    //        //SentryHelper.Send(() => SentrySdk.CaptureMessage($"GoToPage: {GetType()} {page}"));
-    //        if (queryParams == null)
-    //            await Shell.Current.GoToAsync(page, true);
-    //        else
-    //            await Shell.Current.GoToAsync(nameof(ItemsPage), true, queryParams);
-    //    }
-    //    finally
-    //    {
-    //        //IsBusy = false;
-    //    }
-    //}
+    [RelayCommand]
+    private async Task GoToPage(string page)
+    {
+        if (IsBusy || string.IsNullOrWhiteSpace(page))
+            return;
+        IsBusy = true;
+        try
+        {
+            var queryParams = GetPageParameters(page);
+            //SentryHelper.Send(() => SentrySdk.CaptureMessage($"GoToPage: {GetType()} {page}"));
+            if (queryParams == null)
+                await Shell.Current.GoToAsync(page, true);
+            else
+                await Shell.Current.GoToAsync(nameof(ItemsPage), true, queryParams);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     //[RelayCommand]
     //private async Task GoToImagesPage(MediaList list)
@@ -276,63 +273,63 @@ public abstract partial class BasePageModel : ObservableObject
 
 			switch (monkey.MediaType)
             {
-                //case MediaType.Movie:
-                //{
-                //    var media = await tmdbService.GetMovieAsync(monkey.Id);
-                //    await Shell.Current.GoToAsync(nameof(DetailsPage), true, new Dictionary<string, object>
-                //    {
-                //        { nameof(Media), media }
-                //    });
-                //    break;
-                //}
-    //            case MediaType.Tv:
-    //            {
-    //                //var media = await tmdbService.GetSeriesSummary(monkey.Id);
-    //                var media = await tmdbService.GetTvShow(monkey.Id);
+                case MediaType.Movie:
+                    {
+                        var media = await tmdbService.GetMovieAsync(monkey.Id);
+                        await Shell.Current.GoToAsync(nameof(DetailsPage), true, new Dictionary<string, object>
+                    {
+                        { nameof(Media), media }
+                    });
+                        break;
+                    }
+                case MediaType.Tv:
+                    {
+                        //var media = await tmdbService.GetSeriesSummary(monkey.Id);
+                        var media = await tmdbService.GetTvShow(monkey.Id);
 
-    //                await Shell.Current.GoToAsync(nameof(SeriesDetailsPage), true, new Dictionary<string, object>
-    //                {
-    //                    { nameof(Media), media }
-    //                });
-    //                break;
-    //            }
-    //            case MediaType.Season:
-    //            {
-    //                //var media = await tmdbService.GetSeriesSummary(monkey.Id);
-    //                var season = await tmdbService.GetSeason(monkey.Id, monkey.SeasonNumber);
+                        await Shell.Current.GoToAsync(nameof(SeriesDetailsPage), true, new Dictionary<string, object>
+                                {
+                                    { nameof(Media), media }
+                                });
+                        break;
+                    }
+                case MediaType.Season:
+                    {
+                        //var media = await tmdbService.GetSeriesSummary(monkey.Id);
+                        var season = await tmdbService.GetSeason(monkey.Id, monkey.SeasonNumber);
 
-    //                await Shell.Current.GoToAsync(nameof(SeasonDetailsPage), true, new Dictionary<string, object>
-    //                {
-    //                    {
-	   //                     nameof(PageParams), new PageParams
-	   //                     {
-		  //                      Season = season,
-		  //                      SeriesId = monkey.Id,
-		  //                      SeriesName = monkey.Name,
-				//				SeriesBackdrop = monkey.Backdrop
-	   //                     }
-    //                    }
-				//	});
-    //                break;
-    //            }
-    //            case MediaType.Episode:
-    //            {
-	   //             //var media = await tmdbService.GetSeriesSummary(monkey.Id);
-	   //             var season = await tmdbService.GetSeason(monkey.SeriesId, monkey.SeasonNumber);
-	   //             //var ep = int.Parse(monkey.Name.Split(' ')[1]);
+                        await Shell.Current.GoToAsync(nameof(SeasonDetailsPage), true, new Dictionary<string, object>
+                                {
+                                    {
+                                     nameof(PageParams), new PageParams
+                                     {
+                                      Season = season,
+                                      SeriesId = monkey.Id,
+                                      SeriesName = monkey.Name,
+                                SeriesBackdrop = monkey.Backdrop
+                                     }
+                                    }
+                    });
+                        break;
+                    }
+                case MediaType.Episode:
+                    {
+                        //var media = await tmdbService.GetSeriesSummary(monkey.Id);
+                        var season = await tmdbService.GetSeason(monkey.SeriesId, monkey.SeasonNumber);
+                        //var ep = int.Parse(monkey.Name.Split(' ')[1]);
 
-				//	await Shell.Current.GoToAsync(nameof(EpisodeDetailsPage), true, new Dictionary<string, object>
-	   //             {
-		  //              { nameof(EpPageParams), new EpPageParams {SeriesId = monkey.SeriesId, SeriesName = monkey.SeriesName, SeasonPosterPath = season.PosterPath, Episode = season.Episodes?.FirstOrDefault(x => x.EpisodeNumber == monkey.EpisodeNumber)} }
-	   //             });
-	   //             break;
-    //            }
-				//case MediaType.People:
-    //                await Shell.Current.GoToAsync(nameof(CastDetailsPage), true, new Dictionary<string, object>
-    //                {
-    //                    { "Person", await tmdbService.GetPersonAsync(monkey.Id) }
-    //                });
-    //                break;
+                        await Shell.Current.GoToAsync(nameof(EpisodeDetailsPage), true, new Dictionary<string, object>
+                             {
+                              { nameof(EpPageParams), new EpPageParams {SeriesId = monkey.SeriesId, SeriesName = monkey.SeriesName, SeasonPosterPath = season.PosterPath, Episode = season.Episodes?.FirstOrDefault(x => x.EpisodeNumber == monkey.EpisodeNumber)} }
+                             });
+                        break;
+                    }
+                case MediaType.People:
+                    await Shell.Current.GoToAsync(nameof(CastDetailsPage), true, new Dictionary<string, object>
+                                {
+                                    { "Person", await tmdbService.GetPersonAsync(monkey.Id) }
+                                });
+                    break;
                 default:
                     Console.WriteLine("Media type not known");
                     break;
@@ -341,7 +338,7 @@ public abstract partial class BasePageModel : ObservableObject
         catch (Exception ex)
         {
             SentryHelper.SendException(ex);
-            await Shell.Current.DisplayAlert("Something went wrong!", "Please try to open the app again.", "OK");
+            await Shell.Current.DisplayAlert("Something went wrong!", "Please check your internet and try to open the app again.", "OK");
         }
         finally
         {
@@ -389,46 +386,46 @@ public abstract partial class BasePageModel : ObservableObject
     //    }
     //}
 
-    //[RelayCommand]
-    //private async Task ShowVideoById(WatchableVisualMedia video)
-    //{
-    //    if (IsBusy || video == null)
-    //        return;
+    [RelayCommand]
+    private async Task ShowVideoById(WatchableVisualMedia video)
+    {
+        if (IsBusy || video == null)
+            return;
 
-    //    //IsBusy = true;
-    //    try
-    //    {
-    //        //SentryHelper.Send(() => SentrySdk.CaptureMessage($"ShowVideoById: Type:{GetType()} videoId: {video.Id} video name: {video.Name}"));
-    //        await Shell.Current.GoToAsync(nameof(VideoPage), true, new Dictionary<string, object>
-    //        {
-    //            { "ImagePath", video.Name }
-    //        });
-    //    }
-    //    finally
-    //    {
-    //        IsBusy = false;
-    //    }
-    //}
+        //IsBusy = true;
+        try
+        {
+            //SentryHelper.Send(() => SentrySdk.CaptureMessage($"ShowVideoById: Type:{GetType()} videoId: {video.Id} video name: {video.Name}"));
+            await Shell.Current.GoToAsync(nameof(VideoPage), true, new Dictionary<string, object>
+            {
+                { "ImagePath", video.Name }
+            });
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
-    //[RelayCommand]
-    //private async Task ShowImage(VisualMedia media)
-    //{
-    //    if (media?.Name != null || string.IsNullOrWhiteSpace(media?.Image))
-    //        return;
-    //    //IsBusy = true;
-    //    try
-    //    {
-    //        //SentryHelper.Send(() => SentrySdk.CaptureMessage($"ShowImage: {media.Id} {media.Name}"));
-    //        await Shell.Current.GoToAsync(nameof(FullScreenImagesPage), true, new Dictionary<string, object>
-    //        {
-    //            { "Media", Tuple.Create(media, media.Image, MediaType.People) }
-    //        });
-    //    }
-    //    finally
-    //    {
-    //        //IsBusy = false;
-    //    }
-    //}
+    [RelayCommand]
+    private async Task ShowImage(VisualMedia media)
+    {
+        if (media?.Name != null || string.IsNullOrWhiteSpace(media?.Image))
+            return;
+        //IsBusy = true;
+        try
+        {
+            //SentryHelper.Send(() => SentrySdk.CaptureMessage($"ShowImage: {media.Id} {media.Name}"));
+            await Shell.Current.GoToAsync(nameof(FullScreenImagesPage), true, new Dictionary<string, object>
+            {
+                { "Media", Tuple.Create(media, media.Image, MediaType.People) }
+            });
+        }
+        finally
+        {
+            //IsBusy = false;
+        }
+    }
 
     //[RelayCommand]
     //private async Task ShowMovieImage(VisualMedia media)

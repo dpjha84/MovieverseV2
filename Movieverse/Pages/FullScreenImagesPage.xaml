@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:Movieverse.Models"
+             xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+             xmlns:customControls="clr-namespace:Movieverse.CustomControls"
+             xmlns:panCardView="clr-namespace:PanCardView;assembly=PanCardView"
+             xmlns:controls="clr-namespace:PanCardView.Controls;assembly=PanCardView"
+             x:Class="Movieverse.Pages.FullScreenImagesPage"
+             x:DataType="viewModels:FullScreenImagesPageModel"
+             Shell.TabBarIsVisible="False"
+             Shell.NavBarIsVisible="False"
+             Title="">
+    <panCardView:CarouselView
+        ItemsSource="{Binding CastImages}"
+        SelectedIndex="{Binding Index}">
+        <panCardView:CarouselView.ItemTemplate>
+            <DataTemplate x:DataType="models:VisualMedia">
+                <ContentView>
+                    <Border
+                        VerticalOptions="Fill"
+                        HorizontalOptions="Fill"
+                        Padding="0"
+                        BackgroundColor="Black">
+                        <customControls:ZoomImage Source="{Binding Image}" Aspect="AspectFit" />
+                    </Border>
+                </ContentView>
+            </DataTemplate>
+        </panCardView:CarouselView.ItemTemplate>
+
+        <controls:LeftArrowControl IsVisible="False" />
+        <controls:RightArrowControl IsVisible="False" />
+        <controls:IndicatorsControl />
+    </panCardView:CarouselView>
+
+</ContentPage>

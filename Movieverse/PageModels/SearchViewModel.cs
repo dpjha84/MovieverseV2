@@ -5,27 +5,27 @@ using TMDbLib.Objects.Search;
 
 namespace Movieverse.PageModels;
 
-public partial class SearchViewModel : ObservableObject// : BaseViewModel
+public partial class SearchViewModel : BasePageModel
 {
     // private readonly int _searchedMoviesPage = 1;
     // private readonly int _searchedPersonsPage = 1;
     // private readonly int _searchedTvShowsPage = 1;
-    private readonly StorageService _storageService;
+    //private readonly StorageService _storageService;
 
-    private readonly TmdbService _tmdbService;
+    //private readonly TmdbService _tmdbService;
     //private IEnumerable<MovieList> _movieLists;
     [ObservableProperty] private string _searchQuery;
 
     public SearchViewModel(TmdbService tmdbService, StorageService storageService, IConnectivity connectivity,
         OClient oClient)
-        //: base(tmdbService, connectivity, oClient, storageService)
+        : base(tmdbService, connectivity, oClient, storageService)
     {
-        _tmdbService = tmdbService;
-        _storageService = storageService;
+        //_tmdbService = tmdbService;
+        //_storageService = storageService;
         //SearchHistory.AddRange(_storageService.GetSearchHistory());
     }
-    protected List<MediaList> mediaLists = new();
-    public ObservableRangeCollection<MediaList> MovieListsToDisplay { get; } = new();
+    //protected List<MediaList> mediaLists = new();
+    //public ObservableRangeCollection<MediaList> MovieListsToDisplay { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> SearchedMovies { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> SearchedTvShows { get; } = new();
 
@@ -66,29 +66,42 @@ public partial class SearchViewModel : ObservableObject// : BaseViewModel
     //    await base.FillMediaLists();
     //}
 
-    private void ResetLists()
+    protected override void ResetLists()
     {
-        //base.ResetLists();
+        base.ResetLists();
         SearchedMovies.Clear();
         SearchedTvShows.Clear();
         SearchedPersons.Clear();
     }
 
     [RelayCommand]
-    public async Task PerformSearch(string query)
+    private async Task PerformSearch(string query)
     {
-        SearchQuery = query;
-        MainThread.BeginInvokeOnMainThread(async () =>
+        if (IsBusy)
+            return;
+        IsBusy = true;
+        try
         {
-	        await FillMediaLists();
-	        SentryHelper.Send(() => SentrySdk.CaptureMessage($"PerformSearch query: {query}"));
-        });
+            SearchQuery = query;
+            await FillMediaLists();
+            SentryHelper.Send(() => SentrySdk.CaptureMessage($"PerformSearch query: {query}"));
+            //MainThread.BeginInvokeOnMainThread(async () =>
+            //{
+            //    await FillMediaLists();
+            //    SentryHelper.Send(() => SentrySdk.CaptureMessage($"PerformSearch query: {query}"));
+            //});
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
-    [RelayCommand]
-    private async Task Back()
-    {
-        await Shell.Current.GoToAsync("..", true);
-    }
+ 
+    //[RelayCommand]
+    //private async Task Back()
+    //{
+    //    await Shell.Current.GoToAsync("..", true);
+    //}
 
     private async Task FillMediaLists()
     {
@@ -99,7 +112,7 @@ public partial class SearchViewModel : ObservableObject// : BaseViewModel
         }
 
         ResetLists();
-        var data = await _tmdbService.SearchMovies(SearchQuery);
+        var data = await tmdbService.SearchMovies(SearchQuery);
         var m = data.Results.OfType<SearchMovie>();
         mediaLists = new List<MediaList>
         {

@@ -61,7 +61,7 @@ public partial class MediaDetailHeader : ContentView
 
 	public MediaDetailHeader()
     {
-        //InitializeComponent();
+        InitializeComponent();
     }
 
 	public object Media

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+             x:Class="Movieverse.Pages.CastDetailsPage"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:selectors="clr-namespace:Movieverse.Selectors"
+             xmlns:customControls="clr-namespace:Movieverse.CustomControls"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
+             Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+             NavigationPage.HasBackButton="True"
+             x:DataType="viewModels:CastDetailsViewModel">
+    <!--<Shell.TitleView>
+        <Label Margin="0,10,0,0" VerticalTextAlignment="Center" Text="{Binding Person.Name}" Style="{StaticResource BoldLargeLabel}" />
+    </Shell.TitleView>-->
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior
+        EventName="NavigatedTo"
+        Command="{Binding NavigatedToCommand}" />
+        <toolkit:EventToCommandBehavior
+        EventName="NavigatedFrom"
+        Command="{Binding NavigatedFromCommand}" />
+        <toolkit:EventToCommandBehavior
+        EventName="Appearing"                
+        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+    <ContentPage.Resources>
+        <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
+                                               PeopleListTemplate="{StaticResource PeopleListRow}"
+                                               MovieListTemplate="{StaticResource MovieListRow}" />
+    </ContentPage.Resources>
+    <Grid RowDefinitions="0,*"
+          RowSpacing="0"
+          BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}">
+        <RefreshView Grid.Row="1"
+                     Command="{Binding RefreshCommand}"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     RefreshColor="{StaticResource PrimaryDark}">
+            <ContentView>
+                <ScrollView>
+                    <VerticalStackLayout>
+                        <Grid Background="Red" x:Name="Grid" RowDefinitions="250,Auto, Auto, *, Auto">
+                            <Image Aspect="AspectFit"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
+                                   Source="{Binding Image}">
+                                <Image.Clip>
+                                    <EllipseGeometry RadiusX="75"
+                                                     RadiusY="75"
+                                                     Center="195,100" />
+                                </Image.Clip>
+                                <Image.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ShowImageCommand}"
+                                                          CommandParameter="{Binding Person}" />
+                                </Image.GestureRecognizers>
+                            </Image>
+                            <Border Style="{StaticResource RoundBorderWithImageIcon}" HorizontalOptions="End"
+                                   VerticalOptions="End" Margin="10">
+                                <ImageButton Padding="5" x:Name="BtnHeart" HeightRequest="20" Source="{Binding FavoriteIconSource}"
+                                             Command="{Binding AddToFavoriteCommand}" />
+                            </Border>
+                            <VerticalStackLayout HorizontalOptions="Fill"
+                                                 Grid.Row="0"
+                                                 VerticalOptions="End"
+                                                 Padding="0,0">
+                                <Label Margin="0,0,0,10" Style="{StaticResource LargeLabel}"
+                                       TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResourceExtension LabelTextDark}}"
+                                       LineBreakMode="WordWrap"
+                                       HorizontalOptions="Center"
+                                       Text="{Binding Person.Name}" />
+                                <Label Margin="0" Style="{StaticResource SmallLabel}"
+                                       TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResourceExtension LabelTextDark}}"
+                                       LineBreakMode="WordWrap"
+                                       HorizontalOptions="Center"
+                                       Text="{Binding BirthDay}" />
+                                <Label Margin="0" Style="{StaticResource SmallLabel}"
+                                       TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResourceExtension LabelTextDark}}"
+                                       LineBreakMode="WordWrap"
+                                       HorizontalOptions="Center"
+                                       Text="{Binding Person.PlaceOfBirth}" />
+                            </VerticalStackLayout>
+                            <customControls:BackButton HorizontalOptions="Start" VerticalOptions="Start"/>
+                        </Grid>
+                        <customControls:AdmobControl />
+                        <Grid ColumnDefinitions="10,*"
+                              Padding="10, 10,10,0"
+                              RowDefinitions="40" BackgroundColor="Transparent">
+                            <BoxView HorizontalOptions="Start"
+                                     BackgroundColor="{StaticResource PrimaryDark}"
+                                     WidthRequest="2" />
+                            <Label FontAttributes="Bold" Grid.Column="1"
+                                   TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+                                   Text="Bio"
+                                   Style="{StaticResource MediumLabel}"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                        <Label Style="{StaticResource MediumLabel}"
+                               Margin="10,0"
+                               LineBreakMode="WordWrap"
+                               HorizontalOptions="Center"
+                               Text="{Binding Person.Biography }"
+                               TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResourceExtension LabelTextDark}}" />
+
+                        <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
+                                        ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
+
+                    </VerticalStackLayout>
+                </ScrollView>
+            </ContentView>
+        </RefreshView>
+        <Border Background="LightGray" Grid.RowSpan="2"
+HeightRequest="40"
+WidthRequest="40"
+Padding="5"
+IsVisible="{Binding IsBusy}"
+StrokeShape="RoundRectangle 30">
+            <ActivityIndicator Style="{StaticResource Loading}"
+               IsRunning="{Binding IsBusy}"
+               IsVisible="{Binding IsBusy}" />
+        </Border>
+    </Grid>
+
+</ContentPage>

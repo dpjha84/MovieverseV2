@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Movieverse.Pages.FullScreenImagePage"
+             xmlns:viewmodels="clr-namespace:Movieverse.PageModels"
+             xmlns:customControls="clr-namespace:Movieverse.CustomControls"
+             Title=""
+             x:DataType="viewmodels:FullScreenImagePageModel"
+             Shell.TabBarIsVisible="False"
+             Shell.NavBarIsVisible="False"
+             Shell.BackgroundColor="{StaticResource DarkBackground}"
+             Shell.ForegroundColor="{StaticResource LabelTextDark}"
+             NavigationPage.HasBackButton="False">
+    <customControls:ZoomImage Source="{Binding ImagePath}"
+                              VerticalOptions="Center"
+                              HorizontalOptions="Center" />
+</ContentPage>

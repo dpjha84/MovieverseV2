@@ -38,6 +38,8 @@ public class TmdbService
     public List<WatchableVisualMedia> TrendingMovies { get; private set; }
     public List<WatchableVisualMedia> NowPlayingMovies { get; private set; }
     public List<WatchableVisualMedia> UpcomingMovies { get; private set; }
+    public List<WatchableVisualMedia> NowPlayingMoviesTrailers { get; private set; }
+    public List<WatchableVisualMedia> UpcomingMoviesTrailers { get; private set; }
     public List<WatchableVisualMedia> TopRatedMovies { get; private set; }
     public List<WatchableVisualMedia> PopularMovies { get; private set; }
     public List<WatchableVisualMedia> PopularPeople { get; private set; }
@@ -64,6 +66,11 @@ public class TmdbService
         PopularTvShows = await GetTvShowsPopularAsync();
         TopRatedTvShows = await GetTvShowsTopRatedAsync();
         Genres = await GetMovieGenresAsync();
+    }
+    public async Task InitTrailers()
+    {
+        NowPlayingMoviesTrailers = await GetNowPlayingTrailersAsync();
+        UpcomingMoviesTrailers = await GetUpcomingTrailersAsync();
     }
 
     public async Task<List<WatchableVisualMedia>> GetTrendingAsync(int page = 1)

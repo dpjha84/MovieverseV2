@@ -156,7 +156,7 @@
     </Style>
 
     <Style TargetType="Label">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{StaticResource White}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontFamily" Value="OpenSansRegular" />
         <Setter Property="FontSize" Value="14" />
@@ -166,7 +166,7 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray600}}" />
+                            <Setter Property="TextColor" Value="{StaticResource Gray600}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -418,7 +418,7 @@
 
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
         <Setter Property="Shell.BackgroundColor" Value="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}" />
-        <Setter Property="Shell.ForegroundColor" Value="{AppThemeBinding Light={StaticResource SecondaryDarkText}, Dark={StaticResource SecondaryDarkText}}" />
+        <Setter Property="Shell.ForegroundColor" Value="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}" />
         <Setter Property="Shell.TitleColor" Value="{AppThemeBinding Light={StaticResource SecondaryDarkText}, Dark={StaticResource SecondaryDarkText}}" />
         <Setter Property="Shell.DisabledColor" Value="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray950}}" />
         <Setter Property="Shell.UnselectedColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray200}}" />
@@ -452,7 +452,7 @@
         <Setter Property="FontFamily"
                 Value="ProductSans" />
         <Setter Property="TextColor"
-                Value="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}" />
+                Value="{StaticResource LabelTextDark}" />
     </Style>
 
     <Style x:Key="MicroLabel"
@@ -466,7 +466,11 @@
     <Style x:Key="TagButton"
            TargetType="Button">
         <Setter Property="Padding"
-                Value="10,5" />
+                Value="10,0" />
+        <Setter Property="FontSize"
+        Value="14" />
+        <Setter Property="HeightRequest"
+        Value="10" />
         <Setter Property="TextColor"
                 Value="{StaticResource LightOnDarkBackground}" />
         <Setter Property="BorderColor"
@@ -479,20 +483,8 @@
                 Value="Center" />
         <Setter Property="VerticalOptions"
                 Value="Center" />
-    </Style>
-    <Style x:Key="AppButton"
-           TargetType="Button"
-           BasedOn="{StaticResource TagButton}">
-        <Setter Property="Padding"
-                Value="10" />
-        <Setter Property="TextColor"
-                Value="{StaticResource LightOnDarkBackground}" />
-        <!--<Setter Property="BackgroundColor"
-                Value="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource AccentDark}}" />-->
-        <Setter Property="BorderColor"
-                Value="{StaticResource LightOnDarkBackground}" />
-        <Setter Property="BorderWidth"
-                Value="1" />
+        <Setter Property="CornerRadius"
+        Value="20" />
     </Style>
     <Style x:Key="RoundBorder"
            TargetType="Border">
@@ -506,11 +498,23 @@
         <Setter Property="Padding"
                 Value="0" />
     </Style>
+    <Style x:Key="Searchbar"
+       TargetType="Border">
+        <Setter Property="Background"
+            Value="{StaticResource DarkSecondaryBackground}" />
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="StrokeShape"
+            Value="RoundRectangle 40" />
+        <!--<Setter Property="WidthRequest" Value="40" />-->
+
+        <Setter Property="Padding"
+            Value="0" />
+    </Style>
     <Style x:Key="RoundBorderWithImageIcon"
            BasedOn="{StaticResource RoundBorder}"
            TargetType="Border">
         <Setter Property="Stroke"
-                Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                Value="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource PrimaryDark}}" />
         <Setter Property="HeightRequest"
                 Value="40" />
         <Setter Property="WidthRequest"
@@ -570,10 +574,10 @@
     </Style>
     <Style x:Key="BorderCardView"
        TargetType="Border">
-        <!--<Setter Property="BackgroundColor"
+        <Setter Property="BackgroundColor"
             Value="#80000000" />
-    <Setter Property="Padding"
-            Value="0" />-->
+        <Setter Property="Padding"
+            Value="0" />
         <Setter Property="Background"
             Value="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}" />
         <Setter Property="StrokeShape"
@@ -588,7 +592,7 @@
         <Setter Property="VerticalOptions"
                 Value="Center" />
         <Setter Property="Color"
-                Value="{StaticResource Primary}" />
+                Value="{StaticResource PrimaryDark}" />
     </Style>
 
 

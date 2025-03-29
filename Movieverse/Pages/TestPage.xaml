@@ -42,7 +42,7 @@
                    HorizontalOptions="Start"
                    VerticalOptions="Center"
                    Margin="10,0"
-                   Style="{StaticResource RoundBorder}">
+                   Style="{StaticResource Searchbar}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer
                         Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:SearchViewModel}}, Path=BackCommand}" />
@@ -55,7 +55,7 @@
                    StrokeShape="RoundRectangle 30"
                    Padding="0" Margin="0,0,20,0"
                    HorizontalOptions="Fill"
-                    Style="{StaticResource RoundBorder}"
+                    Style="{StaticResource Searchbar}"
                    VerticalOptions="Start">
                 <!--<VerticalStackLayout>-->
                     <Entry x:Name="txtSearch"
@@ -86,7 +86,7 @@
                        Style="{StaticResource MediumLabel}"
                        TextChanged="SearchBar_OnTextChanged"
                        Placeholder="Search Movie, TV Show or People..."
-                       PlaceholderColor="{AppThemeBinding Light={StaticResource LabelText}, Dark={StaticResource LabelTextDark}}"
+                       PlaceholderColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
                        Margin="15,5">
                     <Entry.Behaviors>
                         <toolkit:UserStoppedTypingBehavior Command="{Binding PerformSearchCommand}"
@@ -136,16 +136,16 @@
                 </VerticalStackLayout>
             </ScrollView>
         </VerticalStackLayout>
-        <!--<Border BackgroundColor="LightGray" Grid.RowSpan="2"
-               HeightRequest="40"
-               WidthRequest="40"
-               Padding="5"
-               IsVisible="{Binding IsBusy}"
-               StrokeShape="RoundRectangle 40">
+        <Border Background="White" Grid.RowSpan="2"
+HeightRequest="40"
+WidthRequest="40"
+Padding="5"
+IsVisible="{Binding IsBusy}"
+StrokeShape="RoundRectangle 30">
             <ActivityIndicator Style="{StaticResource Loading}"
-                               IsRunning="{Binding IsBusy}"
-                               IsVisible="{Binding IsBusy}" />
-        </Border>-->
+               IsRunning="{Binding IsBusy}"
+               IsVisible="{Binding IsBusy}" />
+        </Border>
     </Grid>
     <!--</Grid>-->
 

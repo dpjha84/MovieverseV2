@@ -44,7 +44,7 @@ public partial class MediaDetailOptions : ContentView
 
     public MediaDetailOptions()
     {
-        //InitializeComponent();
+        InitializeComponent();
     }
 
     //public MovieDetailPageMedia Media

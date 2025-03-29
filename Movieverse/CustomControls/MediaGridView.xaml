@@ -4,6 +4,7 @@
                 xmlns:behaviors="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
                 xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
                 x:Class="Movieverse.CustomControls.MediaGridView"
+                xmlns:viewModels="clr-namespace:Movieverse.PageModels"
                 x:DataType="models:WatchableVisualMedia"
                 x:Name="this">
     <!--<CollectionView.Resources>
@@ -29,9 +30,9 @@
                     </toolkit:AnimationBehavior>
                 </Border.Behaviors>
                     <Border.GestureRecognizers>
-                    <!--<TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToDetailsCommand}"
+                        <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
                                           CommandParameter="{Binding .}" />
-                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=ShowMovieImageCommand}"
+                    <!--<TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
                                           CommandParameter="{Binding .}" />-->
                 </Border.GestureRecognizers>
                 <Grid RowDefinitions="Auto, Auto">
@@ -39,10 +40,11 @@
                            HeightRequest="160"
                            WidthRequest="110"
                            Source="{Binding Image}" />
-                    <Border Padding="0"
-                                BackgroundColor="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
-                                HeightRequest="25"
-                                WidthRequest="30"
+                    <Border
+                                Background="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
+                                HeightRequest="30"
+                                WidthRequest="25"
+                                Padding="0"
                                 Margin="5"
                                 HorizontalOptions="End"
                                 VerticalOptions="Start"
@@ -80,8 +82,8 @@
                        Style="{StaticResource ExtraInfoLabel}"
                        Text="{Binding ExtraInfo}" />
             </Grid>
-        </VerticalStackLayout>
-    </DataTemplate>
+        </VerticalStackLayout>            
+        </DataTemplate>
     </CollectionView.ItemTemplate>
     <CollectionView.ItemsLayout>
         <GridItemsLayout Orientation="Vertical"

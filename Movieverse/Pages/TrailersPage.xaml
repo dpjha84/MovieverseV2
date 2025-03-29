@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Movieverse.Pages.TrailersPage"
+             xmlns:viewmodels="clr-namespace:Movieverse.PageModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:selectors="clr-namespace:Movieverse.Selectors"
+             xmlns:customControls="clr-namespace:Movieverse.CustomControls"
+             xmlns:system="using:System"
+             x:DataType="viewmodels:TrailersPageModel"
+             Shell.TabBarIsVisible="False"
+             Shell.NavBarIsVisible="False"
+             Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
+             Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+             NavigationPage.HasBackButton="True">
+    <Shell.TitleView>
+        <Label
+               VerticalTextAlignment="Center"
+               Text="Trailers"
+               Style="{StaticResource BoldLargeLabel}" />
+    </Shell.TitleView>
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior
+        EventName="NavigatedTo"
+        Command="{Binding NavigatedToCommand}" />
+        <toolkit:EventToCommandBehavior
+        EventName="NavigatedFrom"
+        Command="{Binding NavigatedFromCommand}" />
+        <toolkit:EventToCommandBehavior
+        EventName="Appearing"                
+        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <ContentPage.Resources>
+        <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
+                                               PeopleListTemplate="{StaticResource PeopleListRow}"
+                                               MovieListTemplate="{StaticResource MovieListRow}"
+                                               VideoTemplate="{StaticResource VideoListRow}" />
+    </ContentPage.Resources>
+    <VerticalStackLayout Margin="5"
+          BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}">
+        <HorizontalStackLayout Grid.Row="0">
+            <customControls:BackButton/>
+            <Label Margin="10,0,0,10"
+                   VerticalTextAlignment="Center"
+                   Text="Trailers"
+                   Style="{StaticResource BoldLargeLabel}" />
+        </HorizontalStackLayout>
+        <!-- <customControls:AdmobControl /> -->
+        <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
+                        ItemTemplate="{StaticResource DefaultDataTemplateSelector}">
+                <!--<CollectionView.EmptyView>
+                    <Border BackgroundColor="LightGray"
+                    HeightRequest="40"
+                    WidthRequest="40"
+                    Padding="5"
+                    IsVisible="True"
+                    StrokeShape="RoundRectangle 30">
+                        <ActivityIndicator Style="{StaticResource Loading}"
+                                   IsRunning="true"
+                                   IsVisible="true" />
+                    </Border>
+                </CollectionView.EmptyView>-->
+        </CollectionView>
+        <Border Background="White"
+HeightRequest="40"
+WidthRequest="40"
+Padding="5"
+IsVisible="{Binding IsBusy}"
+StrokeShape="RoundRectangle 30">
+            <ActivityIndicator Style="{StaticResource Loading}"
+               IsRunning="{Binding IsBusy}"
+               IsVisible="{Binding IsBusy}" />
+        </Border>
+    </VerticalStackLayout>
+</ContentPage>

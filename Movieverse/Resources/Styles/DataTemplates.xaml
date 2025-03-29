@@ -19,9 +19,6 @@
                 </behaviors:AnimationBehavior>
             </Border.Behaviors>
             <Border.GestureRecognizers>
-                <!--<TapGestureRecognizer
-                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToDetailsCommand}"
-                    CommandParameter="{Binding .}" />-->
             </Border.GestureRecognizers>
             <HorizontalStackLayout>
                 <Image HeightRequest="15" Source="{StaticResource IconHistory}" />
@@ -43,7 +40,7 @@
             </Border.Behaviors>
             <Border.GestureRecognizers>
                 <!--<TapGestureRecognizer
-                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToDetailsCommand}"
+                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
                     CommandParameter="{Binding .}" />-->
             </Border.GestureRecognizers>
             <Grid ColumnDefinitions="120, *">
@@ -83,7 +80,7 @@
             </Border.Behaviors>
             <Border.GestureRecognizers>
                 <!--<TapGestureRecognizer
-                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToDetailsCommand}"
+                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
                     CommandParameter="{Binding .}" />-->
             </Border.GestureRecognizers>
             <Grid ColumnDefinitions="120, *">
@@ -116,8 +113,9 @@
                     </LinearGradientBrush>
                 </Border.Background>
                 <Border.GestureRecognizers>
-                    <!--<TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToDetailsCommand}"
-                                          CommandParameter="{Binding .}" />-->
+                    <TapGestureRecognizer
+                        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
+                        CommandParameter="{Binding .}" />
                 </Border.GestureRecognizers>
             </Border>
             <customControls:SearchControl Margin="10"
@@ -186,7 +184,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                        VerticalTextAlignment="Center" >
                 <Label.Shadow>
                     <Shadow Brush="Black"
-                Offset="0,0"
+                Offset="0,2"
                 Opacity="0.8" />
                 </Label.Shadow>
             </Label>
@@ -208,10 +206,10 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                 </Border.Behaviors>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer
-                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MoviesViewModel}}, Path=GoToDetailsCommand}"
+                        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
                         CommandParameter="{Binding .}" />
                     <!--<TapGestureRecognizer
-                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=ShowMovieImageCommand}"
+                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
                         CommandParameter="{Binding .}" />-->
                 </Border.GestureRecognizers>
                 <Grid RowDefinitions="Auto, Auto">
@@ -269,12 +267,12 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                     </behaviors:AnimationBehavior>
                 </Image.Behaviors>
                 <Image.GestureRecognizers>
-                    <!--<TapGestureRecognizer
-                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToDetailsCommand}"
+                    <TapGestureRecognizer
+                        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
                         CommandParameter="{Binding .}" />
                     <TapGestureRecognizer
-                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=ShowImageCommand}"
-                        CommandParameter="{Binding .}" />-->
+                        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowImageCommand}"
+                        CommandParameter="{Binding .}" />
                 </Image.GestureRecognizers>
             </Image>
             <Label Grid.Row="1" Margin="0,0,0,0" WidthRequest="120" HorizontalTextAlignment="Center"
@@ -287,11 +285,10 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
         </Grid>
     </DataTemplate>
     <DataTemplate x:Key="PeopleFullScreenTemplate" x:DataType="models1:VisualMedia">
-        <Label Text="ss" />
-        <!--<customControls:ZoomImage Source="{Binding Image}"
+        <customControls:ZoomImage Source="{Binding Image}"
                                   VerticalOptions="Center" 
                                   HorizontalOptions="Center">
-        </customControls:ZoomImage>-->
+        </customControls:ZoomImage>
         <!--<StackLayout>
             --><!--<Label Text="{Binding Image}"></Label>--><!--
             <Image Source="{Binding Image}" HeightRequest="500" WidthRequest="500"></Image>
@@ -315,9 +312,9 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                     </behaviors:AnimationBehavior>
                 </Grid.Behaviors>
                 <Grid.GestureRecognizers>
-                    <!--<TapGestureRecognizer
-                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToPageCommand}"
-                        CommandParameter="{Binding Page}" />-->
+                    <TapGestureRecognizer
+                        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
+                        CommandParameter="{Binding Page}" />
                 </Grid.GestureRecognizers>
                 <BoxView HorizontalOptions="Start"
                          BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource PrimaryDark}}"
@@ -331,37 +328,29 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                 <Button Grid.Column="2"
                         IsVisible="{Binding ExtraInfo1, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
                        Text="{Binding ExtraInfo1}" FontSize="12"
-                       Style="{StaticResource TagButton}" CornerRadius="30" />
+                       Style="{StaticResource TagButton}"  />
                 <Button Grid.Column="3"
                         IsVisible="{Binding ExtraInfo2, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
                             Text="{Binding ExtraInfo2}"
                             FontSize="12"
                             Style="{StaticResource TagButton}"
-                            CornerRadius="30"
                             HorizontalOptions="Start"
                         VerticalOptions="Center" />
                 </HorizontalStackLayout>
-                <!--<Label Grid.Column="3"
-                       TextColor="{AppThemeBinding Light={StaticResource LabelText}, Dark={StaticResource LabelTextDark}}"
-                       Text="Hindi"
-                       FontAttributes="Italic"
-                       Style="{StaticResource SmallLabel}"
-                       HorizontalOptions="Start"
-                       VerticalOptions="Center" />-->
-                <!--<ImageButton IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                <ImageButton IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
                              Grid.Column="3"
-                             Source="more"
-                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToPageCommand}"
+                             Source="{StaticResource IconMore}" Padding="10"
+                             Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
                              CommandParameter="{Binding Page}"
                              HorizontalOptions="End"
                              HeightRequest="15"
-                             WidthRequest="15" />-->
+                             WidthRequest="15" />
             </Grid>
             <CollectionView ItemsSource="{Binding Container}" EmptyView="No media"
                             ItemsLayout="HorizontalList"
                             ItemTemplate="{StaticResource MovieListTemplate}"
                             RemainingItemsThreshold="1"
-                            RemainingItemsThresholdReachedCommand="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MoviesViewModel}}, Path=LoadMoreCommand}"
+                            RemainingItemsThresholdReachedCommand="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=LoadMoreCommand}"
                             RemainingItemsThresholdReachedCommandParameter="{Binding Page}" />
         </VerticalStackLayout>
     </DataTemplate>
@@ -380,7 +369,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                 </Grid.Behaviors>
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer
-                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MoviesViewModel}}, Path=GoToPageCommand}"
+                        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
                         CommandParameter="{Binding Page}" />
                 </Grid.GestureRecognizers>
                 <BoxView HorizontalOptions="Start"
@@ -392,14 +381,14 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                        Style="{StaticResource MediumLabel}"
                        VerticalOptions="Center" />
 
-                <!--<ImageButton IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                <ImageButton IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
                              Grid.Column="2"
-                             Source="{AppThemeBinding Light={StaticResource IconArrowRight}, Dark={StaticResource IconArrowRightDark}}"
-                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToPageCommand}"
+                             Source="{StaticResource IconMore}" Padding="10"
+                             Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
                              CommandParameter="{Binding Page}"
                              HorizontalOptions="End"
                              HeightRequest="15"
-                             WidthRequest="15" />-->
+                             WidthRequest="15" />
             </Grid>
             <CollectionView ItemsSource="{Binding Container}" EmptyView="No people"
                             ItemsLayout="HorizontalList"
@@ -425,7 +414,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                StrokeShape="RoundRectangle 10">
             <Border.GestureRecognizers>
                 <!--<TapGestureRecognizer
-                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=ShowVideoByIdCommand}"
+                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowVideoByIdCommand}"
                     CommandParameter="{Binding .}" />-->
             </Border.GestureRecognizers>
             <Grid>
@@ -433,11 +422,11 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                        Source="{Binding Image}" />
                 <Border Style="{StaticResource RoundBorderTransparentBg}" HeightRequest="40" WidthRequest="40">
                     <Border.GestureRecognizers>
-                        <!--<TapGestureRecognizer
-                            Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=ShowVideoByIdCommand}"
-                            CommandParameter="{Binding .}" />-->
+                        <TapGestureRecognizer
+                            Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowVideoByIdCommand}"
+                            CommandParameter="{Binding .}" />
                     </Border.GestureRecognizers>
-                    <Image HeightRequest="25" Source="play" />
+                    <Image HeightRequest="25" Source="{StaticResource IconPlay}" />
                 </Border>
                 <!--</Border>-->
             </Grid>
@@ -447,16 +436,9 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
     </DataTemplate>
     <DataTemplate x:Key="DiscoverItemTemplate"
                   x:DataType="models1:WatchableVisualMedia">
-        <!--<Border Padding="0">-->
-             <!--<Border.GestureRecognizers>
-                <TapGestureRecognizer
-                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=OpenTrailersCommand}"
-                    CommandParameter="{Binding Name}" />
-            </Border.GestureRecognizers>-->
-            <Button Text="{Binding Name}" Style="{StaticResource AppButton}"/>
-            <!--<Button Text="{Binding Name}" Style="{StaticResource TagButton}"
-                Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=OpenDiscoverItemCommand}"
-                    CommandParameter="{Binding .}" />-->
+        <Button Text="{Binding Name}" Style="{StaticResource TagButton}"
+                Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=OpenDiscoverItemCommand}"
+                    CommandParameter="{Binding .}" />
         <!--</Border>-->
     </DataTemplate>
     <DataTemplate x:Key="SeasonEpisodeTemplate"
@@ -474,9 +456,9 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                     </behaviors:AnimationBehavior>
                 </Border.Behaviors>
                 <Border.GestureRecognizers>
-                    <!--<TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToDetailsCommand}"
-                                          CommandParameter="{Binding .}" />-->
-                    <!--<TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=ShowMovieImageCommand}"
+                    <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
+                                          CommandParameter="{Binding .}" />
+                    <!--<TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
                                           CommandParameter="{Binding .}" />-->
                 </Border.GestureRecognizers>
                 <Grid RowDefinitions="Auto, Auto">
@@ -520,31 +502,38 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                     </behaviors:AnimationBehavior>
                 </Grid.Behaviors>
                 <Grid.GestureRecognizers>
-                    <!--<TapGestureRecognizer
-                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToPageCommand}"
-                        CommandParameter="{Binding Page}" />-->
+                    <TapGestureRecognizer
+                        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
+CommandParameter="{Binding Page}" />
                 </Grid.GestureRecognizers>
                 <BoxView HorizontalOptions="Start"
                          BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource PrimaryDark}}"
                          WidthRequest="3" />
                 <Label FontAttributes="Bold"
                        Grid.Column="1"
-                       TextColor="{AppThemeBinding Light={StaticResource PrimaryDarkText}, Dark={StaticResource PrimaryDarkText}}"
+                       TextColor="{AppThemeBinding Light={StaticResource LightOnDarkBackground}, Dark={StaticResource LightOnDarkBackground}}"
                        Text="{Binding Title}"
                        Style="{StaticResource MediumLabel}"
                        VerticalOptions="Center" />
-                <!--<ImageButton Grid.Column="2"
+                <ImageButton Grid.Column="2"
                              IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
-                             Source="{AppThemeBinding Light={StaticResource IconArrowRight}, Dark={StaticResource IconArrowRightDark}}"
-                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToPageCommand}"
+                             Source="{StaticResource IconMore}"
+                             Padding="10"
+                             Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
                              CommandParameter="{Binding Page}"
                              HorizontalOptions="End"
                              HeightRequest="15"
-                             WidthRequest="15" />-->
+                             WidthRequest="15" />
             </Grid>
-            <CollectionView ItemsSource="{Binding Container}" EmptyView="No video"
+            <CollectionView ItemsSource="{Binding Container}"
                             ItemsLayout="HorizontalList"
-                            ItemTemplate="{StaticResource VideoTemplate}"/>
+                            ItemTemplate="{StaticResource VideoTemplate}">
+                <CollectionView.EmptyView>
+                    <ContentView>
+                        <Label TextColor="{StaticResource LightOnDarkBackground}" Text="No Video"/>
+                    </ContentView>
+                </CollectionView.EmptyView>
+            </CollectionView>
         </VerticalStackLayout>
     </DataTemplate>
     <DataTemplate x:Key="DiscoverIemsRow"
@@ -573,9 +562,9 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                     </behaviors:AnimationBehavior>
                 </Grid.Behaviors>
                 <Grid.GestureRecognizers>
-                    <!--<TapGestureRecognizer
-                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToPageCommand}"
-                        CommandParameter="{Binding Page}" />-->
+                    <TapGestureRecognizer
+                        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
+                        CommandParameter="{Binding Page}" />
                 </Grid.GestureRecognizers>
                 <BoxView HorizontalOptions="Start"
                          BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource PrimaryDark}}"
@@ -586,19 +575,24 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                        Text="{Binding Title}"
                        Style="{StaticResource MediumLabel}"
                        VerticalOptions="Center" />
-                <!--<ImageButton Grid.Column="2"
+                <ImageButton Grid.Column="2"
                              IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
-                             Source="{AppThemeBinding Light={StaticResource IconArrowRight}, Dark={StaticResource IconArrowRightDark}}"
-                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToPageCommand}"
+                             Source="{StaticResource IconMore}" Padding="10"
+                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
                              CommandParameter="{Binding Page}"
                              HorizontalOptions="End"
                              HeightRequest="15"
-                             WidthRequest="15" />-->
+                             WidthRequest="15" />
             </Grid>
             <CollectionView ItemsSource="{Binding Container}"
-                            EmptyView="No episode"
                             ItemTemplate="{StaticResource SeasonEpisodeTemplate}"
-                            ItemsLayout="HorizontalList" />
+                            ItemsLayout="HorizontalList" >
+                <!--<CollectionView.EmptyView>
+                    <ContentView>
+                        <Button TextColor="White" Text="No Episode"/>
+                    </ContentView>
+                </CollectionView.EmptyView>-->
+            </CollectionView>
         </VerticalStackLayout>
     </DataTemplate>
     <Style x:Key="IndicatorBorderStyle"
@@ -660,7 +654,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                       Padding="5, 10,15,5"
                     RowDefinitions="40" BackgroundColor="Transparent">
                 <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToPageCommand}" 
+                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" 
                                         CommandParameter="{Binding Page}" />
                 </Grid.GestureRecognizers>
 
@@ -674,7 +668,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                            VerticalOptions="Center" />
                 <ImageButton Grid.Column="2"
                                  Source="{AppThemeBinding Light={StaticResource IconArrowRight}, Dark={StaticResource IconArrowRightDark}}"
-                                 Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BaseViewModel}}, Path=GoToPageCommand}" 
+                                 Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" 
                                  CommandParameter="{Binding Page}"
                                  HorizontalOptions="End"
                                  HeightRequest="15"

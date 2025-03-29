@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="using:Movieverse.PageModels"
+             xmlns:customControls="using:Movieverse.CustomControls"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:selectors="using:Movieverse.Selectors"             
+             x:Class="Movieverse.Pages.HistoryPage"
+             Shell.TabBarIsVisible="False"
+             Shell.BackgroundColor="{StaticResource DarkBackground}"
+             Shell.ForegroundColor="{StaticResource LabelTextDark}"
+             x:DataType="viewModels:HistoryPageModel">
+    <Shell.TitleView>
+            <Label
+               Text="Track your data" VerticalOptions="Center"
+               Style="{StaticResource BoldLargeLabel}" />
+    </Shell.TitleView>
+    
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior
+        EventName="NavigatedTo"
+        Command="{Binding NavigatedToCommand}" />
+        <toolkit:EventToCommandBehavior
+        EventName="NavigatedFrom"
+        Command="{Binding NavigatedFromCommand}" />
+        <toolkit:EventToCommandBehavior
+        EventName="Appearing"                
+        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+    
+    <ContentPage.Resources>
+        <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
+                                               PeopleListTemplate="{StaticResource PeopleListRow}"
+                                               MovieListTemplate="{StaticResource MovieListRow}"
+                                               SeasonEpisodeTemplate="{StaticResource SeasonEpisodeListRow}" />
+    </ContentPage.Resources>
+
+    <Grid>
+        <RefreshView
+     Command="{Binding RefreshCommand}"
+     IsRefreshing="{Binding IsRefreshing}"
+    RefreshColor="{StaticResource PrimaryDark}">
+            <ContentView>
+                <ScrollView>
+                    <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
+                            ItemTemplate="{StaticResource DefaultDataTemplateSelector}">
+                    </CollectionView>
+                </ScrollView>
+            </ContentView>
+        </RefreshView>
+        <Border Background="White"
+    HeightRequest="40"
+    WidthRequest="40"
+    Padding="5"
+    IsVisible="{Binding IsBusy}"
+    StrokeShape="RoundRectangle 30">
+            <ActivityIndicator Style="{StaticResource Loading}"
+           IsRunning="{Binding IsBusy}"
+           IsVisible="{Binding IsBusy}" />
+        </Border>
+    </Grid>
+</ContentPage>

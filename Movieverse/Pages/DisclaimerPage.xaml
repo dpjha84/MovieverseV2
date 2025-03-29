@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:Movieverse.ViewModels"
+             x:Class="Movieverse.Pages.DisclaimerPage"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             x:DataType="viewModels:IntroScreenViewModel"
+             Title="IntroScreenView">
+    
+    <Grid Margin="20" RowDefinitions="2*,*,2*,2*,2*,3*" ColumnDefinitions="*,4*">
+        <Image Margin="0,30"
+               Source="nowatch"
+               Aspect="AspectFit" Grid.ColumnSpan="2" />
+
+        <Label Grid.Row="1" Text="You can NOT watch content with Movieverse" HorizontalOptions="Center"
+               Style="{StaticResource MediumLabel}"
+               FontAttributes="Bold"
+               Grid.ColumnSpan="2" />
+        <!--first-->
+        <Image HeightRequest="40"
+               Grid.Row="2"
+               VerticalOptions="Center"
+               Source="media_explore"
+                   Aspect="AspectFit" />
+        <VerticalStackLayout Spacing="5"
+                             Grid.Column="1"
+                             Grid.Row="2"
+                             VerticalOptions="Center">
+            <Label Text="Explore movies and TV shows"
+                       Style="{StaticResource BoldMediumLabel}" />
+            <Label Text="Explore trending, now playing, top rated movies and TV shows, and more"
+                       Style="{StaticResource MediumLabel}"
+                       TextColor="Gray" />
+        </VerticalStackLayout>
+
+        <!--second-->
+        <Image HeightRequest="40"
+               Grid.Row="3"
+               VerticalOptions="Center"
+               Source="media_search"
+               Aspect="AspectFit" />
+        <VerticalStackLayout Spacing="5"
+                             Grid.Column="1"
+                             Grid.Row="3"
+                             VerticalOptions="Center">
+            <Label Text="Search any movie, TV show or celebrity"
+                   Style="{StaticResource BoldMediumLabel}" />
+            <Label Text="Search and learn about your favorite movie, TV show or celebrity"
+                   WidthRequest="300"
+                   Style="{StaticResource MediumLabel}"
+                   TextColor="Gray" />
+        </VerticalStackLayout>
+
+        <!--third-->
+        <Image HeightRequest="40"
+               Grid.Row="4"
+               VerticalOptions="Center"
+               Source="media_watchlist"
+               Aspect="AspectFit" />
+        <VerticalStackLayout Spacing="5"
+                             Grid.Column="1"
+                             Grid.Row="4"
+                             VerticalOptions="Center">
+            <Label Text="Save your data"
+                   Style="{StaticResource BoldMediumLabel}" />
+            <Label Text="Save your movie/TV shows watchlist, history or favorite celebrity list"
+                   WidthRequest="300"
+                   Style="{StaticResource MediumLabel}"
+                   TextColor="Gray" />
+        </VerticalStackLayout>
+        <Button TextColor="Black"
+                Text="Got it" FontAttributes="Bold" Grid.Row="5" Grid.ColumnSpan="2" Clicked="Button_OnClicked" VerticalOptions="End" Margin="10"></Button>
+    </Grid>
+        
+</ContentPage>

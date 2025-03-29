@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<mopups:PopupPage
+    x:Class="Movieverse.Pages.ImageQualityPopup"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+    x:DataType="viewModels:SettingsPageModel"
+    xmlns:animations="clr-namespace:Mopups.Animations;assembly=Mopups"
+    xmlns:mopups="clr-namespace:Mopups.Pages;assembly=Mopups"
+    xmlns:pages="clr-namespace:Movieverse.Pages"
+    BackgroundInputTransparent="False"
+    BackgroundColor="#80000000"
+    CloseWhenBackgroundIsClicked="True"
+    HasSystemPadding="False" Padding="50">
+    <mopups:PopupPage.Animation>
+        <animations:MoveAnimation PositionIn="Top" PositionOut="Top" />
+    </mopups:PopupPage.Animation>
+
+    <Border Stroke="{StaticResource LabelTextDark}"
+        Background="{StaticResource DarkSecondaryBackground}"
+        StrokeThickness="2" HeightRequest="400" StrokeShape="RoundRectangle 10">
+        <CollectionView VerticalOptions="Center" Margin="20" HorizontalOptions="Center"
+                        ItemsSource="{Binding ImageQualities}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="pages:ImageQuality">
+                    <RadioButton Content="{Binding Name }" IsChecked="{Binding Selected}" BackgroundColor="Transparent">
+                        <RadioButton.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="Section_Tapped" />
+                        </RadioButton.GestureRecognizers>
+                    </RadioButton>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Border>
+</mopups:PopupPage>

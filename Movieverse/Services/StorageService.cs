@@ -370,18 +370,14 @@ public class StorageService
 	    {
 		    case MediaType.Movie:
 			    return _movieHistory;
-			    break;
 		    case MediaType.Tv:
 			    return _tvShowHistory;
-			    break;
 		    case MediaType.Season:
 			    return _seasonHistory;
-			    break;
 		    case MediaType.Episode:
 			    return _episodeHistory;
-			    break;
 			default:
-			    return new List<WatchableVisualMedia>();
+			    return [];
 	    }
     }
 

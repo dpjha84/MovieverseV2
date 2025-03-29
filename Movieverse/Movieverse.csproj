@@ -83,6 +83,24 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="CustomControls\BackButton.xaml.cs">
+	    <DependentUpon>BackButton.xaml</DependentUpon>
+	  </Compile>
+	  <Compile Update="CustomControls\LoadingControl.xaml.cs">
+	    <DependentUpon>LoadingControl.xaml</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <MauiXaml Update="CustomControls\BackButton.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="CustomControls\LoadingControl.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Pages\FavoritePeoplePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Resources\Styles\Converters.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

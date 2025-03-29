@@ -2,13 +2,13 @@
 
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:customControls="clr-namespace:Movieverse.CustomControls"
              x:Class="Movieverse.CustomControls.MediaDetailHeader"
-             x:Name="this"
-             x:DataType="customControls:MediaDetailHeader">
+             xmlns:customControls="clr-namespace:Movieverse.CustomControls"
+             x:DataType="customControls:MediaDetailHeader"
+             x:Name="this">
     <Grid Padding="-3">
-        <Border>
-                <Image Aspect="AspectFill" Source="{Binding Source={x:Reference this},Path=Backdrop}" />
+        <Border Padding="0">
+            <Image Aspect="AspectFill" Source="{Binding Source={x:Reference this},Path=Backdrop}" />
         </Border>
         <Border Padding="0">
             <Border.Background>
@@ -30,47 +30,40 @@
                            HorizontalTextAlignment="Center"
                            Text="{Binding Source={x:Reference this},Path=Year}" />
                     <Label Text=" • "
-                           IsVisible="{Binding Source={x:Reference this}, Path=Duration, Converter={StaticResource StringNullOrEmptyBoolConverter}}" />
+                           IsVisible="{Binding Source={x:Reference this}, Path=Duration, Converter={StaticResource StringNullOrEmptyBoolConverter}}"></Label>
                     <Label Style="{StaticResource SmallLabel}"
                            Margin="0,0,0,5"
                            HorizontalTextAlignment="Center"
                            Text="{Binding Source={x:Reference this},Path=Duration}" />
                 </HorizontalStackLayout>
-                <!--<Label Style="{StaticResource SmallLabel}"
-                       HorizontalTextAlignment="Center"
-                       TextColor="White">
-                    <Label.Text>
-                        <MultiBinding StringFormat="{}{0} • {1}">
-                            <Binding Path="ReleaseYear" />
-                            <Binding Path="Duration" />
-                        </MultiBinding>
-                    </Label.Text>
-                </Label>-->
                 <Label Style="{StaticResource SmallLabel}"
                        Margin="0,0,0,5"
                        HorizontalTextAlignment="Center"
                        Text="{Binding Source={x:Reference this},Path=GenreText}" />
             </VerticalStackLayout>
         </Border>
-        <Border HeightRequest="25"
-                WidthRequest="25"
-                HorizontalOptions="Start"
-                VerticalOptions="Start"
-                Margin="10"
-                BackgroundColor="Transparent">
-            <ImageButton Source="back"
+        <!--<Border HeightRequest="40"
+        WidthRequest="40"
+        HorizontalOptions="Start"
+        VerticalOptions="Start"
+        Margin="20,10"
+        Background="#80000000" Padding="8">
+            <ImageButton Source="{StaticResource IconBack}"
                          Clicked="BtnBack_OnClicked" />
-        </Border>
-        <Border HeightRequest="25"
-                WidthRequest="25"
+        </Border>-->
+        <customControls:BackButton HorizontalOptions="Start"
+VerticalOptions="Start"
+Margin="20,10"/>
+        <Border HeightRequest="40"
+                WidthRequest="40"
                 HorizontalOptions="End"
                 VerticalOptions="Start"
                 Margin="20,10"
-                BackgroundColor="Transparent">
+                Background="#80000000" Padding="8">
             <ImageButton Source="{StaticResource IconHome}"
                          Clicked="BtnHome_OnClicked" />
         </Border>
-        <Border VerticalOptions="End"
+        <!--<Border VerticalOptions="End"
                 HorizontalOptions="Start"
                 Margin="10,0"
                 StrokeShape="RoundRectangle 5"
@@ -78,6 +71,6 @@
             <Image HeightRequest="120"
                 Aspect="AspectFill"
                 Source="{Binding Source={x:Reference this},Path=Image}"/>
-        </Border>
+        </Border>-->
     </Grid>
 </ContentView>
