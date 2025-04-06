@@ -468,7 +468,7 @@
         <Setter Property="Padding"
                 Value="10,0" />
         <Setter Property="FontSize"
-        Value="14" />
+        Value="12" />
         <Setter Property="HeightRequest"
         Value="10" />
         <Setter Property="TextColor"

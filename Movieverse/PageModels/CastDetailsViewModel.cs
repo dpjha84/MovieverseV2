@@ -97,9 +97,16 @@ public partial class CastDetailsViewModel : BasePageModel
             MediaId = Person.Id,
             Title = "Images",
             Tag = "People",
-            Page = nameof(PageType.TrendingMoviesPage),
+            Page = nameof(CastImages),
             Container = CastImages,
-            Items = tmdbService.TrendingMovies
+            Items = Person.Images.Profiles.Select(x =>
+                new WatchableVisualMedia
+                {
+                    Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.FilePath),
+                    Name = Person.Name,
+                    ExtraInfo = Person.Birthday.HasValue ? Person.Birthday.Value.ToString("dd-MMM-yyyy") : "",
+                    MediaType = MediaType.People
+                }).ToList()
         });
         mediaLists.Add(new MediaList
         {
