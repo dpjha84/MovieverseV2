@@ -45,7 +45,7 @@ public partial class CastDetailsViewModel : BasePageModel
             {
                 //await tmdbService.Init();
                 _dataLoaded = true;
-                Refresh();
+                LoadData();
             }
             // This means we are being navigated to
             else if (!_isNavigatedTo)
@@ -102,10 +102,8 @@ public partial class CastDetailsViewModel : BasePageModel
             Items = Person.Images.Profiles.Select(x =>
                 new WatchableVisualMedia
                 {
+                    Id = Person.Id,
                     Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.FilePath),
-                    Name = Person.Name,
-                    ExtraInfo = Person.Birthday.HasValue ? Person.Birthday.Value.ToString("dd-MMM-yyyy") : "",
-                    MediaType = MediaType.People
                 }).ToList()
         });
         mediaLists.Add(new MediaList

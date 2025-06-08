@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          android:versionCode="401"
-          android:versionName="4.0.1"
+          android:versionCode="402"
+          android:versionName="4.0.2"
           package="com.dpjha.moviebuddy"
           android:installLocation="auto">
 	<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35"/>

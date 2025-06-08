@@ -4,6 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Movieverse.Pages.TrailersPage"
              xmlns:viewmodels="clr-namespace:Movieverse.PageModels"
+             xmlns:models="clr-namespace:Movieverse.Models"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:selectors="clr-namespace:Movieverse.Selectors"
              xmlns:customControls="clr-namespace:Movieverse.CustomControls"
@@ -11,67 +12,64 @@
              x:DataType="viewmodels:TrailersPageModel"
              Shell.TabBarIsVisible="False"
              Shell.NavBarIsVisible="False"
-             Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
-             Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+             Shell.BackgroundColor="{StaticResource DarkBackground}"
+             Shell.ForegroundColor="{StaticResource LabelTextDark}"
              NavigationPage.HasBackButton="True">
-    <Shell.TitleView>
-        <Label
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior
+    EventName="NavigatedTo"
+    Command="{Binding NavigatedToCommand}" />
+        <toolkit:EventToCommandBehavior
+    EventName="NavigatedFrom"
+    Command="{Binding NavigatedFromCommand}" />
+        <toolkit:EventToCommandBehavior
+    EventName="Appearing"                
+    Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid Margin="5,40,0,0" BackgroundColor="{StaticResource DarkBackground}" RowDefinitions="50, *">
+        <HorizontalStackLayout>
+            <customControls:BackButton/>
+            <Label Margin="10,0,0,10"
                VerticalTextAlignment="Center"
                Text="Trailers"
                Style="{StaticResource BoldLargeLabel}" />
-    </Shell.TitleView>
-    <ContentPage.Behaviors>
-        <toolkit:EventToCommandBehavior
-        EventName="NavigatedTo"
-        Command="{Binding NavigatedToCommand}" />
-        <toolkit:EventToCommandBehavior
-        EventName="NavigatedFrom"
-        Command="{Binding NavigatedFromCommand}" />
-        <toolkit:EventToCommandBehavior
-        EventName="Appearing"                
-        Command="{Binding AppearingCommand}" />
-    </ContentPage.Behaviors>
-
-    <ContentPage.Resources>
-        <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
-                                               PeopleListTemplate="{StaticResource PeopleListRow}"
-                                               MovieListTemplate="{StaticResource MovieListRow}"
-                                               VideoTemplate="{StaticResource VideoListRow}" />
-    </ContentPage.Resources>
-    <VerticalStackLayout Margin="5"
-          BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}">
-        <HorizontalStackLayout Grid.Row="0">
-            <customControls:BackButton/>
-            <Label Margin="10,0,0,10"
-                   VerticalTextAlignment="Center"
-                   Text="Trailers"
-                   Style="{StaticResource BoldLargeLabel}" />
         </HorizontalStackLayout>
-        <!-- <customControls:AdmobControl /> -->
-        <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
-                        ItemTemplate="{StaticResource DefaultDataTemplateSelector}">
-                <!--<CollectionView.EmptyView>
-                    <Border BackgroundColor="LightGray"
-                    HeightRequest="40"
-                    WidthRequest="40"
-                    Padding="5"
-                    IsVisible="True"
-                    StrokeShape="RoundRectangle 30">
-                        <ActivityIndicator Style="{StaticResource Loading}"
-                                   IsRunning="true"
-                                   IsVisible="true" />
-                    </Border>
-                </CollectionView.EmptyView>-->
-        </CollectionView>
-        <Border Background="White"
-HeightRequest="40"
-WidthRequest="40"
-Padding="5"
-IsVisible="{Binding IsBusy}"
-StrokeShape="RoundRectangle 30">
+        <customControls:MediaGridView Grid.Row="1" ItemsSource="{Binding DataToDisplay}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:WatchableVisualMedia">
+                    <VerticalStackLayout>
+                        <Grid>
+                            <Border Padding="0" Margin="10,0">
+                                <Image Aspect="AspectFill" Source="{Binding Image}"/>
+                            </Border>
+                            <Border Style="{StaticResource RoundBorderTransparentBg}" HeightRequest="40" WidthRequest="40">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer 
+                                        Command="{Binding x:DataType='viewmodels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewmodels:BasePageModel}}, Path=ShowVideoByIdCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Image HeightRequest="25" Source="{StaticResource IconPlay}" />
+                            </Border>
+                        </Grid>
+                        <Label Margin="0,10,0,20" Text="{Binding ExtraInfo}" MaxLines="2" MaximumWidthRequest="400" LineBreakMode="TailTruncation" Style="{StaticResource MediumLabel}" />
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </customControls:MediaGridView>
+        <Border Background="White" Grid.RowSpan="2"
+            HeightRequest="40"
+            WidthRequest="40"
+            Padding="5"
+            IsVisible="{Binding IsBusy}"
+            StrokeShape="RoundRectangle 30">    
             <ActivityIndicator Style="{StaticResource Loading}"
                IsRunning="{Binding IsBusy}"
                IsVisible="{Binding IsBusy}" />
         </Border>
-    </VerticalStackLayout>
+    </Grid>
 </ContentPage>

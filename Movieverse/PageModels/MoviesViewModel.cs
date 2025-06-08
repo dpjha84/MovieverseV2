@@ -173,7 +173,7 @@ public partial class MoviesViewModel : BasePageModel
             {
                 await tmdbService.Init();
                 _dataLoaded = true;
-                Refresh();
+                LoadData();
             }
             // This means we are being navigated to
             else if (!_isNavigatedTo)
@@ -181,8 +181,10 @@ public partial class MoviesViewModel : BasePageModel
 				if (Globals.MainPageReloadRequired)
 				{
                     await tmdbService.Init();
-                    Refresh();
-				}
+                    LoadData();
+					Globals.MainPageReloadRequired = false;
+
+                }
             }
         }
 		finally

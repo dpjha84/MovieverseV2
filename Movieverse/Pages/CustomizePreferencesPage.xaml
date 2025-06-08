@@ -17,9 +17,10 @@
     </ContentPage.Behaviors>
 
         <Grid>
-    <VerticalStackLayout Spacing="30"
+    <VerticalStackLayout
           Margin="10,0,10,10">
-        <Label VerticalTextAlignment="Start"
+            <Label Margin="10,50,0,0"
+               VerticalTextAlignment="Start"
                Style="{StaticResource BoldLargeLabel}"
                Text="Customize Preferences" />
         <CollectionView ItemsSource="{Binding Settings}">

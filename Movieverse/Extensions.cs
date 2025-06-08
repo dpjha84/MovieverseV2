@@ -168,8 +168,20 @@ public static class Extensions
             Id = x.Id,
             MediaType = MediaType.People,
             Name = x.Name,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.ProfilePath),
+            Image = !string.IsNullOrWhiteSpace(x.ProfilePath) ? Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.ProfilePath) : "user",
             ExtraInfo = x.Character
+        }).ToList();
+    }
+
+    public static List<WatchableVisualMedia> ToMediaList(this List<TMDbLib.Objects.General.Crew> media)
+    {
+        return media.OrderByDescending(x => x.Popularity).Select(x => new WatchableVisualMedia
+        {
+            Id = x.Id,
+            MediaType = MediaType.People,
+            Name = x.Name,
+            Image = !string.IsNullOrWhiteSpace(x.ProfilePath) ? Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.ProfilePath) : "user",
+            ExtraInfo = x.Job
         }).ToList();
     }
 

@@ -80,7 +80,8 @@ public class DefaultDataTemplateSelector : DataTemplateSelector
         if (list.Title.Contains("People", StringComparison.InvariantCultureIgnoreCase)
             || list.Title.Contains("Cast", StringComparison.InvariantCultureIgnoreCase)
             || list.Tag == "People"
-            || list.Title.Contains("stars", StringComparison.InvariantCultureIgnoreCase))
+            || list.Title.Contains("stars", StringComparison.InvariantCultureIgnoreCase)
+            || list.Title.Contains("crew", StringComparison.InvariantCultureIgnoreCase))
             return PeopleListTemplate;
 
         return list.Title.Contains("trending", StringComparison.InvariantCultureIgnoreCase)

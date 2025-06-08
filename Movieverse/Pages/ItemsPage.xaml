@@ -25,7 +25,7 @@
         Command="{Binding NavigatedFromCommand}" />
     </ContentPage.Behaviors>
 
-    <Grid Margin="0" RowDefinitions="40,*,50"
+    <Grid Margin="0,40,0,0" RowDefinitions="40,*,50"
           RowSpacing="0"
           BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}">
         <HorizontalStackLayout Grid.Row="0">

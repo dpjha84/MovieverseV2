@@ -10,6 +10,12 @@ using PanCardView;
 using Syncfusion.Maui.Toolkit.Hosting;
 using TMDbLib.Client;
 using Microsoft.Maui.Controls.PlatformConfiguration;
+using Microsoft.Maui.LifecycleEvents;
+#if ANDROID
+using Android.Views;
+#endif
+
+
 #if ANDROID
 using Microsoft.Maui.Controls.Compatibility.Platform.Android;
 #endif
@@ -23,6 +29,17 @@ namespace Movieverse
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
+#if ANDROID
+   .ConfigureLifecycleEvents(lifecycleBuilder =>
+   {
+       lifecycleBuilder.AddAndroid(a =>
+           a.OnCreate((activity, state) =>
+           {
+               activity.Window?.AddFlags(WindowManagerFlags.LayoutNoLimits);
+           })
+       );
+   })
+#endif
                 .UseMauiCommunityToolkit()
                 .ConfigureSyncfusionToolkit()
                 .UseCardsView()

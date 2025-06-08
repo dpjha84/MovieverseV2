@@ -29,7 +29,8 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
 		pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
 		{
 			{ "CastPage", Casts },
-			{ "ImagesPage", Images },
+            { "CrewPage", Crew },
+            { "ImagesPage", Images },
 			{ "RecommendedPage", Recommended },
 			{ "SimilarPage", SimilarMovies },
 			{ nameof(Videos), Videos }
@@ -50,7 +51,8 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
     {
 		base.ResetLists();
 		Casts.Clear();
-		Images.Clear();
+		Crew.Clear();
+        Images.Clear();
 		Recommended.Clear();
 		SimilarMovies.Clear();
 		Videos.Clear();
@@ -58,7 +60,8 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
 	}
 
 	public ObservableRangeCollection<WatchableVisualMedia> Casts { get; } = new();
-	public ObservableRangeCollection<WatchableVisualMedia> Images { get; } = new();
+    public ObservableRangeCollection<WatchableVisualMedia> Crew { get; } = new();
+    public ObservableRangeCollection<WatchableVisualMedia> Images { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> Videos { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> Recommended { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> SimilarMovies { get; } = new();
@@ -166,7 +169,14 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
 		    Page = "CastPage",
 		    Items = Media.Credits.Cast.ToMediaList()
 	    });
-		mediaLists.Add(new MediaList
+        mediaLists.Add(new MediaList
+        {
+            Title = "Crew",
+            Container = Crew,
+            Page = "CrewPage",
+            Items = Media.Credits.Crew.ToMediaList()
+        });
+        mediaLists.Add(new MediaList
 	    {
 		    Title = "Images",
 		    Container = Images,

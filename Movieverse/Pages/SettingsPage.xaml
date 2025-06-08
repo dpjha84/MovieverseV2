@@ -16,7 +16,7 @@
     </ContentPage.Behaviors>
 
     <VerticalStackLayout>
-        <Label Margin="10,10,0,10"
+        <Label Margin="10,50,0,0"
                VerticalTextAlignment="Start"
                Style="{StaticResource BoldLargeLabel}"
                Text="Settings" />

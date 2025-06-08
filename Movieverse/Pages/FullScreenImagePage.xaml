@@ -12,7 +12,7 @@
              Shell.BackgroundColor="{StaticResource DarkBackground}"
              Shell.ForegroundColor="{StaticResource LabelTextDark}"
              NavigationPage.HasBackButton="False">
-    <customControls:ZoomImage Source="{Binding ImagePath}"
+    <customControls:ZoomImage Source="{Binding ImagePath}" BackgroundColor="{StaticResource DarkBackground}"
                               VerticalOptions="Center"
                               HorizontalOptions="Center" />
 </ContentPage>

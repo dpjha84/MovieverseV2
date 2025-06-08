@@ -118,9 +118,9 @@
                         CommandParameter="{Binding .}" />
                 </Border.GestureRecognizers>
             </Border>
-            <customControls:SearchControl Margin="10"
+            <!--<customControls:SearchControl Margin="10,50"
 HorizontalOptions="End" HeightRequest="25"
-VerticalOptions="Start"/>
+VerticalOptions="Start"/>-->
             <!--<Image Margin="10"
 HorizontalOptions="End" HeightRequest="30"
 VerticalOptions="Start" Source="{StaticResource IconSearch}" >
@@ -175,7 +175,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                     HorizontalOptions="Start"
                     VerticalOptions="Start">-->
             <Label Text="Movieverse"
-                       Margin="10"
+                       Margin="10,50"
                         HorizontalOptions="Start"
                         VerticalOptions="Start"
                        Style="{StaticResource LargeLabel}"

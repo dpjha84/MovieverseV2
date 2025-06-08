@@ -11,6 +11,7 @@
              x:DataType="viewModels:FullScreenImagesPageModel"
              Shell.TabBarIsVisible="False"
              Shell.NavBarIsVisible="False"
+             Shell.BackgroundColor="{StaticResource DarkBackground}"
              Title="">
     <panCardView:CarouselView
         ItemsSource="{Binding CastImages}"
