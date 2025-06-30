@@ -3,9 +3,9 @@ using Movieverse.PageModels;
 
 namespace Movieverse.Pages;
 
-public partial class TestPage : ContentPage
+public partial class SearchPage : ContentPage
 {
-    public TestPage(SearchViewModel viewModel)
+    public SearchPage(SearchViewModel viewModel)
     {
         InitializeComponent();
         BindingContext = viewModel;

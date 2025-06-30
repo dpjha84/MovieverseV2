@@ -427,25 +427,25 @@ public abstract partial class BasePageModel : ObservableObject
         }
     }
 
-    //[RelayCommand]
-    //private async Task ShowMovieImage(VisualMedia media)
-    //{
-    //    if (media?.Name != null || string.IsNullOrWhiteSpace(media?.Image))
-    //        return;
-    //    //IsBusy = true;
-    //    try
-    //    {
-    //        //SentryHelper.Send(() => SentrySdk.CaptureMessage($"ShowImage: {media.Id} {media.Name}"));
-    //        await Shell.Current.GoToAsync(nameof(FullScreenImagesPage), true, new Dictionary<string, object>
-    //        {
-    //            { "Media", Tuple.Create(media, media.Image, MediaType.Movie) }
-    //        });
-    //    }
-    //    finally
-    //    {
-    //       //IsBusy = false;
-    //    }
-    //}
+    [RelayCommand]
+    private async Task ShowMovieImage(VisualMedia media)
+    {
+        if (media?.Name != null || string.IsNullOrWhiteSpace(media?.Image))
+            return;
+        //IsBusy = true;
+        try
+        {
+            //SentryHelper.Send(() => SentrySdk.CaptureMessage($"ShowImage: {media.Id} {media.Name}"));
+            await Shell.Current.GoToAsync(nameof(FullScreenImagesPage), true, new Dictionary<string, object>
+            {
+                { "Media", Tuple.Create(media, media.Image, MediaType.Movie) }
+            });
+        }
+        finally
+        {
+            //IsBusy = false;
+        }
+    }
 
     protected void HideKeyboard()
     {

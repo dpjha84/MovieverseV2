@@ -11,8 +11,10 @@ using Syncfusion.Maui.Toolkit.Hosting;
 using TMDbLib.Client;
 using Microsoft.Maui.Controls.PlatformConfiguration;
 using Microsoft.Maui.LifecycleEvents;
+using Plugin.AdMob;
 #if ANDROID
 using Android.Views;
+
 #endif
 
 
@@ -43,7 +45,7 @@ namespace Movieverse
                 .UseMauiCommunityToolkit()
                 .ConfigureSyncfusionToolkit()
                 .UseCardsView()
-                //.UseMauiMTAdmob()
+                .UseAdMob()
                 .ConfigureMopups()
                 .UseMauiCommunityToolkit()
                 .UseSentry(options =>
@@ -102,8 +104,8 @@ namespace Movieverse
             //builder.Services.AddSingleton<SeedDataService>();
             //builder.Services.AddSingleton<ModalErrorHandler>();
             builder.Services.AddSingletonWithShellRoute<MainPage, MoviesViewModel>(nameof(MainPage));
-            builder.Services.AddSingleton<SearchViewModel>();
-            builder.Services.AddTransientWithShellRoute<TestPage, SearchViewModel>(nameof(TestPage));
+            //builder.Services.AddSingleton<SearchViewModel>();
+            builder.Services.AddTransientWithShellRoute<SearchPage, SearchViewModel>(nameof(SearchPage));
             builder.Services.AddTransientWithShellRoute<DetailsPage, MonkeyDetailsViewModel>(nameof(DetailsPage));
             builder.Services.AddTransientWithShellRoute<SeriesDetailsPage, SeriesDetailsViewModel>(nameof(SeriesDetailsPage));
             builder.Services.AddTransientWithShellRoute<ItemsPage, ItemsPageModel>(nameof(ItemsPage));

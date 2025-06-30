@@ -7,14 +7,14 @@
              xmlns:selectors="using:Movieverse.Selectors"
              x:Class="Movieverse.Pages.WatchlistPage"             
              x:DataType="viewModels:WatchlistPageModel"
+             xmlns:custom="clr-namespace:Movieverse.CustomControls"
              Shell.TabBarIsVisible="True"
              Shell.BackgroundColor="{StaticResource DarkBackground}"
              Shell.ForegroundColor="{StaticResource LabelTextDark}">
     <Shell.TitleView>
         <Label
-           Text="Track your data" VerticalOptions="End"
-           Style="{StaticResource BoldLargeLabel}"
-            Margin="0,35,0,0"/>
+       Text="Track your data" VerticalOptions="Center"
+       Style="{StaticResource BoldLargeLabel}" />
     </Shell.TitleView>
     <ContentPage.Behaviors>
         <toolkit:EventToCommandBehavior
@@ -38,7 +38,7 @@
         <Label
    Text="Track your data" VerticalOptions="Center"
    Style="{StaticResource BoldLargeLabel}" />-->
-    <Grid>
+    <Grid RowDefinitions="*,Auto">
         <RefreshView
      Command="{Binding RefreshCommand}"
      IsRefreshing="{Binding IsRefreshing}"
@@ -51,6 +51,7 @@
                 </ScrollView>
             </ContentView>
         </RefreshView>
+        <custom:AdmobControl Grid.Row="1" />
         <Border Background="White"
     HeightRequest="40"
     WidthRequest="40"

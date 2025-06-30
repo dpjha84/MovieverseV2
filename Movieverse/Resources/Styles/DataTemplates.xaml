@@ -208,9 +208,9 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                     <TapGestureRecognizer
                         Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
                         CommandParameter="{Binding .}" />
-                    <!--<TapGestureRecognizer
-                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
-                        CommandParameter="{Binding .}" />-->
+                    <TapGestureRecognizer
+                        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
+                        CommandParameter="{Binding .}" />
                 </Border.GestureRecognizers>
                 <Grid RowDefinitions="Auto, Auto">
                     <Image Aspect="AspectFill"
@@ -458,7 +458,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
                                           CommandParameter="{Binding .}" />
-                    <!--<TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
+                    <!--<TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
                                           CommandParameter="{Binding .}" />-->
                 </Border.GestureRecognizers>
                 <Grid RowDefinitions="Auto, Auto">
@@ -624,22 +624,6 @@ CommandParameter="{Binding Page}" />
                           IndicatorView="indicatorView"
                           ItemTemplate="{StaticResource TrendingMoviesTemplate}"
                           ItemsLayout="HorizontalList" />
-            <!--<IndicatorView x:Name="indicatorView"
-                   Margin="10"
-                   VerticalOptions="End"
-                   IndicatorColor="Transparent"
-                   SelectedIndicatorColor="Transparent"
-                   HorizontalOptions="Center">
-                <IndicatorView.IndicatorTemplate>
-                    <DataTemplate>
-                        <Border Margin="5"
-                        StrokeShape="RoundRectangle 50"
-                        HeightRequest="10"
-                        WidthRequest="10"
-                        Style="{StaticResource IndicatorBorderStyle}"/>
-                    </DataTemplate>
-                </IndicatorView.IndicatorTemplate>
-            </IndicatorView>-->
             <IndicatorView x:Name="indicatorView"
                            Margin="10"
                            VerticalOptions="End"
@@ -649,75 +633,6 @@ CommandParameter="{Binding Page}" />
                            SelectedIndicatorColor="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource PrimaryDark}}" />
             <customControls:AdmobControl Grid.Row="1" />
         </Grid>
-        <!--<VerticalStackLayout>
-            --><!--<Grid ColumnDefinitions="10, *,*"
-                      Padding="5, 10,15,5"
-                    RowDefinitions="40" BackgroundColor="Transparent">
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" 
-                                        CommandParameter="{Binding Page}" />
-                </Grid.GestureRecognizers>
-
-                <BoxView HorizontalOptions="Start" 
-                             BackgroundColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource AccentDark}}"
-                             WidthRequest="2"/>
-                <Label FontAttributes="Bold" Grid.Column="1"
-                           TextColor="{AppThemeBinding Light={StaticResource LabelText}, Dark={StaticResource LabelTextDark}}"
-                           Text="{Binding Title}"
-                           Style="{StaticResource MediumLabel}"
-                           VerticalOptions="Center" />
-                <ImageButton Grid.Column="2"
-                                 Source="{AppThemeBinding Light={StaticResource IconArrowRight}, Dark={StaticResource IconArrowRightDark}}"
-                                 Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" 
-                                 CommandParameter="{Binding Page}"
-                                 HorizontalOptions="End"
-                                 HeightRequest="15"
-                                 WidthRequest="15" />
-            </Grid>--><!--
-            <Grid>
-                <CarouselView Position="{Binding Position}"
-                                  IndicatorView="indicatorView"
-                                  ItemsSource="{Binding Container}"
-                                  Loop="True"
-                                  ItemsLayout="HorizontalList"
-                                  ItemTemplate="{StaticResource TrendingMoviesTemplate}"/>
-                <StackLayout  Orientation="Horizontal"
-                                  VerticalOptions="End"
-                                  HorizontalOptions="Center"
-                                  Margin="0,0,0,5">
-                    <IndicatorView x:Name="indicatorView"
-                           VerticalOptions="Center"
-                           IndicatorSize="5"
-                           IndicatorColor="LightGray"  
-                           SelectedIndicatorColor="{x:StaticResource Primary}" />
-                    </StackLayout>
-                --><!--<panCardView:CarouselView
-                    ItemsSource="{Binding Container}" ItemTemplate="{StaticResource TrendingMoviesTemplate}">
-                    <controls1:LeftArrowControl IsVisible="False" />
-                    <controls1:RightArrowControl IsVisible="False" />
-                    <controls1:IndicatorsControl />
-                </panCardView:CarouselView>-->
-
-                <!--<Border 
-                HorizontalOptions="EndAndExpand"
-                Padding="0"
-                   CornerRadius="30"
-                    HeightRequest="60" 
-                   WidthRequest="60" 
-                   BackgroundColor="{x:StaticResource Primary}">
-                            <Label Text="{Binding ButtonText}" TextColor="White" 
-                       FontSize="18"
-                       FontAttributes="Bold"
-                       HorizontalTextAlignment="Center" 
-                       VerticalTextAlignment="Center" />
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding NextCommand}" />
-                            </Border.GestureRecognizers>
-                        </Border>-->
-                <!--</StackLayout>--><!--
-            </Grid>
-            <customControls:AdmobControl />
-        </VerticalStackLayout>-->
     </DataTemplate>
     
 </ResourceDictionary>

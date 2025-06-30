@@ -5,6 +5,7 @@
              x:Class="Movieverse.Pages.SettingsPage"
              xmlns:viewModels="clr-namespace:Movieverse.PageModels"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:custom="clr-namespace:Movieverse.CustomControls"
              x:DataType="viewModels:SettingsPageModel"
              Title="Settings"
              Shell.NavBarIsVisible="False"
@@ -15,28 +16,30 @@
         <toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding RefreshCommand}" />
     </ContentPage.Behaviors>
 
-    <VerticalStackLayout>
-        <Label Margin="10,50,0,0"
-               VerticalTextAlignment="Start"
-               Style="{StaticResource BoldLargeLabel}"
-               Text="Settings" />
-        <CollectionView Margin="10" ItemsSource="{Binding Settings}">
+    <Grid RowDefinitions="40,*,Auto"
+          RowSpacing="0"
+          BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}">
+            <Label Margin="10,0,0,0"
+                   Text="Settings"
+                   Style="{StaticResource BoldLargeLabel}" />
+        <CollectionView ItemsSource="{Binding Settings}" Grid.Row="1">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="viewModels:SettingsItem">
                     <Border Background="Transparent" Margin="0,10">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer
-                                Command="{Binding x:DataType='viewModels:SettingsPageModel', Source={RelativeSource AncestorType={x:Type viewModels:SettingsPageModel}}, Path=ItemSelectedCommand}"
-                                CommandParameter="{Binding .}" />
+                        Command="{Binding x:DataType='viewModels:SettingsPageModel', Source={RelativeSource AncestorType={x:Type viewModels:SettingsPageModel}}, Path=ItemSelectedCommand}"
+                        CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
                         <VerticalStackLayout Margin="0">
                             <Label Text="{Binding Name}" Style="{StaticResource MediumLabel}"
-                                   TextColor="{StaticResource LabelTextDark}" />
+                           TextColor="{StaticResource LabelTextDark}" />
                             <Label Text="{Binding Value}" Style="{StaticResource SmallLabel}" TextColor="Gray" />
                         </VerticalStackLayout>
                     </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-    </VerticalStackLayout>
+        <custom:AdmobControl Grid.Row="2" />
+    </Grid>
 </ContentPage>

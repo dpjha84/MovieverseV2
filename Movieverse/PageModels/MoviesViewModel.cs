@@ -417,7 +417,7 @@ public partial class MoviesViewModel : BasePageModel
     [RelayCommand]
     private async Task Search()
     {
-        await Shell.Current.GoToAsync(nameof(TestPage));
+        await Shell.Current.GoToAsync(nameof(SearchPage));
     }
 
 	//[RelayCommand]

@@ -2,8 +2,8 @@
 
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:admob="clr-namespace:Plugin.AdMob;assembly=Plugin.AdMob"
              x:Class="Movieverse.CustomControls.AdmobControl">
 
-    <!--<controls:MTAdView AdsId="ca-app-pub-9351754143985661/7910003742"
-                       HeightRequest="50" />-->
+    <admob:BannerAd AdUnitId="ca-app-pub-9351754143985661/7910003742" />
 </ContentView>

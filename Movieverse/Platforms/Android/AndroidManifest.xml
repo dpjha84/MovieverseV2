@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          android:versionCode="403"
-          android:versionName="4.0.3"
+          android:versionCode="404"
+          android:versionName="4.0.4"
           package="com.dpjha.moviebuddy"
           android:installLocation="auto">
-	<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35"/>
+	<uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
 	<application android:hardwareAccelerated="true"
-                 android:debuggable="true"
+                 android:debuggable="false"
                  android:largeHeap="true"
                  android:allowBackup="true"
                  android:usesCleartextTraffic="true"
@@ -14,6 +14,7 @@
                  android:label="Movieverse"
                  android:supportsRtl="true"
                  android:theme="@style/AppTheme">
+		<activity android:name="com.google.android.gms.ads.AdActivity" android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" android:theme="@android:style/Theme.Translucent" />
 		<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
                    android:value="ca-app-pub-9351754143985661~7563396418"/>
 	</application>
