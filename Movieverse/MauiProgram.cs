@@ -29,17 +29,17 @@ namespace Movieverse
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
-#if ANDROID
-   .ConfigureLifecycleEvents(lifecycleBuilder =>
-   {
-       lifecycleBuilder.AddAndroid(a =>
-           a.OnCreate((activity, state) =>
-           {
-               activity.Window?.AddFlags(WindowManagerFlags.LayoutNoLimits);
-           })
-       );
-   })
-#endif
+//#if ANDROID
+//   .ConfigureLifecycleEvents(lifecycleBuilder =>
+//   {
+//       lifecycleBuilder.AddAndroid(a =>
+//           a.OnCreate((activity, state) =>
+//           {
+//               activity.Window?.SetDecorFitsSystemWindows(true);
+//           })
+//       );
+//   })
+//#endif
                 .UseMauiCommunityToolkit()
                 .ConfigureSyncfusionToolkit()
                 .UseCardsView()
