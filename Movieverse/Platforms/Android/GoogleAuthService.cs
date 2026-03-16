@@ -30,6 +30,15 @@ public class GoogleAuthService : IGoogleAuthService
         _user = await _googleAuth.SignInWithGoogleAsync();
         return _user;
     }
+    public async Task<IFirebaseUser> LoginAsGuestAsync()
+    {
+        if (UserLoggedIn)
+        {
+            return CrossFirebaseAuth.Current.CurrentUser;
+        }
+        _user = await CrossFirebaseAuth.Current.SignInAnonymouslyAsync();
+        return _user;
+    }
 
     public async Task LogOutAsync()
     {

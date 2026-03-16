@@ -140,9 +140,11 @@ namespace Movieverse
             builder.Services.AddTransientWithShellRoute<WatchlistPage, WatchlistPageModel>(nameof(WatchlistPage));
             builder.Services.AddTransientWithShellRoute<HistoryPage, HistoryPageModel>(nameof(HistoryPage));
             builder.Services.AddTransientWithShellRoute<FavoritePeoplePage, FavoritePeoplePageModel>(nameof(FavoritePeoplePage));
-            builder.Services.AddSingletonWithShellRoute<WelcomePage, IntroScreenViewModel>(nameof(WelcomePage));
-            builder.Services.AddTransientWithShellRoute<DisclaimerPage, MoviesViewModel>(nameof(DisclaimerPage));
-            builder.Services.AddTransientWithShellRoute<CustomizePreferencesPage, PreferencesViewModel>(nameof(CustomizePreferencesPage));
+            builder.Services.AddTransientWithShellRoute<LoadingPage, LoadingPageModel>(nameof(LoadingPage));
+            builder.Services.AddTransientWithShellRoute<LoginPage, LoginPageModel>(nameof(LoginPage));
+            //builder.Services.AddSingletonWithShellRoute<WelcomePage, IntroScreenViewModel>(nameof(WelcomePage));
+            //builder.Services.AddTransientWithShellRoute<DisclaimerPage, MoviesViewModel>(nameof(DisclaimerPage));
+            //builder.Services.AddTransientWithShellRoute<CustomizePreferencesPage, PreferencesViewModel>(nameof(CustomizePreferencesPage));
 #if ANDROID
             builder.Services.AddSingleton<IGoogleAuthService, Movieverse.Platforms.Android.GoogleAuthService>();
 #endif

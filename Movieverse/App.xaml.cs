@@ -1,15 +1,18 @@
-﻿namespace Movieverse
-{
-    public partial class App : Application
-    {
-        public App()
-        {
-            InitializeComponent();
-        }
+﻿namespace Movieverse;
 
-        protected override Window CreateWindow(IActivationState? activationState)
-        {
-            return new Window(new AppShell());
-        }
+public partial class App : Application
+{
+    // Add this static property
+    public static IServiceProvider ServiceProvider { get; private set; }
+
+    public App(IServiceProvider serviceProvider)
+    {
+        InitializeComponent();
+
+        // Store the provider here!
+        ServiceProvider = serviceProvider;
+
+        // Set the initial loading page
+        MainPage = ServiceProvider.GetRequiredService<Pages.LoadingPage>();
     }
 }

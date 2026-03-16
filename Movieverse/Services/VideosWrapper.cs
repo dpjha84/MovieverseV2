@@ -6,6 +6,7 @@ using Plugin.Firebase.Auth;
 public interface IGoogleAuthService
 {
     Task<IFirebaseUser> LoginWithGoogleAsync();
+    Task<IFirebaseUser> LoginAsGuestAsync();
     Task LogOutAsync();
     bool UserLoggedIn { get; }
     string UserName { get; }

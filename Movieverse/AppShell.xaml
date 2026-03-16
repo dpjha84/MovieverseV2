@@ -26,7 +26,7 @@
                           Icon="tv"
                           ContentTemplate="{DataTemplate pages:FavoritePeoplePage}" />
         </Tab>
-        <Tab Title="Settings"
+        <Tab Title="Profile"
              Icon="{StaticResource IconUser}"
              x:Name="shelltab_2">
             <ShellContent ContentTemplate="{DataTemplate pages:SettingsPage}" />    

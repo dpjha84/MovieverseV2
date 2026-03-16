@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+             xmlns:models="clr-namespace:Movieverse.Models"
+             x:Class="Movieverse.Pages.LoginPage"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             x:DataType="viewModels:LoginPageModel">
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+    <Grid RowDefinitions="*,Auto,Auto" Margin="30">
+
+        <!-- Branding Section -->
+        <VerticalStackLayout Grid.Row="0" VerticalOptions="Center" Spacing="15">
+            <Image Source="icon1" 
+                   HeightRequest="120" 
+                   HorizontalOptions="Center" />
+
+            <Label Text="Welcome to Movieverse" 
+                   Style="{StaticResource BoldLargeLabel}" 
+                   HorizontalOptions="Center" 
+                   TextColor="White" />
+
+            <Label Text="Sign in to sync your watchlist and history across all your devices." 
+                   HorizontalOptions="Center" 
+                   HorizontalTextAlignment="Center" 
+                   TextColor="Gray" />
+        </VerticalStackLayout>
+
+        <!-- Action Buttons Section -->
+        <VerticalStackLayout Grid.Row="1" Spacing="15" Margin="0,0,0,40">
+
+            <!-- Google Sign-In Button -->
+            <Button Text="Sign in with Google" 
+                    Command="{Binding SignInWithGoogleCommand}" 
+                    BackgroundColor="White" 
+                    TextColor="Black" 
+                    FontAttributes="Bold" 
+                    HeightRequest="50" 
+                    CornerRadius="25" />
+
+            <!-- Guest Mode Button -->
+            <!--<Button Text="Continue as Guest" 
+                    Command="{Binding ContinueAsGuestCommand}" 
+                    BackgroundColor="Transparent" 
+                    TextColor="{StaticResource PrimaryDark}" 
+                    BorderColor="{StaticResource PrimaryDark}" 
+                    BorderWidth="1" 
+                    HeightRequest="50" 
+                    CornerRadius="25" />-->
+
+        </VerticalStackLayout>
+
+        <!-- Loading Indicator Overlay -->
+        <ActivityIndicator Grid.RowSpan="3" 
+                           IsRunning="{Binding IsBusy}" 
+                           IsVisible="{Binding IsBusy}" 
+                           Color="{StaticResource PrimaryDark}" 
+                           VerticalOptions="Center" 
+                           HorizontalOptions="Center" />
+
+    </Grid>
+
+</ContentPage>
