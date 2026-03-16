@@ -6,71 +6,186 @@
              xmlns:customControls="clr-namespace:Movieverse.CustomControls"
              x:DataType="customControls:MediaDetailHeader"
              x:Name="this">
-    <Grid Padding="-3">
-        <Border Padding="0">
-            <Image Aspect="AspectFill" Source="{Binding Source={x:Reference this},Path=Backdrop}" />
-        </Border>
-        <Border Padding="0">
-            <Border.Background>
-                <LinearGradientBrush EndPoint="0,1">
-                    <GradientStop Color="Transparent"
-                                  Offset="0.2" />
-                    <GradientStop Color="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
-                                  Offset="1.0" />
-                </LinearGradientBrush>
-            </Border.Background>
-            <VerticalStackLayout VerticalOptions="End">
-                <Label Style="{StaticResource LargeLabel}"
-                       Margin="0,0,0,10"
-                       HorizontalTextAlignment="Center"
-                       Text="{Binding Source={x:Reference this},Path=Title}" />
-                <HorizontalStackLayout HorizontalOptions="Center">
-                    <Label Style="{StaticResource SmallLabel}"
-                           Margin="0,0,0,5"
-                           HorizontalTextAlignment="Center"
-                           Text="{Binding Source={x:Reference this},Path=Year}" />
-                    <Label Text=" • "
-                           IsVisible="{Binding Source={x:Reference this}, Path=Duration, Converter={StaticResource StringNullOrEmptyBoolConverter}}"></Label>
-                    <Label Style="{StaticResource SmallLabel}"
-                           Margin="0,0,0,5"
-                           HorizontalTextAlignment="Center"
-                           Text="{Binding Source={x:Reference this},Path=Duration}" />
-                </HorizontalStackLayout>
-                <Label Style="{StaticResource SmallLabel}"
-                       Margin="0,0,0,5"
-                       HorizontalTextAlignment="Center"
-                       Text="{Binding Source={x:Reference this},Path=GenreText}" />
+
+    <!-- Backdrop + Header -->
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Backdrop Header -->
+        <Grid HeightRequest="250">
+
+            <!-- Backdrop Image -->
+            <Image Aspect="AspectFill"
+                   Source="{Binding Source={x:Reference this},Path=Backdrop}" />
+
+            <!-- Gradient Overlay -->
+            <Border Padding="0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="0" />
+                </Border.StrokeShape>
+                <Border.Background>
+                    <LinearGradientBrush EndPoint="0,1">
+                        <GradientStop Color="Transparent" Offset="0.2" />
+                        <GradientStop Color="{StaticResource DarkBackground}" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <customControls:BackButton HorizontalOptions="Start"
+                                       VerticalOptions="Start"
+                                       Margin="10" />
+
+            <Border HeightRequest="40"
+                    WidthRequest="40"
+                    HorizontalOptions="End"
+                    VerticalOptions="Start"
+                    Margin="10"
+                    Background="#80000000"
+                    Padding="8">
+                <ImageButton Source="{StaticResource IconHome}"
+                             Clicked="BtnHome_OnClicked" />
+            </Border>
+
+            <!-- Title over Backdrop -->
+            <VerticalStackLayout Padding="20"
+                                 VerticalOptions="End">
+                <Label Text="{Binding Source={x:Reference this},Path=Title}"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       TextColor="White" />
+                <Label Text="{Binding Source={x:Reference this},Path=Year}"
+                       FontSize="16"
+                       TextColor="LightGray" />
             </VerticalStackLayout>
-        </Border>
-        <!--<Border HeightRequest="40"
-        WidthRequest="40"
-        HorizontalOptions="Start"
-        VerticalOptions="Start"
-        Margin="20,10"
-        Background="#80000000" Padding="8">
-            <ImageButton Source="{StaticResource IconBack}"
-                         Clicked="BtnBack_OnClicked" />
-        </Border>-->
-        <customControls:BackButton HorizontalOptions="Start"
-VerticalOptions="Start"
-Margin="20,50"/>
-        <Border HeightRequest="40"
-                WidthRequest="40"
-                HorizontalOptions="End"
-                VerticalOptions="Start"
-                Margin="20,50"
-                Background="#80000000" Padding="8">
-            <ImageButton Source="{StaticResource IconHome}"
-                         Clicked="BtnHome_OnClicked" />
-        </Border>
-        <!--<Border VerticalOptions="End"
-                HorizontalOptions="Start"
-                Margin="10,0"
-                StrokeShape="RoundRectangle 5"
-                Style="{StaticResource RoundBorderTransparentBg}">
-            <Image HeightRequest="120"
-                Aspect="AspectFill"
-                Source="{Binding Source={x:Reference this},Path=Image}"/>
-        </Border>-->
+        </Grid>
+
+        <!-- Content Section -->
+        <VerticalStackLayout Grid.Row="1"
+                             Padding="10"
+                             Spacing="20">
+
+            <!-- Poster + Info Row -->
+            <HorizontalStackLayout Spacing="15">
+                <Border Padding="0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="10" />
+                    </Border.StrokeShape>
+                    <Image Source="{Binding Source={x:Reference this},Path=Image}"
+                           HeightRequest="150"
+                           WidthRequest="100"
+                           Aspect="AspectFill" />
+                </Border>
+
+                <VerticalStackLayout>
+                    <!--<Label Style="{StaticResource MediumLabel}"
+                           IsVisible="{Binding Source={x:Reference this}, Path=TmdbRating, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                           Text="{Binding Source={x:Reference this},Path=TmdbRating, StringFormat='⭐ {0} / 10'}" />-->
+
+                    <Label Style="{StaticResource MediumLabel}"
+                           IsVisible="{Binding Source={x:Reference this}, Path=GenreText, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                           Text="{Binding Source={x:Reference this},Path=GenreText}" />
+
+                    <Label Style="{StaticResource MediumLabel}"
+                           IsVisible="{Binding Source={x:Reference this}, Path=Duration, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                           Text="{Binding Source={x:Reference this},Path=Duration}" />
+
+                    <Label Style="{StaticResource MediumLabel}"
+                           IsVisible="{Binding Source={x:Reference this}, Path=ReleaseDate, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                           Text="{Binding Source={x:Reference this},Path=ReleaseDate}" />
+
+                    <Label Style="{StaticResource MediumLabel}"
+                           IsVisible="{Binding Source={x:Reference this}, Path=EpisodeNumber, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                           Text="{Binding Source={x:Reference this},Path=EpisodeNumber, StringFormat='Episode: {0}'}" />
+
+                    
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
+            <FlexLayout AlignContent="Center"
+            Direction="Row"
+            JustifyContent="SpaceEvenly">
+
+                <VerticalStackLayout
+        IsVisible="{Binding Source={x:Reference this}, Path=WatchlistIconSource, Converter={StaticResource StringNullOrEmptyBoolConverter}}">
+                    <Border Style="{StaticResource RoundBorderWithImageIcon}">
+                        <ImageButton x:Name="BtnWatchlist"
+                         HeightRequest="22"
+                         Padding="5"
+                         Source="{Binding Source={x:Reference this},Path=WatchlistIconSource}"
+                         Command="{Binding Source={x:Reference this},Path=AddToWatchlist}" />
+                    </Border>
+                    <Label x:Name="LblWatchlist"
+               Margin="0,5"
+               HorizontalOptions="Center"
+               HorizontalTextAlignment="Center"
+               TextColor="{StaticResource LabelTextDark}"
+               Style="{StaticResource MediumLabel}"
+               Text="Watchlist" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout
+        IsVisible="{Binding Source={x:Reference this}, Path=HistoryIconSource, Converter={StaticResource StringNullOrEmptyBoolConverter}}">
+                    <Border Style="{StaticResource RoundBorderWithImageIcon}">
+                        <ImageButton x:Name="BtnHistory"
+                         HeightRequest="22"
+                         Padding="5"
+                         Source="{Binding Source={x:Reference this},Path=HistoryIconSource}"
+                         Command="{Binding Source={x:Reference this},Path=AddToHistory}" />
+                    </Border>
+                    <Label x:Name="LblHistory"
+               Margin="0,5"
+               HorizontalOptions="Center"
+               HorizontalTextAlignment="Center"
+               TextColor="{StaticResource LabelTextDark}"
+               Style="{StaticResource MediumLabel}"
+               Text="Watched it?" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout
+        IsVisible="{Binding Source={x:Reference this}, Path=TmdbRating, Converter={StaticResource StringNullOrEmptyBoolConverter}}">
+                    <Border Style="{StaticResource RoundBorderWithImageIcon}">
+                        <ImageButton x:Name="BtnTmdb"
+                         Padding="5"
+                         HeightRequest="22"
+                         Source="tmdb"
+                         Command="{Binding Source={x:Reference this},Path=GotoTmdb}" />
+                    </Border>
+                    <Label x:Name="LblTmdb"
+               Margin="0,5"
+               HorizontalOptions="Center"
+               HorizontalTextAlignment="Center"
+               TextColor="{StaticResource LabelTextDark}"
+               Style="{StaticResource MediumLabel}"
+               Text="{Binding Source={x:Reference this},Path=TmdbRating}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout
+        IsVisible="{Binding Source={x:Reference this}, Path=ImdbRating, Converter={StaticResource StringNullOrEmptyBoolConverter}}">
+                    <Border IsVisible="{Binding Source={x:Reference this}, Path=ImdbId, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                Style="{StaticResource RoundBorderWithImageIcon}">
+                        <ImageButton x:Name="BtnImdb"
+                         Padding="2"
+                         HeightRequest="22"
+                         Source="imdb"
+                         Command="{Binding Source={x:Reference this},Path=GotoImdb}" />
+                    </Border>
+                    <Label x:Name="LblImdb"
+               Margin="0,5"
+               HorizontalOptions="Center"
+               HorizontalTextAlignment="Center"
+               TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+               Style="{StaticResource SmallLabel}"
+               Text="{Binding Source={x:Reference this},Path=ImdbRating}" />
+                </VerticalStackLayout>
+            </FlexLayout>
+            <Label Style="{StaticResource MediumLabel}"
+                   IsVisible="{Binding Source={x:Reference this}, Path=Tagline, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                   Text="{Binding Source={x:Reference this},Path=Tagline}"
+                   LineBreakMode="WordWrap" />
+
+            <Label Style="{StaticResource MediumLabel}"
+                   IsVisible="{Binding Source={x:Reference this}, Path=Overview, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                   Text="{Binding Source={x:Reference this},Path=Overview}"
+                   LineBreakMode="WordWrap" />
+
+        </VerticalStackLayout>
     </Grid>
 </ContentView>

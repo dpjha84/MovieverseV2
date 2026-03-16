@@ -12,8 +12,7 @@
              Shell.NavBarIsVisible="False"
              NavigationPage.HasBackButton="True"
              Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
-             Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
-             >
+             Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}">
 
     <ContentPage.Behaviors>
         <toolkit:EventToCommandBehavior
@@ -34,96 +33,36 @@
                                                VideoTemplate="{StaticResource VideoListRow}"
                                                DiscoverTemplate="{StaticResource DiscoverIemsRow}" />
     </ContentPage.Resources>
-
     <Grid>
         <RefreshView
-         Command="{Binding RefreshCommand}"
-         IsRefreshing="{Binding IsRefreshing}"
-            RefreshColor="{StaticResource PrimaryDark}">
+     Command="{Binding RefreshCommand}"
+     IsRefreshing="{Binding IsRefreshing}"
+        RefreshColor="{StaticResource PrimaryDark}">
             <ContentView>
                 <ScrollView>
                     <VerticalStackLayout>
                         <customControls:MediaDetailHeader Media="{Binding Media}"
-                                      MediaId="{Binding Media.Id}"
-                                      Title="{Binding Media.Title}"
-                                      Image="{Binding Image}"
-                                      Backdrop="{Binding Backdrop}"
-                                      GenreText="{Binding GenreText}"
-                                      Year="{Binding ReleaseYear}"
-                                      Duration="{Binding Duration}"/>
-                        <customControls:AdmobControl />
-                        <customControls:MediaDetailOptions AddToWatchlist="{Binding AddToWatchlistCommand}"
+              MediaId="{Binding Media.Id}"
+              Title="{Binding Media.Title}"
+              Image="{Binding Image}"
+              Backdrop="{Binding Backdrop}"
+              GenreText="{Binding GenreText}"
+              Year="{Binding ReleaseYear}"
+              Duration="{Binding Duration}"
+              ReleaseDate="{Binding ReleaseDate}"
+               AddToWatchlist="{Binding AddToWatchlistCommand}"
                                        AddToHistory="{Binding AddToHistoryCommand}"
                                        WatchlistIconSource="{Binding WatchlistIconSource}"
                                        HistoryIconSource="{Binding HistoryIconSource}"
-                                       MediaId="{Binding Media.Id}"
                                        TmdbRating="{Binding Media.VoteAverage}"
-                                       ImdbId=""
-                                       ImdbRating=""
                                        GotoTmdb="{Binding GoToTmdbCommand}"
-                                       GotoImdb="{Binding GoToImdbCommand}" />
-                        <Grid ColumnDefinitions="10,*,*"
-          Padding="10, 10,10,0"
-          RowDefinitions="40"
-          BackgroundColor="Transparent">
-                            <BoxView HorizontalOptions="Start"
-                 BackgroundColor="{StaticResource PrimaryDark}"
-                 WidthRequest="2" />
-                            <Label FontAttributes="Bold"
-               Grid.Column="1"
-               TextColor="{StaticResource LightOnDarkBackground}"
-               Text="Watch on"
-               Style="{StaticResource MediumLabel}"
-               VerticalOptions="Center" />
-                        </Grid>
-                        <VerticalStackLayout>
-                            <BoxView HorizontalOptions="Start"
-                 BackgroundColor="{StaticResource PrimaryDark}"
-                 WidthRequest="2" />
-                <Button Margin="10"
-                    Padding="10"
-                    Style="{StaticResource TagButton}"
-                    FontAttributes="Bold"
-                    Text="{Binding WatchProvidersCount, StringFormat='{0:F0} Services | Just Watch'}"
-                    Clicked="Button_OnClicked" />
-                            <Label
-            IsVisible="{Binding Media.Tagline, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
-            FontAttributes="Italic"
-            Style="{StaticResource MediumLabel}"
-            Padding="10,10"
-            Text="{Binding Media.Tagline}" />
-                            <Label Style="{StaticResource MediumLabel}"
-               Margin="10,10"
-               Text="{Binding Media.Overview}" />
-                            <HorizontalStackLayout>
-                                <Label Style="{StaticResource BoldMediumLabel}"
-                   Margin="10,10"
-                   Text="Original Language" />
-                                <Label Style="{StaticResource MediumLabel}"
-                   Margin="10,10"
-                   Text="{Binding OriginalLanguage}" />
-                            </HorizontalStackLayout>
+                                       GotoImdb="{Binding GoToImdbCommand}"/>
 
-                            <HorizontalStackLayout>
-                                <Label Style="{StaticResource BoldMediumLabel}"
-                   Margin="10,10"
-                   Text="Release Date" />
-                                <Label Style="{StaticResource MediumLabel}"
-                   Margin="10,10"
-                   Text="{Binding ReleaseDate}" />
-                            </HorizontalStackLayout>
-                            <HorizontalStackLayout
-            IsVisible="{Binding Media.Budget, Converter={StaticResource StringNullOrEmptyBoolConverter}}">
-                                <Label Style="{StaticResource BoldMediumLabel}"
-                   Margin="10,10"
-                   Text="Budget" />
-                                <Label Style="{StaticResource MediumLabel}"
-                   Margin="10,10"
-                   Text="{Binding Media.Budget}" />
-                            </HorizontalStackLayout>
-                        </VerticalStackLayout>
-                        <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
-                    ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
+                        <Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
+                        <Label Text="{Binding Media.Overview}" LineBreakMode="WordWrap" Margin="10"/>
+
+                        <customControls:AdmobControl/>
+                        <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
                     </VerticalStackLayout>
                 </ScrollView>
             </ContentView>

@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          android:versionCode="404"
-          android:versionName="4.0.4"
+          android:versionCode="406"
+          android:versionName="4.0.6"
           package="com.dpjha.moviebuddy"
           android:installLocation="auto">
-	<uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
+	<uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36"/>
 	<application android:hardwareAccelerated="true"
-                 android:debuggable="false"
+                 android:debuggable="true"
                  android:largeHeap="true"
                  android:allowBackup="true"
                  android:usesCleartextTraffic="true"
@@ -17,6 +17,9 @@
 		<activity android:name="com.google.android.gms.ads.AdActivity" android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" android:theme="@android:style/Theme.Translucent" />
 		<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
                    android:value="ca-app-pub-9351754143985661~7563396418"/>
+		<meta-data
+	   android:name="firebase_crashlytics_collection_enabled"
+	   android:value="false" />
 	</application>
 	<uses-permission android:name="android.permission.INTERNET"/>
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>

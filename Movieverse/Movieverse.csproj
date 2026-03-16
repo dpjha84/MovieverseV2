@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net9.0-android</TargetFrameworks>
-		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net9.0-windows10.0.19041.0</TargetFrameworks>
+		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
 		<!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->
 		<!-- <TargetFrameworks>$(TargetFrameworks);net9.0-tizen</TargetFrameworks> -->
 
@@ -14,6 +14,8 @@
 		<!-- For example: <RuntimeIdentifiers>maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers> -->
 
 		<OutputType>Exe</OutputType>
+		<UseMaterial3>true</UseMaterial3>
+		<AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
 		<RootNamespace>Movieverse</RootNamespace>
 		<UseMaui>true</UseMaui>
 		<SingleProject>true</SingleProject>
@@ -44,6 +46,14 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'tizen'">6.5</SupportedOSPlatformVersion>
 	</PropertyGroup>
 
+	<ItemGroup Condition="$(TargetFramework.Contains('-android'))">
+    <!-- Pinning to the exact version required by Plugin.AdMob 2.3.1 -->
+    <PackageReference Include="Xamarin.GooglePlayServices.Measurement.Base" Version="122.4.0.1" />
+    <PackageReference Include="Xamarin.GooglePlayServices.Measurement" Version="122.4.0.1" />
+    <PackageReference Include="Xamarin.GooglePlayServices.Measurement.Api" Version="122.4.0.1" />
+    <PackageReference Include="Xamarin.GooglePlayServices.Measurement.Sdk" Version="122.4.0.1" />
+</ItemGroup>
+
 	<ItemGroup>
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\AppIcon\icon.png" Color="#512BD4" />
@@ -67,6 +77,15 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <None Remove="google-services.json" />
+	  <None Remove="Platforms\Android\Resources\values\strings.xml" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <GoogleServicesJson Include="google-services.json" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.30" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
 	</ItemGroup>
@@ -76,6 +95,10 @@
 		<PackageReference Include="CommunityToolkit.Maui" Version="9.1.0" />
 		<PackageReference Include="Microsoft.Data.Sqlite.Core" Version="8.0.8" />
 		<PackageReference Include="Plugin.AdMob" Version="2.3.1" />
+		<PackageReference Include="Plugin.Firebase" Version="4.1.0" />
+		<PackageReference Include="Plugin.Firebase.Auth" Version="4.0.1" />
+		<PackageReference Include="Plugin.Firebase.Auth.Google" Version="3.1.2" />
+		<PackageReference Include="Plugin.Firebase.Firestore" Version="4.0.0" />
 		<PackageReference Include="Plugin.MauiMTAdmob" Version="2.0.2" />
 		<PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
 		<PackageReference Include="Syncfusion.Maui.Toolkit" Version="1.0.2" />
@@ -83,6 +106,8 @@
 		<PackageReference Include="TMDbLib" Version="2.2.0" />
 		<PackageReference Include="Mopups" Version="1.3.2" />
 		<PackageReference Include="OmdbApiNet" Version="1.3.0" />
+		<PackageReference Include="Polly" Version="7.2.3" />
+		<PackageReference Include="Polly.Extensions.Http" Version="3.0.0" />
 		<!--<PackageReference Include="Plugin.MauiMTAdmob" Version="1.0.4" />-->
 		<PackageReference Include="Sentry.Maui" Version="5.0.1" />
 		<PackageReference Include="CardsView.Maui" Version="1.1.0" />
@@ -98,6 +123,9 @@
 	  <Compile Update="Pages\SearchPage.xaml.cs">
 	    <DependentUpon>SearchPage.xaml</DependentUpon>
 	  </Compile>
+	  <Compile Update="Pages\ProfilePage.xaml.cs">
+	    <DependentUpon>ProfilePage.xaml</DependentUpon>
+	  </Compile>
 	</ItemGroup>
 
 	<ItemGroup>
@@ -108,6 +136,9 @@
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Pages\FavoritePeoplePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Pages\ProfilePage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Resources\Styles\Converters.xaml">

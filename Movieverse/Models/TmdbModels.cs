@@ -140,16 +140,16 @@ public class AuthorDetails
     public double? rating { get; set; }
 }
 
-public class ReviewResult : IdentifiableMedia
-{
-    public string author { get; set; }
-    public AuthorDetails author_details { get; set; }
-    public string content { get; set; }
-    public DateTime created_at { get; set; }
-    public string id { get; set; }
-    public DateTime updated_at { get; set; }
-    public string url { get; set; }
-}
+//public class ReviewResult : IdentifiableMedia
+//{
+//    public string author { get; set; }
+//    public AuthorDetails author_details { get; set; }
+//    public string content { get; set; }
+//    public DateTime created_at { get; set; }
+//    public string id { get; set; }
+//    public DateTime updated_at { get; set; }
+//    public string url { get; set; }
+//}
 
 public class PersonAsCast
 {
@@ -281,6 +281,12 @@ public class MovieDetailResult : MovieResult
     public List<SpokenLanguage> spoken_languages { get; set; }
     public string status { get; set; }
     public string tagline { get; set; }
+}
+
+public class User
+{
+    public string Name { get; set; }
+    public string PhotoUrl { get; set; }
 }
 
 public class Genre

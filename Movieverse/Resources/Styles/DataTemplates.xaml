@@ -11,13 +11,7 @@
 
     <DataTemplate x:DataType="models1:WatchableVisualMedia" x:Key="SearchHistoryTemplate">
         <Border Margin="20,0,0,0" Padding="10" BackgroundColor="Transparent">
-            <Border.Behaviors>
-                <behaviors:AnimationBehavior>
-                    <behaviors:AnimationBehavior.AnimationType>
-                        <behaviors:FadeAnimation Opacity="0.3" Length="50" />
-                    </behaviors:AnimationBehavior.AnimationType>
-                </behaviors:AnimationBehavior>
-            </Border.Behaviors>
+            <!-- per-item animations removed for performance -->
             <Border.GestureRecognizers>
             </Border.GestureRecognizers>
             <HorizontalStackLayout>
@@ -31,13 +25,7 @@
         <Border Padding="-1" HeightRequest="160"
                Margin="5"
                 Style="{StaticResource BorderCardView}">
-            <Border.Behaviors>
-                <behaviors:AnimationBehavior>
-                    <behaviors:AnimationBehavior.AnimationType>
-                        <behaviors:FadeAnimation Opacity="0.3" Length="50" />
-                    </behaviors:AnimationBehavior.AnimationType>
-                </behaviors:AnimationBehavior>
-            </Border.Behaviors>
+            <!-- per-item animations removed for performance -->
             <Border.GestureRecognizers>
                 <!--<TapGestureRecognizer
                     Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
@@ -71,13 +59,7 @@
         <Border HeightRequest="160"
                Margin="5"
                 Style="{StaticResource BorderCardView}">
-            <Border.Behaviors>
-                <behaviors:AnimationBehavior>
-                    <behaviors:AnimationBehavior.AnimationType>
-                        <behaviors:FadeAnimation Opacity="0.3" Length="50" />
-                    </behaviors:AnimationBehavior.AnimationType>
-                </behaviors:AnimationBehavior>
-            </Border.Behaviors>
+            <!-- per-item animations removed for performance -->
             <Border.GestureRecognizers>
                 <!--<TapGestureRecognizer
                     Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
@@ -104,6 +86,9 @@
                        Opacity="1"/>
             </Border>
             <Border Padding="0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="0" />
+                </Border.StrokeShape>
                 <Border.Background>
                     <LinearGradientBrush EndPoint="0.5,1">
                         <GradientStop Color="Transparent"
@@ -194,28 +179,22 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
     <DataTemplate x:Key="MovieListTemplate" x:DataType="models1:WatchableVisualMedia">
         <VerticalStackLayout>
             <Border Padding="-1" x:Name="" HeightRequest="160"
-                   WidthRequest="110"
+                   WidthRequest="100"
                    Margin="5, 0"
                    Style="{StaticResource BorderCardView}">
-                <Border.Behaviors>
-                    <behaviors:AnimationBehavior>
-                        <behaviors:AnimationBehavior.AnimationType>
-                            <behaviors:FadeAnimation Opacity="0.3" Length="50" />
-                        </behaviors:AnimationBehavior.AnimationType>
-                    </behaviors:AnimationBehavior>
-                </Border.Behaviors>
+                <!-- per-item animations removed for performance -->
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer
-                        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
-                        CommandParameter="{Binding .}" />
+        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
+        CommandParameter="{Binding .}" />
                     <TapGestureRecognizer
-                        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
-                        CommandParameter="{Binding .}" />
+        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
+        CommandParameter="{Binding .}" />
                 </Border.GestureRecognizers>
                 <Grid RowDefinitions="Auto, Auto">
                     <Image Aspect="AspectFill"
                            HeightRequest="160"
-                           WidthRequest="110"
+                           WidthRequest="100"
                            Source="{Binding Image}" />
                     <Border Padding="0"
                            Background="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
@@ -234,13 +213,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                 <Label MaxLines="2" LineBreakMode="TailTruncation" WidthRequest="110"
                        Style="{StaticResource SmallLabel}"
                        Text="{Binding Name}">
-                    <Label.Behaviors>
-                        <behaviors:AnimationBehavior>
-                            <behaviors:AnimationBehavior.AnimationType>
-                                <behaviors:FadeAnimation Opacity="0.3" Length="50" />
-                            </behaviors:AnimationBehavior.AnimationType>
-                        </behaviors:AnimationBehavior>
-                    </Label.Behaviors>
+                    <!-- per-item animations removed for performance -->
                 </Label>
                 <Label MaxLines="2" LineBreakMode="TailTruncation" WidthRequest="110" Grid.Row="1"
                        IsVisible="{Binding ExtraInfo, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
@@ -259,13 +232,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                                      RadiusY="50"
                                      Center="60,50" />
                 </Image.Clip>
-                <Image.Behaviors>
-                    <behaviors:AnimationBehavior>
-                        <behaviors:AnimationBehavior.AnimationType>
-                            <behaviors:FadeAnimation Opacity="0.3" Length="50" />
-                        </behaviors:AnimationBehavior.AnimationType>
-                    </behaviors:AnimationBehavior>
-                </Image.Behaviors>
+                <!-- per-item animations removed for performance -->
                 <Image.GestureRecognizers>
                     <TapGestureRecognizer
                         Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
@@ -284,7 +251,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                    Text="{Binding ExtraInfo}" />
         </Grid>
     </DataTemplate>
-    <DataTemplate x:Key="PeopleFullScreenTemplate" x:DataType="models1:VisualMedia">
+    <DataTemplate x:Key="PeopleFullScreenTemplate" x:DataType="models1:WatchableVisualMedia">
         <customControls:ZoomImage Source="{Binding Image}"
                                   VerticalOptions="Center" 
                                   HorizontalOptions="Center">
@@ -303,14 +270,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
             <Grid ColumnDefinitions="10, *"
                   Padding="10, 5,20,5"
                   RowDefinitions="40" BackgroundColor="Transparent">
-                <Grid.Behaviors>
-                    <behaviors:AnimationBehavior>
-                        <behaviors:AnimationBehavior.AnimationType>
-                            <behaviors:FadeAnimation Opacity="0.3"
-                                                     Length="50" />
-                        </behaviors:AnimationBehavior.AnimationType>
-                    </behaviors:AnimationBehavior>
-                </Grid.Behaviors>
+                <!-- per-item animations removed for performance -->
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer
                         Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
@@ -346,7 +306,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                              HeightRequest="15"
                              WidthRequest="15" />
             </Grid>
-            <CollectionView ItemsSource="{Binding Container}" EmptyView="No media"
+            <CollectionView ItemsSource="{Binding Container}"
                             ItemsLayout="HorizontalList"
                             ItemTemplate="{StaticResource MovieListTemplate}"
                             RemainingItemsThreshold="1"
@@ -359,14 +319,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
             <Grid ColumnDefinitions="10,*,*"
                   Padding="10, 5,20,5"
                   RowDefinitions="40" BackgroundColor="Transparent">
-                <Grid.Behaviors>
-                    <behaviors:AnimationBehavior>
-                        <behaviors:AnimationBehavior.AnimationType>
-                            <behaviors:FadeAnimation Opacity="0.3"
-                                                     Length="50" />
-                        </behaviors:AnimationBehavior.AnimationType>
-                    </behaviors:AnimationBehavior>
-                </Grid.Behaviors>
+                <!-- per-item animations removed for performance -->
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer
                         Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
@@ -421,12 +374,12 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                 <Image Aspect="AspectFill"
                        Source="{Binding Image}" />
                 <Border Style="{StaticResource RoundBorderTransparentBg}" HeightRequest="40" WidthRequest="40">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer
-                            Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowVideoByIdCommand}"
-                            CommandParameter="{Binding .}" />
-                    </Border.GestureRecognizers>
-                    <Image HeightRequest="25" Source="{StaticResource IconPlay}" />
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowVideoByIdCommand}"
+        CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Image HeightRequest="25" Source="{StaticResource IconPlay}" />
                 </Border>
                 <!--</Border>-->
             </Grid>
@@ -457,9 +410,9 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                 </Border.Behaviors>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
-                                          CommandParameter="{Binding .}" />
+                          CommandParameter="{Binding .}" />
                     <!--<TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
-                                          CommandParameter="{Binding .}" />-->
+                          CommandParameter="{Binding .}" />-->
                 </Border.GestureRecognizers>
                 <Grid RowDefinitions="Auto, Auto">
                     <Image Aspect="AspectFill"
@@ -493,14 +446,7 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                   Padding="10, 5,20,5"
                   RowDefinitions="40"
                   BackgroundColor="Transparent">
-                <Grid.Behaviors>
-                    <behaviors:AnimationBehavior>
-                        <behaviors:AnimationBehavior.AnimationType>
-                            <behaviors:FadeAnimation Opacity="0.3"
-                                                     Length="50" />
-                        </behaviors:AnimationBehavior.AnimationType>
-                    </behaviors:AnimationBehavior>
-                </Grid.Behaviors>
+                <!-- per-item animations removed for performance -->
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer
                         Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
@@ -527,7 +473,8 @@ CommandParameter="{Binding Page}" />
             </Grid>
             <CollectionView ItemsSource="{Binding Container}"
                             ItemsLayout="HorizontalList"
-                            ItemTemplate="{StaticResource VideoTemplate}">
+                            ItemTemplate="{StaticResource VideoTemplate}"
+                            ItemSizingStrategy="MeasureFirstItem">
                 <CollectionView.EmptyView>
                     <ContentView>
                         <Label TextColor="{StaticResource LightOnDarkBackground}" Text="No Video"/>

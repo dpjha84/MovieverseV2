@@ -469,8 +469,6 @@
                 Value="10,0" />
         <Setter Property="FontSize"
         Value="12" />
-        <Setter Property="HeightRequest"
-        Value="10" />
         <Setter Property="TextColor"
                 Value="{StaticResource LightOnDarkBackground}" />
         <Setter Property="BorderColor"

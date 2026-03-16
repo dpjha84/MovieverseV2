@@ -6,28 +6,28 @@ namespace Movieverse;
 
 public class ObservableRangeCollection<T> : ObservableCollection<T>
 {
-	/// <summary>
-	///     Initializes a new instance of the System.Collections.ObjectModel.ObservableCollection(Of T) class.
-	/// </summary>
-	public ObservableRangeCollection()
+    /// <summary>
+    ///     Initializes a new instance of the System.Collections.ObjectModel.ObservableCollection(Of T) class.
+    /// </summary>
+    public ObservableRangeCollection()
     {
     }
 
-	/// <summary>
-	///     Initializes a new instance of the System.Collections.ObjectModel.ObservableCollection(Of T) class that contains
-	///     elements copied from the specified collection.
-	/// </summary>
-	/// <param name="collection">collection: The collection from which the elements are copied.</param>
-	/// <exception cref="System.ArgumentNullException">The collection parameter cannot be null.</exception>
-	public ObservableRangeCollection(IEnumerable<T> collection)
+    /// <summary>
+    ///     Initializes a new instance of the System.Collections.ObjectModel.ObservableCollection(Of T) class that contains
+    ///     elements copied from the specified collection.
+    /// </summary>
+    /// <param name="collection">collection: The collection from which the elements are copied.</param>
+    /// <exception cref="System.ArgumentNullException">The collection parameter cannot be null.</exception>
+    public ObservableRangeCollection(IEnumerable<T> collection)
         : base(collection)
     {
     }
 
-	/// <summary>
-	///     Adds the elements of the specified collection to the end of the ObservableCollection(Of T).
-	/// </summary>
-	public void AddRange(IEnumerable<T> collection,
+    /// <summary>
+    ///     Adds the elements of the specified collection to the end of the ObservableCollection(Of T).
+    /// </summary>
+    public void AddRange(IEnumerable<T> collection,
         NotifyCollectionChangedAction notificationMode = NotifyCollectionChangedAction.Add)
     {
         if (notificationMode != NotifyCollectionChangedAction.Add &&
@@ -61,12 +61,12 @@ public class ObservableRangeCollection<T> : ObservableCollection<T>
             startIndex);
     }
 
-	/// <summary>
-	///     Removes the first occurence of each item in the specified collection from ObservableCollection(Of T). NOTE: with
-	///     notificationMode = Remove, removed items starting index is not set because items are not guaranteed to be
-	///     consecutive.
-	/// </summary>
-	public void RemoveRange(IEnumerable<T> collection,
+    /// <summary>
+    ///     Removes the first occurence of each item in the specified collection from ObservableCollection(Of T). NOTE: with
+    ///     notificationMode = Remove, removed items starting index is not set because items are not guaranteed to be
+    ///     consecutive.
+    /// </summary>
+    public void RemoveRange(IEnumerable<T> collection,
         NotifyCollectionChangedAction notificationMode = NotifyCollectionChangedAction.Reset)
     {
         if (notificationMode != NotifyCollectionChangedAction.Remove &&
@@ -109,18 +109,18 @@ public class ObservableRangeCollection<T> : ObservableCollection<T>
             changedItems);
     }
 
-	/// <summary>
-	///     Clears the current collection and replaces it with the specified item.
-	/// </summary>
-	public void Replace(T item)
+    /// <summary>
+    ///     Clears the current collection and replaces it with the specified item.
+    /// </summary>
+    public void Replace(T item)
     {
         ReplaceRange(new[] { item });
     }
 
-	/// <summary>
-	///     Clears the current collection and replaces it with the specified collection.
-	/// </summary>
-	public void ReplaceRange(IEnumerable<T> collection)
+    /// <summary>
+    ///     Clears the current collection and replaces it with the specified collection.
+    /// </summary>
+    public void ReplaceRange(IEnumerable<T> collection)
     {
         if (collection == null)
             throw new ArgumentNullException(nameof(collection));

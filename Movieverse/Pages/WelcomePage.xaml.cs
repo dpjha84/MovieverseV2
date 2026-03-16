@@ -5,16 +5,16 @@ namespace Movieverse.Pages;
 
 public partial class WelcomePage : ContentPage
 {
-	private IntroScreenViewModel vm;
+    private IntroScreenViewModel vm;
 
     public WelcomePage(IntroScreenViewModel viewModel)
     {
         InitializeComponent();
-		BindingContext = vm = viewModel;
+        BindingContext = vm = viewModel;
     }
 
     private async void Button_OnClicked(object? sender, EventArgs e)
     {
-		await Shell.Current.GoToAsync(nameof(DisclaimerPage), true);
+        await Shell.Current.GoToAsync(nameof(DisclaimerPage), true);
     }
 }

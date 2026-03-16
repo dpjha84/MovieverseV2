@@ -1,7 +1,6 @@
-﻿using System.Net.Http.Json;
-using System.Text;
-using Movieverse.Caching;
+﻿using Movieverse.Caching;
 using Movieverse.Models;
+using System.Net.Http.Json;
 using TMDbLib.Client;
 using TMDbLib.Objects.Discover;
 using TMDbLib.Objects.General;
@@ -12,83 +11,119 @@ using TMDbLib.Objects.Trending;
 using TMDbLib.Objects.TvShows;
 using MediaType = Movieverse.Models.MediaType;
 using TSMovie = TMDbLib.Objects.Search.SearchMovie;
-using Movie = TMDbLib.Objects.Movies.Movie;
 
 namespace Movieverse.Services;
 
 public class TmdbService
 {
-    public const string ApiKey = "967abbed236b6e3d97da4ced26b2199c";
+    public static string ApiKey => Environment.GetEnvironmentVariable("TMDB_API_KEY") ?? "967abbed236b6e3d97da4ced26b2199c";
 
-    private readonly HttpClient _httpClient = new() { BaseAddress = new Uri("https://api.themoviedb.org") };
+    private readonly HttpClient _httpClient;
     private readonly OClient _oClient;
-    private readonly bool _prefetch = true;
     private readonly TMDbClient _tClient;
     private readonly Func<TSMovie, bool> filterNoise;
-    private readonly Func<WatchableVisualMedia, bool> filterNoiseMedia;
-	private readonly Func<TSMovie, bool> filterUpcoming;
 
-    public TmdbService(OClient oClient, TMDbClient tClient)
+    // Fixed constructor name to match class name
+    public TmdbService(OClient oClient, TMDbClient tClient, IHttpClientFactory httpClientFactory)
     {
-        _oClient = oClient;
-        _tClient = tClient;
-        filterNoise = x => x.GenreIds?.Count > 0 && x is { PosterPath: not null, ReleaseDate: not null };
-	}
+        _oClient = oClient ?? throw new ArgumentNullException(nameof(oClient));
+        _tClient = tClient ?? throw new ArgumentNullException(nameof(tClient));
+        _httpClient = httpClientFactory?.CreateClient("tmdb") ?? throw new ArgumentNullException(nameof(httpClientFactory));
 
-    public List<WatchableVisualMedia> TrendingMovies { get; private set; }
-    public List<WatchableVisualMedia> NowPlayingMovies { get; private set; }
-    public List<WatchableVisualMedia> UpcomingMovies { get; private set; }
-    public List<WatchableVisualMedia> NowPlayingMoviesTrailers { get; private set; }
-    public List<WatchableVisualMedia> UpcomingMoviesTrailers { get; private set; }
-    public List<WatchableVisualMedia> TopRatedMovies { get; private set; }
-    public List<WatchableVisualMedia> PopularMovies { get; private set; }
-    public List<WatchableVisualMedia> PopularPeople { get; private set; }
-    public List<WatchableVisualMedia> TvShowsOnTheAir { get; private set; }
-    public List<WatchableVisualMedia> TvShowsAiringToday { get; private set; }
-    public List<WatchableVisualMedia> NetflixOriginals { get; private set; }
-    public List<WatchableVisualMedia> AmazonOriginals { get; private set; }
-    public List<WatchableVisualMedia> PopularTvShows { get; private set; }
-    public List<WatchableVisualMedia> TopRatedTvShows { get; private set; }
-    public List<WatchableVisualMedia> Genres { get; private set; }
+        filterNoise = x => x.GenreIds?.Count > 0 && x is { PosterPath: not null, ReleaseDate: not null };
+    }
+
+    // Properties for UI data
+    public List<WatchableVisualMedia> TrendingMovies { get; private set; } = new();
+    public List<WatchableVisualMedia> NowPlayingMovies { get; private set; } = new();
+    public List<WatchableVisualMedia> UpcomingMovies { get; private set; } = new();
+    public List<WatchableVisualMedia> TopRatedMovies { get; private set; } = new();
+    public List<WatchableVisualMedia> PopularMovies { get; private set; } = new();
+    public List<WatchableVisualMedia> PopularPeople { get; private set; } = new();
+    public List<WatchableVisualMedia> TvShowsOnTheAir { get; private set; } = new();
+    public List<WatchableVisualMedia> TvShowsAiringToday { get; private set; } = new();
+    public List<WatchableVisualMedia> NetflixOriginals { get; private set; } = new();
+    public List<WatchableVisualMedia> AmazonOriginals { get; private set; } = new();
+    public List<WatchableVisualMedia> PopularTvShows { get; private set; } = new();
+    public List<WatchableVisualMedia> TopRatedTvShows { get; private set; } = new();
+    public List<WatchableVisualMedia> Genres { get; private set; } = new();
+    public List<WatchableVisualMedia> NowPlayingMoviesTrailers { get; private set; } = new();
+    public List<WatchableVisualMedia> UpcomingMoviesTrailers { get; private set; } = new();
 
     public async Task Init()
     {
-        TrendingMovies = await GetTrendingAsync();        
-        NowPlayingMovies = await GetNowPlayingMoviesAsync();
-        UpcomingMovies = await GetUpcomingMoviesAsync();
-        TopRatedMovies = await GetTopRatedMoviesAsync();
-        PopularMovies = await GetPopularMoviesAsync();
-        PopularPeople = await GetPopularPeopleAsync();
-        TvShowsOnTheAir = await GetTvShowsOnTheAirAsync();
-        TvShowsAiringToday  = await GetTvShowsOnTheAirAsync();
-        NetflixOriginals = await GetNetflixOriginalsAsync();
-        AmazonOriginals = await GetAmazonOriginalsAsync();
-        PopularTvShows = await GetTvShowsPopularAsync();
-        TopRatedTvShows = await GetTvShowsTopRatedAsync();
-        Genres = await GetMovieGenresAsync();
+        // Wrapper to catch individual fetch errors without crashing the whole init
+        Task<List<WatchableVisualMedia>> Safe(Func<Task<List<WatchableVisualMedia>>> f) => Task.Run(async () =>
+        {
+            try { return await f() ?? new List<WatchableVisualMedia>(); }
+            catch { return new List<WatchableVisualMedia>(); }
+        });
+
+        var trendingTask = Safe(() => GetTrendingAsync());
+        var nowPlayingTask = Safe(() => GetNowPlayingMoviesAsync());
+        var upcomingTask = Safe(() => GetUpcomingMoviesAsync());
+        var topRatedTask = Safe(() => GetTopRatedMoviesAsync());
+        var popularMoviesTask = Safe(() => GetPopularMoviesAsync());
+        var popularPeopleTask = Safe(() => GetPopularPeopleAsync());
+        var onAirTask = Safe(() => GetTvShowsOnTheAirAsync());
+        var netflixTask = Safe(() => GetNetflixOriginalsAsync());
+        var primeTask = Safe(() => GetAmazonOriginalsAsync());
+        var popularTvTask = Safe(() => GetTvShowsPopularAsync());
+        var topRatedTvTask = Safe(() => GetTvShowsTopRatedAsync());
+        var genresTask = Safe(() => GetMovieGenresAsync());
+
+        // Concurrent execution
+        await Task.WhenAll(trendingTask, nowPlayingTask, upcomingTask, topRatedTask, popularMoviesTask,
+                           popularPeopleTask, onAirTask, netflixTask, primeTask, popularTvTask,
+                           topRatedTvTask, genresTask);
+
+        // Assign results using await instead of .Result for better safety
+        TrendingMovies = await trendingTask;
+        NowPlayingMovies = await nowPlayingTask;
+        UpcomingMovies = await upcomingTask;
+        TopRatedMovies = await topRatedTask;
+        PopularMovies = await popularMoviesTask;
+        PopularPeople = await popularPeopleTask;
+        TvShowsOnTheAir = await onAirTask;
+        TvShowsAiringToday = await onAirTask;
+        NetflixOriginals = await netflixTask;
+        AmazonOriginals = await primeTask;
+        PopularTvShows = await popularTvTask;
+        TopRatedTvShows = await topRatedTvTask;
+        Genres = await genresTask;
     }
+
+    // 3. Ensure your InitTrailers uses them correctly
     public async Task InitTrailers()
     {
-        NowPlayingMoviesTrailers = await GetNowPlayingTrailersAsync();
-        UpcomingMoviesTrailers = await GetUpcomingTrailersAsync();
+        // Fetch both trailer sets in parallel to save time
+        var nowPlayingTask = GetNowPlayingTrailersAsync();
+        var upcomingTask = GetUpcomingTrailersAsync();
+
+        await Task.WhenAll(nowPlayingTask, upcomingTask);
+
+        NowPlayingMoviesTrailers = await nowPlayingTask;
+        UpcomingMoviesTrailers = await upcomingTask;
     }
 
     public async Task<List<WatchableVisualMedia>> GetTrendingAsync(int page = 1)
     {
-	    try
-	    {
-		    var data = await CacheRepo.Default.GetOrCreateAsync($"trendingAll-{page}",
-			    async () =>
-			    {
-				    var movies = await _tClient.GetTrendingAllAsync(TimeWindow.Day, page);
-				    return Transformer.Instance.ToMediaList(movies.Results).ToList();
-			    });
-		    return data.Shuffle().Take(8).OrderByDescending(x=> x.TmdbRating).ToList();
-	    }
-	    catch (Exception ex)
-	    {
-		    return new List<WatchableVisualMedia>();
-	    }
+        try
+        {
+            var data = await CacheRepo.Default.GetOrCreateAsync($"trendingAll-{page}",
+                async () =>
+                {
+                    var movies = await _tClient.GetTrendingAllAsync(TimeWindow.Day, page);
+                    return Transformer.Instance.ToMediaList(movies.Results).ToList();
+                });
+            return data.Shuffle().Take(8).OrderByDescending(x => x.TmdbRating).ToList();
+        }
+        catch (Exception ex)
+        {
+            // Log or capture the exception, then return an empty list as a safe fallback.
+            try { SentryHelper.SendException(ex); } catch { }
+            return new List<WatchableVisualMedia>();
+        }
     }
 
     public async Task<List<WatchableVisualMedia>> GetNowPlayingMoviesAsync(int page = 1)
@@ -101,7 +136,7 @@ public class TmdbService
             async () =>
             {
                 SearchContainer<TSMovie> result;
-                if(Globals.Lang == null)
+                if (Globals.Lang == null)
                 {
                     result = await _tClient.GetMovieNowPlayingListAsync(region: Globals.Reg, page: page);
                 }
@@ -116,6 +151,9 @@ public class TmdbService
                     movies.OrderBy(DiscoverMovieSortBy.PrimaryReleaseDateDesc);
                     result = await movies.Query(page);
                 }
+                if (result?.Results == null)
+                    return new List<WatchableVisualMedia>();
+
                 var data = result.Results.Where(filterNoise).ToMediaList(true);
                 return data;
             });
@@ -123,30 +161,36 @@ public class TmdbService
 
     public async Task<List<WatchableVisualMedia>> GetNowPlayingTrailersAsync(int page = 1)
     {
-	    var movies = await GetNowPlayingMoviesAsync(page);
-		var trailers = new List<WatchableVisualMedia>();
-		foreach (var movie in movies)
-		{
-			var movieDetails = await GetMovieAsync(movie.Id);
-			if(movieDetails.Videos.Results.Any())
-				trailers.Add(Transformer.Instance.ToMediaList(movieDetails.Videos.Results).FirstOrDefault());
-		}
-		return trailers;
-	}
+        var movies = await GetNowPlayingMoviesAsync(page);
+        var trailers = new List<WatchableVisualMedia>();
+        foreach (var movie in movies)
+        {
+            var movieDetails = await GetMovieAsync(movie.Id);
+            if (movieDetails?.Videos?.Results != null && movieDetails.Videos.Results.Any())
+            {
+                var t = Transformer.Instance.ToMediaList(movieDetails.Videos.Results).FirstOrDefault();
+                if (t != null) trailers.Add(t);
+            }
+        }
+        return trailers;
+    }
     public async Task<List<WatchableVisualMedia>> GetUpcomingTrailersAsync(int page = 1)
     {
-	    var movies = await GetUpcomingMoviesAsync(page);
-	    var trailers = new List<WatchableVisualMedia>();
-	    foreach (var movie in movies)
-	    {
-		    var movieDetails = await GetMovieAsync(movie.Id);
-		    if (movieDetails.Videos.Results.Any())
-			    trailers.Add(Transformer.Instance.ToMediaList(movieDetails.Videos.Results).FirstOrDefault());
-	    }
-	    return trailers;
+        var movies = await GetUpcomingMoviesAsync(page);
+        var trailers = new List<WatchableVisualMedia>();
+        foreach (var movie in movies)
+        {
+            var movieDetails = await GetMovieAsync(movie.Id);
+            if (movieDetails?.Videos?.Results != null && movieDetails.Videos.Results.Any())
+            {
+                var t = Transformer.Instance.ToMediaList(movieDetails.Videos.Results).FirstOrDefault();
+                if (t != null) trailers.Add(t);
+            }
+        }
+        return trailers;
     }
 
-	public async Task<List<WatchableVisualMedia>> GetUpcomingMoviesAsync(int page = 1)
+    public async Task<List<WatchableVisualMedia>> GetUpcomingMoviesAsync(int page = 1)
     {
         var key = Globals.Lang == null
             ? $"upcoming-{Globals.Reg}-all-{page}"
@@ -156,14 +200,14 @@ public class TmdbService
             async () =>
             {
                 SearchContainer<TSMovie> result;
-                if(Globals.Lang == null)
+                if (Globals.Lang == null)
                 {
                     result = await _tClient.GetMovieUpcomingListAsync(region: Globals.Reg, page: page);
                 }
                 else
                 {
                     var movies = _tClient.DiscoverMoviesAsync();
-                    if(Globals.Lang != null)
+                    if (Globals.Lang != null)
                         movies.WhereOriginalLanguageIs(Globals.Lang);
                     movies.WhereReleaseDateIsInRegion(Globals.Reg);
                     var today = DateTime.UtcNow;
@@ -171,6 +215,9 @@ public class TmdbService
                     movies.OrderBy(DiscoverMovieSortBy.PrimaryReleaseDate);
                     result = await movies.Query(page);
                 }
+                if (result?.Results == null)
+                    return new List<WatchableVisualMedia>();
+
                 return result.Results.Where(filterNoise).ToMediaList(true);
             });
     }
@@ -212,36 +259,39 @@ public class TmdbService
             {
                 var movies = _tClient.DiscoverMoviesAsync();
                 // convert startYear and endYear to DateTimes
-                if(startYear != 0)
+                if (startYear != 0)
                     movies.WherePrimaryReleaseDateIsAfter(new DateTime(startYear, 1, 1));
-                if(endYear != 0)
+                if (endYear != 0)
                     movies.WherePrimaryReleaseDateIsBefore(new DateTime(endYear, 12, 31));
-                movies.IncludeWithAnyOfGenre(new List<int>{ genreId });
-                if(lang != null)
+                movies.IncludeWithAnyOfGenre(new List<int> { genreId });
+                if (lang != null)
                     movies.WhereOriginalLanguageIs(lang);
                 movies.OrderBy(DiscoverMovieSortBy.PopularityDesc);
                 var items = await movies.Query(page);
+                if (items?.Results == null) return new List<WatchableVisualMedia>();
                 return items.Results.ToMediaList();
             });
     }
     public async Task<List<WatchableVisualMedia>> DiscoverTvShowsAsync(int startYear, int endYear, int genreId, string lang, int page = 1)
     {
-	    var tvs = _tClient.DiscoverTvShowsAsync();
-	    tvs.WhereFirstAirDateIsAfter(new DateTime(startYear, 1, 1));
-	    tvs.WhereFirstAirDateIsBefore(new DateTime(endYear, 12, 31));
-	    tvs.WhereGenresInclude(new List<int> { genreId });
-	    tvs.WhereOriginalLanguageIs(lang);
-		tvs.OrderBy(DiscoverTvShowSortBy.PopularityDesc);
-		var items = await tvs.Query(page);
-	    return items.Results.ToMediaList();
+        var tvs = _tClient.DiscoverTvShowsAsync();
+        tvs.WhereFirstAirDateIsAfter(new DateTime(startYear, 1, 1));
+        tvs.WhereFirstAirDateIsBefore(new DateTime(endYear, 12, 31));
+        tvs.WhereGenresInclude(new List<int> { genreId });
+        tvs.WhereOriginalLanguageIs(lang);
+        tvs.OrderBy(DiscoverTvShowSortBy.PopularityDesc);
+        var items = await tvs.Query(page);
+        if (items?.Results == null) return new List<WatchableVisualMedia>();
+        return items.Results.ToMediaList();
     }
 
-	public async Task<List<WatchableVisualMedia>> GetPopularMoviesAsync(int page = 1)
+    public async Task<List<WatchableVisualMedia>> GetPopularMoviesAsync(int page = 1)
     {
         return await CacheRepo.Default.GetOrCreateAsync($"popularMovies-{page}",
             async () =>
             {
-                var items = await _tClient.GetMoviePopularListAsync(Globals.Lang, page, Globals.Reg);
+                var items = await _tClient.GetMoviePopularListAsync(page: page);
+                if (items == null) return new List<WatchableVisualMedia>();
                 return items.ToMediaList();
             });
     }
@@ -251,7 +301,8 @@ public class TmdbService
         return await CacheRepo.Default.GetOrCreateAsync($"topRatedMovies-{page}",
             async () =>
             {
-                var items = await _tClient.GetMovieTopRatedListAsync(Globals.Lang, page, Globals.Reg);
+                var items = await _tClient.GetMovieTopRatedListAsync(page: page);
+                if (items == null) return new List<WatchableVisualMedia>();
                 return items.ToMediaList();
             });
     }
@@ -261,8 +312,8 @@ public class TmdbService
         return await CacheRepo.Default.GetOrCreateAsync($"popularPeople-{page}",
             async () =>
             {
-                var items = await _tClient.GetPersonPopularListAsync(page, Globals.Lang);
-                if (items == null) return [];
+                var items = await _tClient.GetPersonPopularListAsync(page);
+                if (items == null) return new List<WatchableVisualMedia>();
                 return items.ToMediaList();
             });
     }
@@ -309,34 +360,34 @@ public class TmdbService
 
     public async Task<TvSeason> GetSeason(int showId, int seasonNumber)
     {
-	    return await CacheRepo.TvSeasonSummary.GetOrCreateAsync($"{showId}_tvSeasonSummary_{seasonNumber}", async () =>
-	    {
-		    var season = await _tClient.GetTvSeasonAsync(showId, seasonNumber, TvSeasonMethods.Credits
-		                                                          | TvSeasonMethods.Images
-		                                                          | TvSeasonMethods.Videos
-		                                                          | TvSeasonMethods.Images);
-			//season.SeriesId = showId;
+        return await CacheRepo.TvSeasonSummary.GetOrCreateAsync($"{showId}_tvSeasonSummary_{seasonNumber}", async () =>
+        {
+            var season = await _tClient.GetTvSeasonAsync(showId, seasonNumber, TvSeasonMethods.Credits
+                                                                  | TvSeasonMethods.Images
+                                                                  | TvSeasonMethods.Videos
+                                                                  | TvSeasonMethods.Images);
+            //season.SeriesId = showId;
 
-			return season;
-		});
+            return season;
+        });
     }
 
     public async Task<TvShow> GetTvShow(int mediaId)
     {
-	    return await CacheRepo.TvShowSummary.GetOrCreateAsync($"{mediaId}_tvSeasonSummary", async () =>
-	    {
-			var tv = await _tClient.GetTvShowAsync(mediaId, TvShowMethods.Credits
-			                                                | TvShowMethods.Recommendations
-			                                                | TvShowMethods.Similar
-			                                                | TvShowMethods.Videos
-			                                                | TvShowMethods.WatchProviders | TvShowMethods.ExternalIds);
+        return await CacheRepo.TvShowSummary.GetOrCreateAsync($"{mediaId}_tvSeasonSummary", async () =>
+        {
+            var tv = await _tClient.GetTvShowAsync(mediaId, TvShowMethods.Credits
+                                                            | TvShowMethods.Recommendations
+                                                            | TvShowMethods.Similar
+                                                            | TvShowMethods.Videos
+                                                            | TvShowMethods.WatchProviders | TvShowMethods.ExternalIds);
 
-			tv.PosterPath = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), tv.PosterPath);
-			tv.BackdropPath = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), tv.BackdropPath);
-			return tv;
-		});
+            tv.PosterPath = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), tv.PosterPath);
+            tv.BackdropPath = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), tv.BackdropPath);
+            return tv;
+        });
 
-		
+
     }
 
     public async Task<string> GetImdbRating(string imdbId)
@@ -356,110 +407,112 @@ public class TmdbService
     }
     public async Task<List<WatchableVisualMedia>> GetNetflixOriginalsAsync(int page = 1)
     {
-	    var key = Globals.Lang == null
-		    ? $"netflix_originals-{Globals.Reg}-all-{page}"
-		    : $"netflix_originals-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = Globals.Lang == null
+            ? $"netflix_originals-{Globals.Reg}-all-{page}"
+            : $"netflix_originals-{Globals.Reg}-{Globals.Lang}-{page}";
 
-	    return await CacheRepo.Default.GetOrCreateAsync(key,
-		    async () =>
-		    {
-				var tvs = _tClient.DiscoverTvShowsAsync();
-				tvs.WhereOriginalLanguageIs(Globals.Lang);
-				tvs.WhereNetworksInclude(new List<int> { 213 });
-				tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
-				var items = await tvs.Query(page);
-                if (items == null) return [];
-				return items.Results.ToMediaList();
-			});
+        return await CacheRepo.Default.GetOrCreateAsync(key,
+            async () =>
+            {
+                var tvs = _tClient.DiscoverTvShowsAsync();
+                tvs.WhereOriginalLanguageIs(Globals.Lang);
+                tvs.WhereNetworksInclude(new List<int> { 213 });
+                tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
+                var items = await tvs.Query(page);
+                if (items == null) return new List<WatchableVisualMedia>();
+                return items.Results.ToMediaList();
+            });
     }
 
     public async Task<List<WatchableVisualMedia>> GetAmazonOriginalsAsync(int page = 1)
     {
-	    var key = Globals.Lang == null
-		    ? $"prime_videos-{Globals.Reg}-all-{page}"
-		    : $"prime_videos-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = Globals.Lang == null
+            ? $"prime_videos-{Globals.Reg}-all-{page}"
+            : $"prime_videos-{Globals.Reg}-{Globals.Lang}-{page}";
 
-	    return await CacheRepo.Default.GetOrCreateAsync(key,
-		    async () =>
-		    {
-				var tvs = _tClient.DiscoverTvShowsAsync();
-				tvs.WhereOriginalLanguageIs(Globals.Lang);
-				tvs.WhereNetworksInclude(new List<int> { 1024 });
-				tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
-				var items = await tvs.Query(page);
-                if (items == null) return [];
-				return items.Results.ToMediaList();
-			});
+        return await CacheRepo.Default.GetOrCreateAsync(key,
+            async () =>
+            {
+                var tvs = _tClient.DiscoverTvShowsAsync();
+                tvs.WhereOriginalLanguageIs(Globals.Lang);
+                tvs.WhereNetworksInclude(new List<int> { 1024 });
+                tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
+                var items = await tvs.Query(page);
+                if (items == null) return new List<WatchableVisualMedia>();
+                return items.Results.ToMediaList();
+            });
     }
 
-	public async Task<List<WatchableVisualMedia>> GetTvShowsAiringTodayAsync(int page = 1)
+    public async Task<List<WatchableVisualMedia>> GetTvShowsAiringTodayAsync(int page = 1)
     {
-	    var key = Globals.Lang == null
-		    ? $"tv_airing_today-{Globals.Reg}-all-{page}"
-		    : $"tv_airing_today-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = Globals.Lang == null
+            ? $"tv_airing_today-{Globals.Reg}-all-{page}"
+            : $"tv_airing_today-{Globals.Reg}-{Globals.Lang}-{page}";
 
-	    return await CacheRepo.Default.GetOrCreateAsync(key,
-		    async () =>
-		    {
-				var tvs = _tClient.DiscoverTvShowsAsync();
-				tvs.WhereAirDateIsAfter(DateTime.Now);
-				tvs.WhereAirDateIsBefore(DateTime.Now.AddDays(1));
-				tvs.WhereOriginalLanguageIs(Globals.Lang);
-				tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
-				var items = await tvs.Query(page);
-				return items.Results.ToMediaList();
-			});
+        return await CacheRepo.Default.GetOrCreateAsync(key,
+            async () =>
+            {
+                var tvs = _tClient.DiscoverTvShowsAsync();
+                tvs.WhereAirDateIsAfter(DateTime.Now);
+                tvs.WhereAirDateIsBefore(DateTime.Now.AddDays(1));
+                tvs.WhereOriginalLanguageIs(Globals.Lang);
+                tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
+                var items = await tvs.Query(page);
+                if (items?.Results == null) return new List<WatchableVisualMedia>();
+                return items.Results.ToMediaList();
+            });
     }
 
     public async Task<List<WatchableVisualMedia>> GetTvShowsOnTheAirAsync(int page = 1)
     {
-	    var key = Globals.Lang == null
-		    ? $"tv_on_air-{Globals.Reg}-all-{page}"
-		    : $"tv_on_air-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = Globals.Lang == null
+            ? $"tv_on_air-{Globals.Reg}-all-{page}"
+            : $"tv_on_air-{Globals.Reg}-{Globals.Lang}-{page}";
 
-	    return await CacheRepo.Default.GetOrCreateAsync(key,
-		    async () =>
-		    {
-				var tvs = _tClient.DiscoverTvShowsAsync();
-				tvs.WhereAirDateIsAfter(DateTime.Now.Subtract(TimeSpan.FromHours(1)));
-				tvs.WhereAirDateIsBefore(DateTime.Now.AddHours(1));
-				tvs.WhereOriginalLanguageIs(Globals.Lang);
-				tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
-				var items = await tvs.Query(page);
-                if (items == null) return [];
-				return items.Results.ToMediaList();
-			});
-	}
+        return await CacheRepo.Default.GetOrCreateAsync(key,
+            async () =>
+            {
+                var tvs = _tClient.DiscoverTvShowsAsync();
+                tvs.WhereAirDateIsAfter(DateTime.Now.Subtract(TimeSpan.FromHours(1)));
+                tvs.WhereAirDateIsBefore(DateTime.Now.AddHours(1));
+                tvs.WhereOriginalLanguageIs(Globals.Lang);
+                tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
+                var items = await tvs.Query(page);
+                if (items == null) return new List<WatchableVisualMedia>();
+                return items.Results.ToMediaList();
+            });
+    }
     public async Task<List<WatchableVisualMedia>> GetTvShowsPopularAsync(int page = 1)
     {
-	    var key = Globals.Lang == null
-		    ? $"tv_popular-{Globals.Reg}-all-{page}"
-		    : $"tv_popular-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = Globals.Lang == null
+            ? $"tv_popular-{Globals.Reg}-all-{page}"
+            : $"tv_popular-{Globals.Reg}-{Globals.Lang}-{page}";
 
-	    return await CacheRepo.Default.GetOrCreateAsync(key,
-		    async () =>
-		    {
-				var tvs = _tClient.DiscoverTvShowsAsync();
-				tvs.WhereOriginalLanguageIs(Globals.Lang);
-				tvs.OrderBy(DiscoverTvShowSortBy.PopularityDesc);
-				var items = await tvs.Query(page);
-				return items.Results.ToMediaList();
-			});
-	}
+        return await CacheRepo.Default.GetOrCreateAsync(key,
+            async () =>
+            {
+                var tvs = _tClient.DiscoverTvShowsAsync();
+                tvs.WhereOriginalLanguageIs(Globals.Lang);
+                tvs.OrderBy(DiscoverTvShowSortBy.PopularityDesc);
+                var items = await tvs.Query(page);
+                if (items?.Results == null) return new List<WatchableVisualMedia>();
+                return items.Results.ToMediaList();
+            });
+    }
     public async Task<List<WatchableVisualMedia>> GetTvShowsTopRatedAsync(int page = 1)
     {
-	    var key = Globals.Lang == null
-		    ? $"tv_top_rated-{Globals.Reg}-all-{page}"
-		    : $"tv_top_rated-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = Globals.Lang == null
+            ? $"tv_top_rated-{Globals.Reg}-all-{page}"
+            : $"tv_top_rated-{Globals.Reg}-{Globals.Lang}-{page}";
 
-	    return await CacheRepo.Default.GetOrCreateAsync(key,
-		    async () =>
-		    {
-				var data = await _tClient.GetTvShowListAsync(TvShowListType.TopRated, page);
-                if (data == null) return [];
-				return data.Results.ToMediaList();
-			});
-	}
+        return await CacheRepo.Default.GetOrCreateAsync(key,
+            async () =>
+            {
+                var data = await _tClient.GetTvShowListAsync(TvShowListType.TopRated, page);
+                if (data == null) return new List<WatchableVisualMedia>();
+                return data.Results.ToMediaList();
+            });
+    }
 
     public async Task<IEnumerable<WatchableVisualMedia>> GetTrailersAsync(int id)
     {
@@ -469,7 +522,20 @@ public class TmdbService
                 var videosWrapper = await _httpClient.GetFromJsonAsync<VideosWrapper>(
                     $"{TmdbUrls.Trailers(id)}&api_key={ApiKey}");
 
-                return new List<Video>().Select(x => new WatchableVisualMedia { Name = x.key, Image = x.Thumbnail });
+                if (videosWrapper?.results == null || videosWrapper.results.Length == 0)
+                    return new List<WatchableVisualMedia>();
+
+                return videosWrapper.results
+                    .Where(v => v.site?.Equals("YouTube", StringComparison.OrdinalIgnoreCase) == true
+                                && (v.type?.Equals("Teaser", StringComparison.OrdinalIgnoreCase) == true || v.type?.Equals("Trailer", StringComparison.OrdinalIgnoreCase) == true))
+                    .Select(x => new WatchableVisualMedia
+                    {
+                        ExtraInfo = x.name,
+                        Name = x.key,
+                        MediaType = MediaType.Video,
+                        Image = x.Thumbnail
+                    })
+                    .ToList();
             });
     }
 
@@ -481,7 +547,20 @@ public class TmdbService
                 var videosWrapper = await _httpClient.GetFromJsonAsync<VideosWrapper>(
                     $"{TmdbUrls.SeriesTrailers(id)}&api_key={ApiKey}");
 
-                return new List<Video>().Select(x => new WatchableVisualMedia { Name = x.key, Image = x.Thumbnail });
+                if (videosWrapper?.results == null || videosWrapper.results.Length == 0)
+                    return new List<WatchableVisualMedia>();
+
+                return videosWrapper.results
+                    .Where(v => v.site?.Equals("YouTube", StringComparison.OrdinalIgnoreCase) == true
+                                && (v.type?.Equals("Teaser", StringComparison.OrdinalIgnoreCase) == true || v.type?.Equals("Trailer", StringComparison.OrdinalIgnoreCase) == true))
+                    .Select(x => new WatchableVisualMedia
+                    {
+                        ExtraInfo = x.name,
+                        Name = x.key,
+                        MediaType = MediaType.Video,
+                        Image = x.Thumbnail
+                    })
+                    .ToList();
             });
     }
 
@@ -490,6 +569,7 @@ public class TmdbService
         return await CacheRepo.CastImages.GetOrCreateAsync($"{personId}_personImages", async () =>
         {
             var images = await _tClient.GetPersonImagesAsync(personId);
+            if (images?.Profiles == null) return new List<WatchableVisualMedia>();
 
             var data = images.Profiles.ToMediaList();
             return data;

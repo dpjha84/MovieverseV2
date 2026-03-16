@@ -56,14 +56,14 @@ public class SentryHelper
         {
             Task.Run(() =>
             {
-				var deviceName = DeviceInfo.Current.Name;
-				if(deviceName is
-					"sdk_gphone64_x86_64"
-					or "EB2103"
-					or "AC2001"
-					or "CPH2613"
-					)
-					return;
+                var deviceName = DeviceInfo.Current.Name;
+                if (deviceName is
+                    "sdk_gphone64_x86_64"
+                    or "EB2103"
+                    or "AC2001"
+                    or "CPH2613"
+                    )
+                    return;
                 try
                 {
                     action();
@@ -256,7 +256,9 @@ public class Globals
 
     public static bool MainPageReloadRequired { get; set; }
     public static bool DiscoverPageReloadRequired { get; set; }
-	public static bool WatchlistReloadRequired { get; set; }
+    public static bool WatchlistReloadRequired { get; set; }
+    public static DateTime LastLoginTime { get; set; } = DateTime.MinValue;
+    public static DateTime LastDataChangedTime { get; set; } = DateTime.MinValue;
 
     public static string Lang => LanguageMap[Language];
     public static string Reg => CountryMap[Region];
@@ -292,7 +294,7 @@ public class Globals
         {
             _selectedLanguage = value;
             MainPageReloadRequired = true;
-			//DiscoverPageReloadRequired = true;
+            //DiscoverPageReloadRequired = true;
             LocalCache.Instance.Set("MovieLanguage", _selectedLanguage);
         }
     }
@@ -306,10 +308,10 @@ public class Globals
             try
             {
                 regionInDisk = LocalCache.Instance.Get("Region");
-				if (regionInDisk == "United States of America")
-					regionInDisk = "United States";
+                if (regionInDisk == "United States of America")
+                    regionInDisk = "United States";
 
-				if (regionInDisk == null)
+                if (regionInDisk == null)
                 {
                     var deviceRegion = RegionInfo.CurrentRegion.TwoLetterISORegionName;
                     regionInDisk = CountryMap1.TryGetValue(deviceRegion, out var value) ? value : "India";

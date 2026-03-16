@@ -21,8 +21,8 @@ public partial class SearchPage : ContentPage
         txtSearch.Focus();
         await Task.Delay(50);
 #if ANDROID
-		if (Platform.CurrentActivity?.CurrentFocus != null)
-			Platform.CurrentActivity.ShowKeyboard(Platform.CurrentActivity.CurrentFocus);
+        if (Platform.CurrentActivity?.CurrentFocus != null)
+            Platform.CurrentActivity.ShowKeyboard(Platform.CurrentActivity.CurrentFocus);
 #endif
     }
 

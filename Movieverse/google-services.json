@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "282538555491",
+    "project_id": "movieverse-dd226",
+    "storage_bucket": "movieverse-dd226.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:282538555491:android:f4b53369ecf88f2cf9e056",
+        "android_client_info": {
+          "package_name": "com.dpjha.moviebuddy"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "282538555491-qefhhbnm019me0kn4hmanj5vpm6pn2kd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dpjha.moviebuddy",
+            "certificate_hash": "365d5d5f0bdbcf661e319305f89e12d30fffc870"
+          }
+        },
+        {
+          "client_id": "282538555491-r85bhmod6aeprd6ksr3jsa7q6i6ic8mf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOhLPbpZsfnYqEZpp3wxHhIpNVpqFaf54"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "282538555491-r85bhmod6aeprd6ksr3jsa7q6i6ic8mf.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

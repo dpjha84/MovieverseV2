@@ -109,7 +109,7 @@ public static class Extensions
             Id = x.Id,
             MediaType = MediaType.Tv,
             Name = x.Name,
-			SeriesName = x.Name,
+            SeriesName = x.Name,
             Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.PosterPath),
             Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), x.BackdropPath),
             TmdbRating = x.VoteAverage != 0 ? x.VoteAverage.ToString("0.0") : "",
@@ -142,26 +142,26 @@ public static class Extensions
 
     public static List<WatchableVisualMedia> ToMediaList(this WatchProviders? watchProviders)
     {
-	    var wp = watchProviders;
-		wp.FlatRate ??= [];
-		wp.Ads ??= [];
-		wp.Buy ??= [];
-		wp.Rent ??= [];
-		wp.Free ??= [];
-		
-		return wp.FlatRate
-			.Concat(wp.Free)
-			.Concat(wp.Buy)
-			.Concat(wp.Rent)
-			.Concat(wp.Ads)
-			.Select(x => new WatchableVisualMedia
-		{
-			Name = x.ProviderName,
-			Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.LogoPath)
-		}).ToList();
-	}
+        var wp = watchProviders;
+        wp.FlatRate ??= [];
+        wp.Ads ??= [];
+        wp.Buy ??= [];
+        wp.Rent ??= [];
+        wp.Free ??= [];
 
-	public static List<WatchableVisualMedia> ToMediaList(this List<Cast> media)
+        return wp.FlatRate
+            .Concat(wp.Free)
+            .Concat(wp.Buy)
+            .Concat(wp.Rent)
+            .Concat(wp.Ads)
+            .Select(x => new WatchableVisualMedia
+            {
+                Name = x.ProviderName,
+                Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.LogoPath)
+            }).ToList();
+    }
+
+    public static List<WatchableVisualMedia> ToMediaList(this List<Cast> media)
     {
         return media.Select(x => new WatchableVisualMedia
         {
@@ -204,29 +204,29 @@ public static class Extensions
             Id = x.Id,
             MediaType = MediaType.Episode,
             Name = $"Episode {x.EpisodeNumber}",
-			EpisodeNumber = x.EpisodeNumber,
-			SeasonNumber = x.SeasonNumber,
+            EpisodeNumber = x.EpisodeNumber,
+            SeasonNumber = x.SeasonNumber,
             Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), x.StillPath),
-			SeriesId = seriesId,
-			SeriesName = seriesName,
+            SeriesId = seriesId,
+            SeriesName = seriesName,
             ExtraInfo = x.Name
         }).ToList();
     }
 
     public static WatchableVisualMedia ToMedia(this TvSeasonEpisode episode)
     {
-	    return new WatchableVisualMedia
-	    {
-		    Id = episode.Id,
-		    MediaType = MediaType.Episode,
-		    Name = $"Episode {episode.EpisodeNumber}",
-		    Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), episode.StillPath),
-			Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), episode.StillPath),
-		    ExtraInfo = episode.Name
-	    };
+        return new WatchableVisualMedia
+        {
+            Id = episode.Id,
+            MediaType = MediaType.Episode,
+            Name = $"Episode {episode.EpisodeNumber}",
+            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), episode.StillPath),
+            Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), episode.StillPath),
+            ExtraInfo = episode.Name
+        };
     }
 
-	public static IEnumerable<WatchableVisualMedia> ToMediaList(this List<SearchTvSeason> media, int tvId, string seriesBackdrop)
+    public static IEnumerable<WatchableVisualMedia> ToMediaList(this List<SearchTvSeason> media, int tvId, string seriesBackdrop)
     {
         var data = media.Select(x => new WatchableVisualMedia
         {
@@ -235,7 +235,7 @@ public static class Extensions
             MediaType = MediaType.Season,
             Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.PosterPath),
             SeasonNumber = x.SeasonNumber,
-			Backdrop = seriesBackdrop
+            Backdrop = seriesBackdrop
         }).ToList();
         return data;
     }

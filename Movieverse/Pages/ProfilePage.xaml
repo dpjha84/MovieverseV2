@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Movieverse.Pages.ProfilePage"
+             xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:custom="clr-namespace:Movieverse.CustomControls"
+             x:DataType="viewModels:ProfilePageModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
+             Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+             NavigationPage.HasBackButton="True">
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding RefreshCommand}" />
+    </ContentPage.Behaviors>
+
+    
+            
+        <VerticalStackLayout Spacing="20" Margin="20">
+        <custom:BackButton HorizontalOptions="Start"/>
+        <Image x:Name="imgUser" Source="{Binding UserImageUrl}" HeightRequest="150"/>
+                <Label x:Name="lblUser" Text="{Binding UserName}" HorizontalOptions="Center" Style="{StaticResource BoldLargeLabel}"/>
+                <Label x:Name="loginText" Text="{Binding LoginDescription}" Style="{StaticResource MediumLabel}"/>
+        <Button x:Name="btnSignOut" Grid.Row="1" Text="Sign out" HeightRequest="40"  Command="{Binding SignOutCommand}"/>
+    </VerticalStackLayout>
+        
+        <!--<CollectionView ItemsSource="{Binding Settings}" Grid.Row="2">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="viewModels:SettingsItem">
+                    <Border Background="Transparent" Margin="0,5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                        Command="{Binding x:DataType='viewModels:SettingsPageModel', Source={RelativeSource AncestorType={x:Type viewModels:SettingsPageModel}}, Path=ItemSelectedCommand}"
+                        CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout>
+                            <Label Text="{Binding Name}" Style="{StaticResource MediumLabel}"
+                           TextColor="{StaticResource LabelTextDark}" />
+                            <Label Text="{Binding Value}" Style="{StaticResource SmallLabel}" TextColor="Gray" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>-->
+</ContentPage>

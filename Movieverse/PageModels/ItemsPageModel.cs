@@ -19,6 +19,11 @@ public partial class ItemsPageModel : BasePageModel
 
     public ObservableRangeCollection<WatchableVisualMedia> DataCollection { get; set; } = new();
 
+    protected override Task LoadData()
+    {
+        return Task.CompletedTask;
+    }
+
     [RelayCommand]
     private Task Apearing()
     {
@@ -27,15 +32,7 @@ public partial class ItemsPageModel : BasePageModel
             DataCollection.AddRange(Items);
             _dataLoaded = true;
         }
-        
+
         return Task.CompletedTask;
     }
-
-    [RelayCommand]
-    private void NavigatedTo() =>
-           _isNavigatedTo = true;
-
-    [RelayCommand]
-    private void NavigatedFrom() =>
-        _isNavigatedTo = false;
 }

@@ -24,13 +24,13 @@ public partial class HistoryPage
 
     protected override bool OnBackButtonPressed()
     {
-	    ((AppShell)App.Current.MainPage).SwitchtoTab(0);
-		return true;
+        ((AppShell)App.Current.MainPage).SwitchtoTab(0);
+        return true;
     }
 
-	private async Task GoToMainPageAsync()
-	{
-		await Shell.Current.Navigation.PopToRootAsync(true);
-		await Shell.Current.GoToAsync(nameof(MainPage), true);
-	}
+    private async Task GoToMainPageAsync()
+    {
+        await Shell.Current.Navigation.PopToRootAsync(true);
+        await Shell.Current.GoToAsync(nameof(MainPage), true);
+    }
 }

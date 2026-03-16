@@ -1,108 +1,133 @@
-﻿using AsyncAwaitBestPractices;
-using CommunityToolkit.Maui.Alerts;
+﻿using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using Movieverse.Models;
 
 namespace Movieverse.PageModels;
 
 public abstract partial class DetailViewModel : BasePageModel
 {
-	[ObservableProperty] string _historyIconSource = "history";
-	[ObservableProperty] string _watchlistIconSource = "bookmark";
+    [ObservableProperty] string _historyIconSource = "history";
+    [ObservableProperty] string _watchlistIconSource = "bookmark";
+    [ObservableProperty] private string _releaseDate;
+    [ObservableProperty] private string _releaseYear;
 
-	protected DetailViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService)
-		: base(tmdbService, connectivity, oClient, storageService)
-	{
-	}
+    protected DetailViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService)
+        : base(tmdbService, connectivity, oClient, storageService)
+    {
+        
+    }
 
-	protected abstract WatchableVisualMedia CreateWatchableMedia();
+    protected abstract WatchableVisualMedia CreateWatchableMedia();
 
-	[RelayCommand]
-	private void AddToWatchlist()
-	{
-		var media = CreateWatchableMedia();
-		if (!_storageService.IsWatchlist(media.Id, media.MediaType))
-		{
-			_storageService.AddToWatchList(media);
-			WatchlistIconSource = "bookmark_filled";
-			ShowSnackBar($"'{media.Name}' added to watchlist");
-		}
-		else
-		{
-			_storageService.RemoveFromWatchList(media);
-			WatchlistIconSource = "bookmark";
-			//BtnBookmark.Source = "bookmark";
-			ShowSnackBar($"'{media.Name}' removed from watchlist");
-		}
+    protected string GetWatchlistCollection(MediaType mediaType) => mediaType switch
+    {
+        MediaType.Movie => StorageService.WatchlistMovie,
+        MediaType.Tv => StorageService.WatchlistSeries,
+        MediaType.Episode => StorageService.WatchlistEpisode,
+        _ => throw new ArgumentOutOfRangeException(nameof(mediaType), $"Unsupported watchlist type: {mediaType}")
+    };
 
-		Globals.WatchlistReloadRequired = true;
-	}
+    protected string GetHistoryCollection(MediaType mediaType) => mediaType switch
+    {
+        MediaType.Movie => StorageService.HistoryMovie,
+        MediaType.Tv => StorageService.HistorySeries,
+        MediaType.Episode => StorageService.HistoryEpisode,
+        _ => throw new ArgumentOutOfRangeException(nameof(mediaType), $"Unsupported history type: {mediaType}")
+    };
 
-	private void ShowSnackBar(string message)
-	{
-		var cancellationTokenSource = new CancellationTokenSource();
+    [RelayCommand]
+    protected virtual async Task AddToWatchlist()
+    {
+        try
+        {
+            var media = CreateWatchableMedia();
+            var collection = GetWatchlistCollection(media.MediaType);
 
-		var snackbarOptions = new SnackbarOptions
-		{
-			//TextColor = Application.Current.RequestedTheme == AppTheme.Light
-			//	? GetResource("LabelText") as Color
-			//	: GetResource("LabelTextDark") as Color,
+            bool exists = await _storageService.InCollection(collection, media.Id);
 
-			//ActionButtonTextColor = Application.Current.RequestedTheme == AppTheme.Light
-			//	? GetResource("Primary") as Color
-			//	: GetResource("PrimaryDark") as Color,
-			//CornerRadius = new CornerRadius(30)
-		};
+            if (!exists)
+            {
+                await _storageService.AddToStorage(collection, media);
+                WatchlistIconSource = "bookmark_filled";
+                ShowSnackBar($"'{media.Name}' added to watchlist");
+            }
+            else
+            {
+                await _storageService.RemoveFromStorage(collection, media);
+                WatchlistIconSource = "bookmark";
+                ShowSnackBar($"'{media.Name}' removed from watchlist");
+            }
 
-		var snackBar = Snackbar.Make(message,
-			actionButtonText: "See List",
-			   action: () => { ((AppShell)App.Current.MainPage).SwitchtoTab(1); },
-			visualOptions: snackbarOptions);
+            Globals.LastDataChangedTime = DateTime.Now;
+            WeakReferenceMessenger.Default.Send(new WatchlistChangedMessage(media.MediaType));
+        }
+        catch (Exception ex)
+        {
+            // Log error or show alert if storage fails
+            await Shell.Current.DisplayAlert("Error", "Could not update watchlist", "OK");
+        }
+    }
 
-		snackBar.Show(cancellationTokenSource.Token);
-	}
+    [RelayCommand]
+    protected virtual async Task AddToHistory()
+    {
+        try
+        {
+            var media = CreateWatchableMedia();
+            var collection = GetHistoryCollection(media.MediaType);
 
-	protected object GetResource(string v)
-	{
-		var hasValue = Application.Current.Resources.TryGetValue(v, out var primaryColor);
-		return primaryColor;
-	}
+            bool exists = await _storageService.InCollection(collection, media.Id);
 
-	[RelayCommand]
-	protected void AddToHistory()
-	{
-		var media = CreateWatchableMedia();
-		if (!_storageService.IsHistory(media.Id, media.MediaType))
-		{
-			_storageService.AddToHistory(media);
-			HistoryIconSource = "history_filled";
-			ShowSnackBar($"'{media.Name}' added to history");
-		}
-		else
-		{
-			_storageService.RemoveFromHistory(media);
-			HistoryIconSource = "history";
-			//BtnBookmark.Source = "bookmark";
-			ShowSnackBar($"'{media.Name}' removed from history");
-		}
+            if (!exists)
+            {
+                await _storageService.AddToStorage(collection, media);
+                HistoryIconSource = "history_filled";
+                ShowSnackBar($"'{media.Name}' added to history");
+            }
+            else
+            {
+                await _storageService.RemoveFromStorage(collection, media);
+                HistoryIconSource = "history";
+                ShowSnackBar($"'{media.Name}' removed from history");
+            }
 
-		Globals.WatchlistReloadRequired = true;
-	}
+            Globals.LastDataChangedTime = DateTime.Now;
+            WeakReferenceMessenger.Default.Send(new HistoryChangedMessage(media.MediaType));
+        }
+        catch (Exception ex)
+        {
+            await Shell.Current.DisplayAlert("Error", "Could not update history", "OK");
+        }
+    }
 
-	[RelayCommand]
-	private void GoToTmdb()
-	{
-		//Browser.Default.OpenAsync($"https://www.themoviedb.org/movie/{Media.Id}", BrowserLaunchMode.SystemPreferred)
-		//	.SafeFireAndForget();
-	}
+    protected void ShowSnackBar(string message)
+    {
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            var snackbarOptions = new SnackbarOptions
+            {
+                // Optional: Customize colors based on theme here
+                CornerRadius = new CornerRadius(10)
+            };
 
-	[RelayCommand]
-	private void GoToImdb()
-	{
-		//if (!string.IsNullOrWhiteSpace(Media.ImdbId))
-		//	Browser.Default.OpenAsync($"https://www.imdb.com/title/{Media.ImdbId}", BrowserLaunchMode.SystemPreferred)
-		//		.SafeFireAndForget();
-	}
+            var snackBar = Snackbar.Make(
+                message,
+                actionButtonText: "VIEW",
+                action: () => { ((AppShell)App.Current.MainPage).SwitchtoTab(1); },
+                duration: TimeSpan.FromSeconds(3),
+                visualOptions: snackbarOptions);
+
+            await snackBar.Show();
+        });
+    }
+
+    protected object GetResource(string key)
+    {
+        if (Application.Current.Resources.TryGetValue(key, out var value))
+            return value;
+        return null;
+    }
 }

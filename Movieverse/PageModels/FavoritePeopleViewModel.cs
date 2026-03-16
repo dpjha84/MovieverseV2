@@ -1,66 +1,39 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using Movieverse.Models;
 
 namespace Movieverse.PageModels;
 
 public partial class FavoritePeoplePageModel : BasePageModel
 {
-	public FavoritePeoplePageModel(
-		TmdbService tmdbService,
-		IConnectivity connectivity,
-		OClient oClient,
-		StorageService storageService)
-		: base(tmdbService, connectivity, oClient, storageService)
-	{
-	}
-	public ObservableRangeCollection<WatchableVisualMedia> FavoritePeople { get; } = new();
-
-	protected override void ResetLists()
-	{
-		base.ResetLists();
-		FavoritePeople.Clear();
-	}
-
-    private void NavigatedTo() =>
-           _isNavigatedTo = true;
-
-    [RelayCommand]
-    private void NavigatedFrom() =>
-        _isNavigatedTo = false;
-
-    [RelayCommand]
-    private void Appearing()
+    public FavoritePeoplePageModel(
+        TmdbService tmdbService,
+        IConnectivity connectivity,
+        OClient oClient,
+        StorageService storageService)
+        : base(tmdbService, connectivity, oClient, storageService)
     {
-        IsBusy = true;
-        //if (!_isNavigatedTo)
-        //    await _tmdbService.Init();
-        //await Refresh();
-        LoadData();
-        IsBusy = false;
+        WeakReferenceMessenger.Default.Register<FavoriteListChangedMessage>(this, (r, m) =>
+        {
+            // Reset the flag so Appearing() will trigger a reload
+            _dataLoaded = false;
+        });
+    }
+    public ObservableRangeCollection<WatchableVisualMedia> FavoritePeople { get; } = new();
+
+    protected override void ResetLists()
+    {
+        base.ResetLists();
+        FavoritePeople.Clear();
     }
 
-    [RelayCommand]
-    private void Refresh()
+    protected override async Task LoadData()
     {
-        try
-        {
-            IsRefreshing = true;
-            IsBusy = true;
-            LoadData();
-        }
-        finally
-        {
-            IsRefreshing = false;
-            IsBusy = false;
-        }
-    }
-
-    private void LoadData()
-	{
-		FavoritePeople.Clear();
-		var data = _storageService.GetFavoritePersonList().ToList();
-		FavoritePeople.AddRange(data);
+        FavoritePeople.Clear();
+        //await _storageService.Init();
+        var data = _storageService.GetFavoritePersonList().ToList();
+        FavoritePeople.AddRange(data);
         //MovieListsToDisplay.AddRange(mediaLists);
         //foreach (var list in MovieListsToDisplay)
         //    if (list.Items != null)

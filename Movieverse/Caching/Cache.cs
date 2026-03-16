@@ -17,25 +17,25 @@ public class Cache<T>
 
     public Cache(string cacheName, bool noExpiry = false)
     {
-	    _cacheName = cacheName;
-	    _noExpiry = noExpiry;
-	    var cacheInDisk = LocalCache.Instance.Get(cacheName);
-	    if (cachingEnabled && !string.IsNullOrWhiteSpace(cacheInDisk))
-	    {
-		    try
-		    {
-			    _cache = JsonConvert.DeserializeObject<ConcurrentDictionary<string, CacheItem<T>>>(
-				    cacheInDisk,
-				    new JsonSerializerSettings
-				    {
-					    NullValueHandling = NullValueHandling.Ignore
-				    }) ?? new ConcurrentDictionary<string, CacheItem<T>>();
-		    }
-		    catch
-		    {
-			    // ignored
-		    }
-	    }
+        _cacheName = cacheName;
+        _noExpiry = noExpiry;
+        var cacheInDisk = LocalCache.Instance.Get(cacheName);
+        if (cachingEnabled && !string.IsNullOrWhiteSpace(cacheInDisk))
+        {
+            try
+            {
+                _cache = JsonConvert.DeserializeObject<ConcurrentDictionary<string, CacheItem<T>>>(
+                    cacheInDisk,
+                    new JsonSerializerSettings
+                    {
+                        NullValueHandling = NullValueHandling.Ignore
+                    }) ?? new ConcurrentDictionary<string, CacheItem<T>>();
+            }
+            catch
+            {
+                // ignored
+            }
+        }
     }
 
     public async Task<T> GetOrCreateAsync(string key, Func<Task<T>> createItem)
@@ -55,7 +55,7 @@ public class Cache<T>
 
             var data2 = JsonConvert.SerializeObject(_cache);
 
-			LocalCache.Instance.Set(_cacheName, data2);
+            LocalCache.Instance.Set(_cacheName, data2);
         }
         Debug.WriteLine($"MovieBuddy: From cache. Key: {key}, cache: {_cacheName}");
         return cacheEntry.Data;

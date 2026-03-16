@@ -1,24 +1,21 @@
 ﻿using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
-using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
 using Mopups.Hosting;
 using Mopups.Services;
 using Movieverse.Handlers;
 using PanCardView;
-//using Plugin.MauiMTAdmob;
 using Syncfusion.Maui.Toolkit.Hosting;
 using TMDbLib.Client;
-using Microsoft.Maui.Controls.PlatformConfiguration;
 using Microsoft.Maui.LifecycleEvents;
 using Plugin.AdMob;
+//using Plugin.Firebase.Bundled.Shared;
+
 #if ANDROID
 using Android.Views;
-
-#endif
-
-
-#if ANDROID
+using Plugin.Firebase.Auth.Google;
+using Plugin.Firebase.Bundled.Shared; // Crucial for CrossFirebaseSettings
+using Plugin.Firebase.Bundled.Platforms.Android; // Crucial for Android Initialization
 using Microsoft.Maui.Controls.Compatibility.Platform.Android;
 #endif
 
@@ -31,31 +28,47 @@ namespace Movieverse
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
-//#if ANDROID
-//   .ConfigureLifecycleEvents(lifecycleBuilder =>
-//   {
-//       lifecycleBuilder.AddAndroid(a =>
-//           a.OnCreate((activity, state) =>
-//           {
-//               activity.Window?.SetDecorFitsSystemWindows(true);
-//           })
-//       );
-//   })
-//#endif
+#if ANDROID
+        .ConfigureLifecycleEvents(events =>
+        {
+            events.AddAndroid(android => android.OnCreate((activity, _) =>
+            {
+                var googleId = "282538555491-r85bhmod6aeprd6ksr3jsa7q6i6ic8mf.apps.googleusercontent.com";
+
+                // 1. Create the settings object
+                var settings = new CrossFirebaseSettings(
+                    isAuthEnabled: true,
+                    isFirestoreEnabled: true,
+                    isAnalyticsEnabled: false,
+                    isCrashlyticsEnabled: false,
+                    googleRequestIdToken: googleId);
+
+                // 2. Fix the 5-parameter signature by providing nulls for the optional ones
+                // Params: activity, activityDelegate, settings, firebaseOptions, name
+                CrossFirebase.Initialize(activity, () => activity, settings, null, null);
+
+                // 3. Initialize Google Auth provider
+                FirebaseAuthGoogleImplementation.Initialize(googleId);
+            }));
+        })
+#endif
                 .UseMauiCommunityToolkit()
                 .ConfigureSyncfusionToolkit()
                 .UseCardsView()
                 .UseAdMob()
                 .ConfigureMopups()
-                .UseMauiCommunityToolkit()
                 .UseSentry(options =>
                 {
                     options.Dsn =
                          "https://40a8d8b804934ad18423f1115600179d@o4505365364998144.ingest.sentry.io/4505443665969152";
-
+#if DEBUG
                     options.Debug = true;
-
                     options.TracesSampleRate = 1.0;
+#else
+                    // Reduce Sentry debugging and sampling in release to reduce overhead
+                    options.Debug = false;
+                    options.TracesSampleRate = 0.1;
+#endif
                 })
                 .ConfigureFonts(fonts =>
                 {
@@ -67,23 +80,23 @@ namespace Movieverse
                 })
                 .ConfigureMauiHandlers(handlers =>
                 {
-                    //handlers.AddHandler<SearchBar, SearchBarExHandler>();
                     handlers.AddHandler(typeof(Entry), typeof(EntryViewHandler));
                 });
-            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("Placeholder", (h, v) =>
+            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("Placeholder", static (h, v) =>
             {
 #if ANDROID
                 h.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf((Android.Graphics.Color)ToAndroid(Colors.Transparent));
+#endif
 #if ANDROID29_0_OR_GREATER
                 try
                 {
-                    h.PlatformView.TextCursorDrawable.SetTint(Colors.White.ToPlatform());
+                    // Only access TextCursorDrawable on Android 29+
+                    h.PlatformView.TextCursorDrawable?.SetTint(Colors.White.ToPlatform());
                 }
                 catch (Exception e)
                 {
                     //SentryHelper.SendException(e);
                 }
-#endif
 #endif
             });
 #if DEBUG
@@ -94,17 +107,24 @@ namespace Movieverse
             builder.Services.AddSingleton(MopupService.Instance);
             builder.Services.AddSingleton<OClient>();
             builder.Services.AddSingleton<StorageService>();
+            // Register an IHttpClientFactory named client for TMDb API to configure timeouts, headers and handlers
+            builder.Services.AddHttpClient("tmdb", client =>
+            {
+                client.BaseAddress = new Uri("https://api.themoviedb.org");
+                client.Timeout = TimeSpan.FromSeconds(30);
+                try
+                {
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd("Movieverse/1.0 (+https://example.com)");
+                    client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
+                }
+                catch { }
+            })
+            // Attach retry handler implemented with Polly
+            .AddHttpMessageHandler<TmdbRetryHandler>();
             builder.Services.AddSingleton(new TMDbClient(TmdbService.ApiKey));
             builder.Services.AddSingleton<TmdbService>();
-            builder.Services.AddSingleton<MediaHandler>();
-            //builder.Services.AddSingleton<ProjectRepository>();
-            //builder.Services.AddSingleton<TaskRepository>();
-            //builder.Services.AddSingleton<CategoryRepository>();
-            //builder.Services.AddSingleton<TagRepository>();
-            //builder.Services.AddSingleton<SeedDataService>();
-            //builder.Services.AddSingleton<ModalErrorHandler>();
+            builder.Services.AddTransient<TmdbRetryHandler>();
             builder.Services.AddSingletonWithShellRoute<MainPage, MoviesViewModel>(nameof(MainPage));
-            //builder.Services.AddSingleton<SearchViewModel>();
             builder.Services.AddTransientWithShellRoute<SearchPage, SearchViewModel>(nameof(SearchPage));
             builder.Services.AddTransientWithShellRoute<DetailsPage, MonkeyDetailsViewModel>(nameof(DetailsPage));
             builder.Services.AddTransientWithShellRoute<SeriesDetailsPage, SeriesDetailsViewModel>(nameof(SeriesDetailsPage));
@@ -115,20 +135,48 @@ namespace Movieverse
             builder.Services.AddTransientWithShellRoute<EpisodeDetailsPage, EpisodeDetailsPageModel>(nameof(EpisodeDetailsPage));
             builder.Services.AddTransientWithShellRoute<VideoPage, FullScreenImagePageModel>(nameof(VideoPage));
             builder.Services.AddTransientWithShellRoute<SettingsPage, SettingsPageModel>(nameof(SettingsPage));
+            builder.Services.AddTransientWithShellRoute<ProfilePage, ProfilePageModel>(nameof(ProfilePage));
             builder.Services.AddTransientWithShellRoute<TrailersPage, TrailersPageModel>(nameof(TrailersPage));
-            builder.Services.AddSingletonWithShellRoute<WatchlistPage, WatchlistPageModel>(nameof(WatchlistPage));
-            builder.Services.AddSingletonWithShellRoute<HistoryPage, HistoryPageModel>(nameof(HistoryPage));
-            builder.Services.AddSingletonWithShellRoute<FavoritePeoplePage, FavoritePeoplePageModel>(nameof(FavoritePeoplePage));
+            builder.Services.AddTransientWithShellRoute<WatchlistPage, WatchlistPageModel>(nameof(WatchlistPage));
+            builder.Services.AddTransientWithShellRoute<HistoryPage, HistoryPageModel>(nameof(HistoryPage));
+            builder.Services.AddTransientWithShellRoute<FavoritePeoplePage, FavoritePeoplePageModel>(nameof(FavoritePeoplePage));
             builder.Services.AddSingletonWithShellRoute<WelcomePage, IntroScreenViewModel>(nameof(WelcomePage));
             builder.Services.AddTransientWithShellRoute<DisclaimerPage, MoviesViewModel>(nameof(DisclaimerPage));
             builder.Services.AddTransientWithShellRoute<CustomizePreferencesPage, PreferencesViewModel>(nameof(CustomizePreferencesPage));
-            //builder.Services.AddSingleton<ProjectListPageModel>();
-            //builder.Services.AddSingleton<ManageMetaPageModel>();
+#if ANDROID
+            builder.Services.AddSingleton<IGoogleAuthService, Movieverse.Platforms.Android.GoogleAuthService>();
+#endif
 
-            //builder.Services.AddTransientWithShellRoute<ProjectDetailPage, ProjectDetailPageModel>("project");
-            //builder.Services.AddTransientWithShellRoute<TaskDetailPage, TaskDetailPageModel>("task");
+            var app = builder.Build();
 
-            return builder.Build();
+            //try
+            //{
+            //    var tmdbService = app.Services.GetService<TmdbService>();
+            //    var storageService = app.Services.GetService<StorageService>();
+            //    if (tmdbService != null && storageService != null)
+            //    {
+            //        Task.Run(async () =>
+            //        {
+            //            try
+            //            {
+            //                await tmdbService.Init();
+            //                await storageService.Init();
+            //                await tmdbService.InitTrailers();
+            //                //Globals.MainPageReloadRequired = false;
+            //                //Globals.WatchlistReloadRequired = false;
+            //            }
+            //            catch (Exception ex)
+            //            {
+            //                try { SentryHelper.SendException(ex); } catch { }
+            //            }
+            //        });
+            //    }
+            //}
+            //catch
+            //{
+            //}
+
+            return app;
         }
 
         public static object ToAndroid(Microsoft.Maui.Graphics.Color self)

@@ -13,86 +13,86 @@ public class Transformer
 {
     public static Transformer Instance { get; } = new();
 
-    public List<WatchableVisualMedia> ToMediaList(List<TSMovie> media, bool showDescription = false)
-    {
-        return media.Select(x => new WatchableVisualMedia
-        {
-            Id = x.Id,
-            MediaType = MediaType.Movie,
-            Name = x.Title ?? x.OriginalTitle,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.PosterPath),
-            Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), x.BackdropPath),
-            TmdbRating = x.VoteAverage != 0 ? x.VoteAverage.ToString("0.0") : "",
-            ExtraInfo = showDescription
-                ? x.ReleaseDate.HasValue ? x.ReleaseDate.Value.Year.ToString() : ""
-                : "",
-            ContainsTrailer = x.Video
-        }).ToList();
-    }
+    //public List<WatchableVisualMedia> ToMediaList(List<TSMovie> media, bool showDescription = false)
+    //{
+    //    return media.Select(x => new WatchableVisualMedia
+    //    {
+    //        Id = x.Id,
+    //        MediaType = MediaType.Movie,
+    //        Name = x.Title ?? x.OriginalTitle,
+    //        Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.PosterPath),
+    //        Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), x.BackdropPath),
+    //        TmdbRating = x.VoteAverage != 0 ? x.VoteAverage.ToString("0.0") : "",
+    //        ExtraInfo = showDescription
+    //            ? x.ReleaseDate.HasValue ? x.ReleaseDate.Value.Year.ToString() : ""
+    //            : "",
+    //        ContainsTrailer = x.Video
+    //    }).ToList();
+    //}
 
     public List<WatchableVisualMedia> ToMediaList(List<SearchBase> media, bool showDescription = false)
     {
-	    return media.Where(x => x.MediaType != TMDbLib.Objects.General.MediaType.Person).Select(x => new WatchableVisualMedia
-	    {
-		    Id = x.Id,
-		    MediaType = x.MediaType == TMDbLib.Objects.General.MediaType.Movie ? MediaType.Movie : MediaType.Tv,
-			Name = GetMediaName(x),
-			Image = GetImageSource(x, ImageType.Poster),
-			Backdrop = GetImageSource(x, ImageType.Backdrop),
-		    TmdbRating = GetTmdbRating(x),
-			ExtraInfo = GetExtraInfo(x)
-	    }).ToList();
+        return media.Where(x => x.MediaType != TMDbLib.Objects.General.MediaType.Person).Select(x => new WatchableVisualMedia
+        {
+            Id = x.Id,
+            MediaType = x.MediaType == TMDbLib.Objects.General.MediaType.Movie ? MediaType.Movie : MediaType.Tv,
+            Name = GetMediaName(x),
+            Image = GetImageSource(x, ImageType.Poster),
+            Backdrop = GetImageSource(x, ImageType.Backdrop),
+            TmdbRating = GetTmdbRating(x),
+            ExtraInfo = GetExtraInfo(x)
+        }).ToList();
     }
     public string GetMediaName(SearchBase x)
     {
-	    return x switch
-	    {
-		    SearchMovie movie => movie.Title ?? movie.OriginalTitle,
-		    SearchTv tv => tv.Name,
-		    _ => ""
-	    };
+        return x switch
+        {
+            SearchMovie movie => movie.Title ?? movie.OriginalTitle,
+            SearchTv tv => tv.Name,
+            _ => ""
+        };
     }
-	public string GetImageSource(SearchBase x, ImageType imageType)
-	{
-		return x switch
-		{
-			SearchMovie movie => imageType == ImageType.Poster ? Globals.GetImageSource(Globals.GetImagePrefix(imageType), movie.PosterPath) :
-				Globals.GetImageSource(Globals.GetImagePrefix(imageType), movie.BackdropPath),
-			SearchTv tv => imageType == ImageType.Poster ? Globals.GetImageSource(Globals.GetImagePrefix(imageType), tv.PosterPath) :
-				Globals.GetImageSource(Globals.GetImagePrefix(imageType), tv.BackdropPath),
-			_ => ""
-		};
-	}
+    public string GetImageSource(SearchBase x, ImageType imageType)
+    {
+        return x switch
+        {
+            SearchMovie movie => imageType == ImageType.Poster ? Globals.GetImageSource(Globals.GetImagePrefix(imageType), movie.PosterPath) :
+                Globals.GetImageSource(Globals.GetImagePrefix(imageType), movie.BackdropPath),
+            SearchTv tv => imageType == ImageType.Poster ? Globals.GetImageSource(Globals.GetImagePrefix(imageType), tv.PosterPath) :
+                Globals.GetImageSource(Globals.GetImagePrefix(imageType), tv.BackdropPath),
+            _ => ""
+        };
+    }
 
-	string GetTmdbRating(SearchBase x)
-	{
-		return x switch
-		{
-			SearchMovie m4 => m4.VoteAverage != 0 ? m4.VoteAverage.ToString("0.0") : "",
-			SearchTv tv => tv.VoteAverage != 0 ? tv.VoteAverage.ToString("0.0") : "",
-			_ => ""
-		};
-	}
+    string GetTmdbRating(SearchBase x)
+    {
+        return x switch
+        {
+            SearchMovie m4 => m4.VoteAverage != 0 ? m4.VoteAverage.ToString("0.0") : "",
+            SearchTv tv => tv.VoteAverage != 0 ? tv.VoteAverage.ToString("0.0") : "",
+            _ => ""
+        };
+    }
 
     string GetExtraInfo(SearchBase x, bool showDescription = false)
     {
-		if(!showDescription) return "";
-		return x switch
-		{
-			SearchMovie m4 => m4.ReleaseDate.HasValue ? m4.ReleaseDate.Value.Year.ToString() : "",
-			SearchTv tv => tv.FirstAirDate.HasValue ? tv.FirstAirDate.Value.Year.ToString() : "",
-			_ => ""
-		};
+        if (!showDescription) return "";
+        return x switch
+        {
+            SearchMovie m4 => m4.ReleaseDate.HasValue ? m4.ReleaseDate.Value.Year.ToString() : "",
+            SearchTv tv => tv.FirstAirDate.HasValue ? tv.FirstAirDate.Value.Year.ToString() : "",
+            _ => ""
+        };
     }
 
-	public List<WatchableVisualMedia> ToMediaList(List<Video> media, bool showDescription = false)
+    public List<WatchableVisualMedia> ToMediaList(List<Video> media, bool showDescription = false)
     {
         var data = media
             .Where(m => m.Site.Equals("YouTube", StringComparison.OrdinalIgnoreCase)
                         && (m.Type.Equals("Teaser", StringComparison.OrdinalIgnoreCase) ||
                             m.Type.Equals("Trailer", StringComparison.OrdinalIgnoreCase)))
             .Select(x => new WatchableVisualMedia
-                { ExtraInfo = x.Name, Name = x.Key, MediaType = MediaType.Video, Image = $"https://i.ytimg.com/vi/{x.Key}/mqdefault.jpg" })
+            { ExtraInfo = x.Name, Name = x.Key, MediaType = MediaType.Video, Image = $"https://i.ytimg.com/vi/{x.Key}/mqdefault.jpg" })
             .ToList();
         return data;
     }

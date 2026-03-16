@@ -17,7 +17,7 @@
         ItemsSource="{Binding CastImages}"
         SelectedIndex="{Binding Index}">
         <panCardView:CarouselView.ItemTemplate>
-            <DataTemplate x:DataType="models:VisualMedia">
+            <DataTemplate x:DataType="models:WatchableVisualMedia">
                 <ContentView>
                     <Border
                         VerticalOptions="Fill"

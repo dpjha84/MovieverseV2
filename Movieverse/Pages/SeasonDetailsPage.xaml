@@ -34,61 +34,42 @@
         <!--SeasonTemplate="{StaticResource SeasonListLocalTemplate}"
                                              ReviewsTemplate="{StaticResource ReviewsListLocalTemplate}"/>-->
     </ContentPage.Resources>
-    <Grid RowDefinitions="0,*"
-          RowSpacing="0"
-          BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}">
-        <RefreshView Grid.Row="1"
-                     Command="{Binding RefreshCommand}"
-                     IsRefreshing="{Binding IsRefreshing}"
-                     RefreshColor="{StaticResource PrimaryDark}">
+    
+    <Grid>
+        <RefreshView
+Command="{Binding RefreshCommand}"
+IsRefreshing="{Binding IsRefreshing}"
+   RefreshColor="{StaticResource PrimaryDark}">
             <ContentView>
                 <ScrollView>
-                    <VerticalStackLayout>
-                        <customControls:MediaDetailHeader MediaId="{Binding PageParams.Season.Id}"
-                                                          Media="{Binding PageParams.Season}"
-                                                          Title="{Binding PageParams.Season.Name}"
-                                                          Image="{Binding Image}"
-                                                          Year="{Binding ReleaseYear}"
-                                                          Backdrop="{Binding PageParams.SeriesBackdrop}"/>
-                        <customControls:AdmobControl />
-                        <Grid ColumnDefinitions="10,*,*"
-                              Padding="10, 10,10,0"
-                              RowDefinitions="40"
-                              BackgroundColor="Transparent">
-                            <BoxView HorizontalOptions="Start"
-                                     BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource PrimaryDark}}"
-                                     WidthRequest="2" />
-                            <Label FontAttributes="Bold"
-                                   Grid.Column="1"
-                                   TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
-                                   Text="Overview"
-                                   Style="{StaticResource MediumLabel}"
-                                   VerticalOptions="Center" />
-                        </Grid>
-                        <VerticalStackLayout>
-                            <BoxView HorizontalOptions="Start"
-                                     BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource PrimaryDark}}"
-                                     WidthRequest="2" />
-                            <Label Style="{StaticResource MediumLabel}"
-                                   Margin="10,10"
-                                   Text="{Binding PageParams.Season.Overview}" />
-                        </VerticalStackLayout>
-                        <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
-                                        ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
+        <VerticalStackLayout>
+            <customControls:MediaDetailHeader MediaId="{Binding PageParams.Season.Id}"
+                                  Media="{Binding PageParams.Season}"
+                                  Title="{Binding PageParams.Season.Name}"
+                                  Image="{Binding Image}"
+                                  Backdrop="{Binding PageParams.SeriesBackdrop}"
+                                  Year="{Binding ReleaseYear}"
+                                              ReleaseDate="{Binding ReleaseDate}"
+                                              Overview="{Binding PageParams.Season.Overview}"/>
 
-                    </VerticalStackLayout>
-                </ScrollView>
-            </ContentView>
-        </RefreshView>
-        <Border Background="LightGray" Grid.RowSpan="2"
+            <Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
+            <Label Text="{Binding Media.Overview}" LineBreakMode="WordWrap" Margin="10"/>
+
+            <customControls:AdmobControl/>
+            <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
+        </VerticalStackLayout>
+    </ScrollView>
+    </ContentView>
+    </RefreshView>
+    <Border Background="LightGray"
 HeightRequest="40"
 WidthRequest="40"
 Padding="5"
 IsVisible="{Binding IsBusy}"
 StrokeShape="RoundRectangle 30">
-            <ActivityIndicator Style="{StaticResource Loading}"
+        <ActivityIndicator Style="{StaticResource Loading}"
                IsRunning="{Binding IsBusy}"
                IsVisible="{Binding IsBusy}" />
-        </Border>
+    </Border>
     </Grid>
 </ContentPage>

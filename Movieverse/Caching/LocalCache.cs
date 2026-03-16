@@ -12,6 +12,6 @@ public class LocalCache
 
     public void Set(string key, string value)
     {
-	    Preferences.Default.Set(key, value);
+        Preferences.Default.Set(key, value);
     }
 }

@@ -1,22 +1,23 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
 using AsyncAwaitBestPractices;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Movieverse.Caching;
 using Movieverse.Models;
 using Movieverse.Pages;
 
 namespace Movieverse.PageModels;
 
-public class IntroScreenViewModel : BasePageModel
+public class IntroScreenViewModel : ObservableObject
 {
-	private readonly TmdbService _tmdbService;
+    //private readonly TmdbService _tmdbService;
 
-	public IntroScreenViewModel(TmdbService tmdbService)
-	{
-		_tmdbService = tmdbService;
-	}
+    public IntroScreenViewModel()// : base(tmdbService)
+    {
+        //_tmdbService = tmdbService;
+    }
 
-	public async Task Appearing()
+    public async Task Appearing()
     {
         if (LocalCache.Instance.Get("welcomePageSeen") == "true")
         {
@@ -26,12 +27,12 @@ public class IntroScreenViewModel : BasePageModel
 
         //Task.Factory.StartNew(async () =>
         //{
-        //    await _tmdbService.GetNowPlayingMoviesAsync();
-        //    await _tmdbService.GetUpcomingMoviesAsync();
-        //    await _tmdbService.GetPopularMoviesAsync();
-        //    await _tmdbService.GetTopRatedMoviesAsync();
-        //    await _tmdbService.GetPopularPeopleAsync();
-        //    await _tmdbService.GetTrendingAsync();
+        //    await __tmdbService.GetNowPlayingMoviesAsync();
+        //    await __tmdbService.GetUpcomingMoviesAsync();
+        //    await __tmdbService.GetPopularMoviesAsync();
+        //    await __tmdbService.GetTopRatedMoviesAsync();
+        //    await __tmdbService.GetPopularPeopleAsync();
+        //    await __tmdbService.GetTrendingAsync();
         //});
         IntroScreens.Add(new IntroScreenModel
         {

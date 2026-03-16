@@ -9,8 +9,14 @@ namespace Movieverse
         public AppShell()
         {
             InitializeComponent();
-            var currentTheme = Application.Current!.UserAppTheme;
-            //ThemeSegmentedControl.SelectedIndex = currentTheme == AppTheme.Light ? 0 : 1;
+
+            // REGISTER ROUTES: Essential for GoToAsync to work
+            Routing.RegisterRoute(nameof(Pages.DetailsPage), typeof(Pages.DetailsPage));
+            Routing.RegisterRoute(nameof(Pages.CastDetailsPage), typeof(Pages.CastDetailsPage));
+            Routing.RegisterRoute(nameof(Pages.SeriesDetailsPage), typeof(Pages.SeriesDetailsPage));
+            Routing.RegisterRoute(nameof(Pages.SearchPage), typeof(Pages.SearchPage));
+            Routing.RegisterRoute(nameof(Pages.DisclaimerPage), typeof(Pages.DisclaimerPage));
+            Routing.RegisterRoute(nameof(Pages.CustomizePreferencesPage), typeof(Pages.CustomizePreferencesPage));
         }
         public static async Task DisplaySnackbarAsync(string message)
         {
@@ -45,19 +51,20 @@ namespace Movieverse
 
         public void SwitchtoTab(int tabIndex)
         {
-	        MainThread.BeginInvokeOnMainThread(() =>
-	        {
-		        switch (tabIndex)
-		        {
-			        case 0: shelltabbar.CurrentItem = shelltab_0; break;
-			        case 1: shelltabbar.CurrentItem = shelltab_1; break;
-			        //case 2: shelltabbar.CurrentItem = shelltab_2; break;
-			        //case 3: shelltabbar.CurrentItem = shelltab_3; break;
-		        };
-	        });
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                switch (tabIndex)
+                {
+                    case 0: shelltabbar.CurrentItem = shelltab_0; break;
+                    case 1: shelltabbar.CurrentItem = shelltab_1; break;
+                        //case 2: shelltabbar.CurrentItem = shelltab_2; break;
+                        //case 3: shelltabbar.CurrentItem = shelltab_3; break;
+                }
+                ;
+            });
         }
 
-		private void SfSegmentedControl_SelectionChanged(object sender, Syncfusion.Maui.Toolkit.SegmentedControl.SelectionChangedEventArgs e)
+        private void SfSegmentedControl_SelectionChanged(object sender, Syncfusion.Maui.Toolkit.SegmentedControl.SelectionChangedEventArgs e)
         {
             Application.Current!.UserAppTheme = e.NewIndex == 0 ? AppTheme.Light : AppTheme.Dark;
         }

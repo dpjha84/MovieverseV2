@@ -24,8 +24,11 @@
             EventName="NavigatedFrom"
             Command="{Binding NavigatedFromCommand}" />
         <toolkit:EventToCommandBehavior
-            EventName="Appearing"                
-            Command="{Binding AppearingCommand}" />
+            EventName="Disappearing"                
+            Command="{Binding DisappearingCommand}" />
+        <toolkit:EventToCommandBehavior
+    EventName="Appearing"                
+    Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>
     <ContentPage.Resources>
         <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
@@ -34,34 +37,36 @@
                                                SeasonEpisodeTemplate="{StaticResource SeasonEpisodeListRow}"/>
     </ContentPage.Resources>
 
-    <!--<VerticalStackLayout>
-        <Label
-   Text="Track your data" VerticalOptions="Center"
-   Style="{StaticResource BoldLargeLabel}" />-->
     <Grid RowDefinitions="*,Auto">
-        <RefreshView
-     Command="{Binding RefreshCommand}"
-     IsRefreshing="{Binding IsRefreshing}"
-    RefreshColor="{StaticResource PrimaryDark}">
-            <ContentView>
-                <ScrollView>
-                    <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
-                            ItemTemplate="{StaticResource DefaultDataTemplateSelector}">
-                    </CollectionView>
-                </ScrollView>
-            </ContentView>
-        </RefreshView>
+
+        <!-- FIXED: Removed ScrollView and ContentView nesting. 
+             Added Mode=TwoWay to IsRefreshing. -->
+        <!--<RefreshView Grid.Row="0"
+                     Command="{Binding RefreshCommand}"
+                     IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}"
+                     RefreshColor="{StaticResource PrimaryDark}">-->
+
+            <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
+                            ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
+                            SelectionMode="None">
+                <!-- CollectionView handles its own scrolling natively -->
+            </CollectionView>
+        <!--</RefreshView>-->
+
         <custom:AdmobControl Grid.Row="1" />
+
+        <!-- Loading Overlay -->
         <Border Background="White"
-    HeightRequest="40"
-    WidthRequest="40"
-    Padding="5"
-    IsVisible="{Binding IsBusy}"
-    StrokeShape="RoundRectangle 30">
+                HeightRequest="40"
+                WidthRequest="40"
+                Padding="5"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                IsVisible="{Binding IsBusy}"
+                StrokeShape="RoundRectangle 30">
             <ActivityIndicator Style="{StaticResource Loading}"
-           IsRunning="{Binding IsBusy}"
-           IsVisible="{Binding IsBusy}" />
+                               IsRunning="{Binding IsBusy}"
+                               Color="{StaticResource PrimaryDark}" />
         </Border>
     </Grid>
-    <!--</VerticalStackLayout>-->
 </ContentPage>

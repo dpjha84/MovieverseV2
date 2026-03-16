@@ -8,7 +8,6 @@
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:selectors="clr-namespace:Movieverse.Selectors"
              xmlns:customControls="clr-namespace:Movieverse.CustomControls"
-             xmlns:system="using:System"
              x:DataType="viewmodels:TrailersPageModel"
              Shell.TabBarIsVisible="False"
              Shell.NavBarIsVisible="False"

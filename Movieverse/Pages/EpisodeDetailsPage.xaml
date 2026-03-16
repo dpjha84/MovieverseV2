@@ -32,64 +32,42 @@
                                                VideoTemplate="{StaticResource VideoListRow}"
                                                SeasonEpisodeTemplate="{StaticResource SeasonEpisodeListRow}" />
     </ContentPage.Resources>
-    <Grid RowDefinitions="0,*"
-          RowSpacing="0"
-          BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}">
-        <RefreshView Grid.Row="1"
-                     Command="{Binding RefreshCommand}"
-                     IsRefreshing="{Binding IsRefreshing}"
-                     RefreshColor="{StaticResource PrimaryDark}">
+
+    <Grid>
+        <RefreshView
+Command="{Binding RefreshCommand}"
+IsRefreshing="{Binding IsRefreshing}"
+   RefreshColor="{StaticResource PrimaryDark}">
             <ContentView>
                 <ScrollView>
-                    <VerticalStackLayout>
-                        <customControls:MediaDetailHeader MediaId="{Binding EpPageParams.Episode.Id}"
-                                                          Media="{Binding EpPageParams.Episode}"
-                                                          Title="{Binding EpPageParams.Episode.Name}"
-                                                          Year="{Binding ReleaseDate}"
-                                                          GenreText="{Binding Parent}"
-                                                          Image="{Binding Image}"
-                                                          Backdrop="{Binding Backdrop}"/>
-                        <customControls:AdmobControl />
-                        <customControls:MediaDetailOptions AddToWatchlist="{Binding AddToWatchlistCommand}"
+        <VerticalStackLayout>
+            <customControls:MediaDetailHeader MediaId="{Binding EpPageParams.Episode.Id}"
+                                  Media="{Binding EpPageParams.Episode}"
+                                  Title="{Binding EpPageParams.Episode.Name}"
+                                  Year="{Binding ReleaseYear}"
+                                  Image="{Binding Image}"
+                                  Backdrop="{Binding Backdrop}"
+                                  Duration="{Binding Duration}"
+                                    EpisodeNumber="{Binding EpPageParams.Episode.EpisodeNumber}"
+                                              Overview="{Binding Overview}"
+                                              AddToWatchlist="{Binding AddToWatchlistCommand}"
                                                            AddToHistory="{Binding AddToHistoryCommand}"
                                                            WatchlistIconSource="{Binding WatchlistIconSource}"
                                                            HistoryIconSource="{Binding HistoryIconSource}"
-                                                           MediaId="{Binding EpPageParams.SeriesId}"
                                                            TmdbRating="{Binding EpPageParams.Episode.VoteAverage}"
-                                                           ImdbId=""
-                                                           ImdbRating=""
                                                            GotoTmdb="{Binding GoToTmdbCommand}"
-                                                           GotoImdb="{Binding GoToImdbCommand}" />
-                        <Grid ColumnDefinitions="10,*,*"
-                              Padding="10, 10,10,0"
-                              RowDefinitions="40"
-                              BackgroundColor="Transparent">
-                            <BoxView HorizontalOptions="Start"
-                                     BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource PrimaryDark}}"
-                                     WidthRequest="2" />
-                            <Label FontAttributes="Bold"
-                                   Grid.Column="1"
-                                   TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
-                                   Text="Overview"
-                                   Style="{StaticResource MediumLabel}"
-                                   VerticalOptions="Center" />
-                        </Grid>
-                        <VerticalStackLayout>
-                            <BoxView HorizontalOptions="Start"
-                                     BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource PrimaryDark}}"
-                                     WidthRequest="2" />
-                            <Label Style="{StaticResource MediumLabel}"
-                                   Margin="10,10"
-                                   Text="{Binding EpPageParams.Episode.Overview}" />
-                        </VerticalStackLayout>
-                        <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
-                                        ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
+                                                           GotoImdb="{Binding GoToImdbCommand}"/>
 
-                    </VerticalStackLayout>
-                </ScrollView>
+            <Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
+            <Label Text="{Binding Media.Title}" LineBreakMode="WordWrap" Margin="10"/>
+
+            <customControls:AdmobControl/>
+            <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
+        </VerticalStackLayout>
+    </ScrollView>
             </ContentView>
         </RefreshView>
-        <Border Background="LightGray" Grid.RowSpan="2"
+        <Border Background="LightGray"
 HeightRequest="40"
 WidthRequest="40"
 Padding="5"

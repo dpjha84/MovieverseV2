@@ -73,7 +73,7 @@ public class CacheRepo
     private static readonly Lazy<Cache<TvSeason>> seasonSummaryData = new(() => new Cache<TvSeason>("SeasonSummaryData"));
     private static readonly Lazy<Cache<TvShow>> tvShowSummaryData = new(() => new Cache<TvShow>("TvShowSummaryData"));
 
-	private static readonly Lazy<Cache<SeriesDetailPageMedia>> seriesSummaryData =
+    private static readonly Lazy<Cache<SeriesDetailPageMedia>> seriesSummaryData =
         new(() => new Cache<SeriesDetailPageMedia>("SeriesSummaryData"));
 
     //private static readonly Lazy<Cache<PersonDetailPageMedia>> personSummaryData = new(() => new Cache<PersonDetailPageMedia>("PersonSummaryData"));
@@ -105,8 +105,8 @@ public class CacheRepo
     public static Cache<TvSeason> TvSeasonSummary => seasonSummaryData.Value;
     public static Cache<TvShow> TvShowSummary => tvShowSummaryData.Value;
 
-	//public static Cache<PersonDetailPageMedia> PersonSummary => personSummaryData.Value;
-	public static Cache<SeriesDetailPageMedia> SeriesSummary => seriesSummaryData.Value;
+    //public static Cache<PersonDetailPageMedia> PersonSummary => personSummaryData.Value;
+    public static Cache<SeriesDetailPageMedia> SeriesSummary => seriesSummaryData.Value;
 
     // Caches for different type of pages
     //public static Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>> HomePage => homePage.Value;

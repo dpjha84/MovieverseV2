@@ -12,7 +12,7 @@ public partial class SearchViewModel : BasePageModel
     // private readonly int _searchedTvShowsPage = 1;
     //private readonly StorageService _storageService;
 
-    //private readonly TmdbService _tmdbService;
+    //private readonly _tmdbService __tmdbService;
     //private IEnumerable<MovieList> _movieLists;
     [ObservableProperty] private string _searchQuery;
 
@@ -20,7 +20,7 @@ public partial class SearchViewModel : BasePageModel
         OClient oClient)
         : base(tmdbService, connectivity, oClient, storageService)
     {
-        //_tmdbService = tmdbService;
+        //__tmdbService = _tmdbService;
         //_storageService = storageService;
         //SearchHistory.AddRange(_storageService.GetSearchHistory());
     }
@@ -40,7 +40,7 @@ public partial class SearchViewModel : BasePageModel
     //        return;
     //    }
 
-    //    var data = await _tmdbService.SearchMovies(SearchQuery);
+    //    var data = await __tmdbService.SearchMovies(SearchQuery);
     //    var m = data.Results.OfType<SearchMovie>();
     //    mediaLists = new List<MediaList>
     //    {
@@ -96,7 +96,7 @@ public partial class SearchViewModel : BasePageModel
             IsBusy = false;
         }
     }
- 
+
     //[RelayCommand]
     //private async Task Back()
     //{
@@ -112,8 +112,9 @@ public partial class SearchViewModel : BasePageModel
         }
 
         ResetLists();
-        var data = await tmdbService.SearchMovies(SearchQuery);
+        var data = await _tmdbService.SearchMovies(SearchQuery);
         var m = data.Results.OfType<SearchMovie>();
+        var mediaLists = new List<MediaList>();
         mediaLists = new List<MediaList>
         {
             new()
@@ -141,5 +142,10 @@ public partial class SearchViewModel : BasePageModel
             if (list.Items != null)
                 list.Container.AddRange(list.Items);
         //await base.FillMediaLists();
+    }
+
+    protected override Task LoadData()
+    {
+        return Task.CompletedTask;
     }
 }

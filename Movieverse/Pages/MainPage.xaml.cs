@@ -1,15 +1,19 @@
-﻿using Movieverse.Models;
-using Movieverse.PageModels;
-using Movieverse.PageModels;
+﻿#if ANDROID
+using Plugin.Firebase.Auth.Google;
+using Plugin.Firebase.Auth.Platforms.Android;
+#endif
 
 namespace Movieverse.Pages
 {
     public partial class MainPage : ContentPage
     {
-        public MainPage(MoviesViewModel model)
+        private readonly IGoogleAuthService googleService;
+
+        public MainPage(MoviesViewModel model, IGoogleAuthService googleService)
         {
             InitializeComponent();
             BindingContext = model;
+            this.googleService = googleService;
         }
 
         protected override bool OnBackButtonPressed()
@@ -23,6 +27,22 @@ namespace Movieverse.Pages
                 }
             });
             return true;
+        }
+
+        private async void Button_Clicked(object sender, EventArgs e)
+        {
+            try
+            {
+                var user = await googleService.LoginWithGoogleAsync();
+                if (user != null)
+                {
+                    ((AppShell)App.Current.MainPage).SwitchtoTab(1);
+                }
+            }
+            catch (Exception ex)
+            {
+                await App.Current.MainPage.DisplayAlert("Error", ex.Message, "OK");
+            }
         }
     }
 

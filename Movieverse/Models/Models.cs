@@ -1,4 +1,6 @@
-﻿namespace Movieverse.Models;
+﻿using Plugin.Firebase.Firestore;
+
+namespace Movieverse.Models;
 
 public interface IMedia
 {
@@ -10,7 +12,7 @@ public class MovieList
     public string Title { get; set; }
     public string Page { get; set; }
     public int PageNumber { get; set; }
-    public Lazy<Task<IEnumerable<VisualMedia>>> Items { get; set; }
+    public Lazy<Task<IEnumerable<WatchableVisualMedia>>> Items { get; set; }
     public IEnumerable<IMedia> SyncItems { get; set; }
 }
 
@@ -146,7 +148,7 @@ public class MediaList
     public string Title { get; set; }
     public string ExtraInfo1 { get; set; }
     public string ExtraInfo2 { get; set; }
-	public string Tag { get; set; }
+    public string Tag { get; set; }
     public string Page { get; set; }
     public int PageNumber { get; set; } = 1;
     public ObservableRangeCollection<WatchableVisualMedia> Container { get; set; }
@@ -155,37 +157,73 @@ public class MediaList
     public Func<Task<List<WatchableVisualMedia>>> Acion2 { get; set; }
 }
 
-public class IdentifiableMedia
+//public class IdentifiableMedia
+//{
+//    public string IdString;
+
+//    public IdentifiableMedia()
+//    {
+//        IdString = Id.ToString();
+//    }
+
+//    [FirestoreProperty("id")]
+//    public virtual int Id { get; set; }
+
+//    [FirestoreDocumentId]
+//    public string FirestoreId { get; set; }
+
+//    public MediaType MediaType { get; set; }
+//}
+
+//public class VisualMedia : IdentifiableMedia
+//{
+
+//    [FirestoreProperty("name")]
+//    public string Name { get; set; }
+
+//    public string ExtraInfo { get; set; }
+//    public string Image { get; set; }
+//    public string Backdrop { get; set; }
+//}
+
+public class WatchableVisualMedia
 {
-    public string IdString;
-
-    public IdentifiableMedia()
-    {
-        IdString = Id.ToString();
-    }
-
+    [FirestoreProperty("id")]
     public int Id { get; set; }
 
-    public MediaType MediaType { get; set; }
-}
+    [FirestoreDocumentId]
+    public string FirestoreId { get; set; }
 
-public class VisualMedia : IdentifiableMedia
-{
+    [FirestoreProperty("name")]
     public string Name { get; set; }
-    public string ExtraInfo { get; set; }
-    public string Image { get; set; }
-    public string Backdrop { get; set; }
-}
 
-public class WatchableVisualMedia : VisualMedia
-{
+    //[FirestoreIgnore] // Tell Firestore NOT to map this directly
+    public MediaType MediaType { get; set; }
+
+    // 2. This is what Firestore reads/writes
+    [FirestoreProperty("mediaType")]
+    public long MediaTypeInternal
+    {
+        get => (long)MediaType;
+        set => MediaType = (MediaType)value; // Manually cast the Long back to Enum
+    }
+
+    [FirestoreProperty("extraInfo")]
+    public string ExtraInfo { get; set; }
+
+    [FirestoreProperty("image")]
+    public string Image { get; set; }
+    [FirestoreProperty("backdrop")]
+    public string Backdrop { get; set; }
+
+    [FirestoreProperty("tmdbRating")]
     public string TmdbRating { get; set; }
-    public bool ContainsTrailer { get; set; }
+    //public bool ContainsTrailer { get; set; }
     public int SeasonNumber { get; set; }
     public int EpisodeNumber { get; set; }
     public int SeriesId { get; set; }
     public string SeriesName { get; set; }
-    public string SeriesBackdrop { get; set; }
+    //public string SeriesBackdrop { get; set; }
 }
 
 public class SeriesDetailPageMedia : WatchableVisualMedia
@@ -219,9 +257,9 @@ public class SeriesDetailPageMedia : WatchableVisualMedia
     public string Type { get; set; }
     public double VoteAverage { get; set; }
     public int VoteCount { get; set; }
-    public IEnumerable<VisualMedia> Cast { get; set; }
+    public IEnumerable<WatchableVisualMedia> Cast { get; set; }
     public IEnumerable<WatchableVisualMedia> Similar { get; set; }
-    public IEnumerable<VisualMedia> Trailers { get; set; }
+    public IEnumerable<WatchableVisualMedia> Trailers { get; set; }
 }
 
 public class MovieDetailPageMedia : WatchableVisualMedia
@@ -244,10 +282,10 @@ public class MovieDetailPageMedia : WatchableVisualMedia
     public IEnumerable<WatchableVisualMedia> Cast { get; set; }
     public IEnumerable<WatchableVisualMedia> Similar { get; set; }
     public IEnumerable<WatchableVisualMedia> Trailers { get; set; }
-    public IEnumerable<ReviewResult> Reviews { get; set; }
+    //public IEnumerable<ReviewResult> Reviews { get; set; }
 }
 
-public class PersonDetailPageMedia : VisualMedia
+public class PersonDetailPageMedia : WatchableVisualMedia
 {
     public string BirthDay { get; set; }
     public string PlaceOfBirth { get; set; }

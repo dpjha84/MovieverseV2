@@ -26,19 +26,19 @@ public partial class EntryViewHandler : EntryHandler
 #if ANDROID
 public partial class EntryViewHandler : EntryHandler
 {
-	protected override AppCompatEditText CreatePlatformView()
-	{
-		var nativeView = base.CreatePlatformView();
+    protected override AppCompatEditText CreatePlatformView()
+    {
+        var nativeView = base.CreatePlatformView();
 
-		using (var gradientDrawable = new GradientDrawable())
-		{
-			gradientDrawable.SetColor(global::Android.Graphics.Color.Transparent);
-			nativeView.SetBackground(gradientDrawable);
-			nativeView.SetBackgroundColor(Android.Graphics.Color.Transparent);
-		}
+        using (var gradientDrawable = new GradientDrawable())
+        {
+            gradientDrawable.SetColor(global::Android.Graphics.Color.Transparent);
+            nativeView.SetBackground(gradientDrawable);
+            nativeView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+        }
 
-		return nativeView;
-	}
+        return nativeView;
+    }
 }
 #endif
 

@@ -59,6 +59,7 @@
                    IsRunning="{Binding IsBusy}"
                    IsVisible="{Binding IsBusy}" />
         </Border>
+        <!--<Button Text="Sign-in with Google" HeightRequest="50" WidthRequest="200" Clicked="Button_Clicked"/>-->
         <customControls:SearchControl VerticalOptions="End" HorizontalOptions="End" Margin="0,0,10,50"/>
     </Grid>
 </ContentPage>

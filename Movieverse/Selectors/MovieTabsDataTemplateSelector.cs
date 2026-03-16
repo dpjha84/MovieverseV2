@@ -60,7 +60,7 @@ public class DefaultDataTemplateSelector : DataTemplateSelector
             return MovieListTemplate;
 
         if (list.Title.Contains("video", StringComparison.InvariantCultureIgnoreCase)
-			|| list.Title.Contains("trailer", StringComparison.InvariantCultureIgnoreCase))
+            || list.Title.Contains("trailer", StringComparison.InvariantCultureIgnoreCase))
             return VideoTemplate;
         if (list.Title.Contains("episode", StringComparison.InvariantCultureIgnoreCase))
             return SeasonEpisodeTemplate;
@@ -69,7 +69,7 @@ public class DefaultDataTemplateSelector : DataTemplateSelector
             return ReviewsTemplate;
 
         if (list.Title.Contains("discover", StringComparison.InvariantCultureIgnoreCase))
-        return DiscoverTemplate;
+            return DiscoverTemplate;
 
         //if (list.Title.Contains("season", StringComparison.InvariantCultureIgnoreCase))
         // return SeasonTemplate;
