@@ -1,6 +1,7 @@
-﻿using System.Globalization;
-using CommunityToolkit.Maui.Alerts;
+﻿using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Mvvm.Messaging;
 using Movieverse.Caching;
+using System.Globalization;
 
 namespace Movieverse;
 
@@ -254,8 +255,7 @@ public class Globals
         { 10767, "Talk" }
     };
 
-    public static bool MainPageReloadRequired { get; set; }
-    public static bool DiscoverPageReloadRequired { get; set; }
+    //public static bool DiscoverPageReloadRequired { get; set; }
     public static bool WatchlistReloadRequired { get; set; }
     public static DateTime LastLoginTime { get; set; } = DateTime.MinValue;
     public static DateTime LastDataChangedTime { get; set; } = DateTime.MinValue;
@@ -293,7 +293,8 @@ public class Globals
         set
         {
             _selectedLanguage = value;
-            MainPageReloadRequired = true;
+            LastDataChangedTime = DateTime.Now;
+            //WeakReferenceMessenger.Default.Send(new MainPageChangedMessage());
             //DiscoverPageReloadRequired = true;
             LocalCache.Instance.Set("MovieLanguage", _selectedLanguage);
         }
@@ -329,7 +330,8 @@ public class Globals
         set
         {
             _selectedRegion = value;
-            MainPageReloadRequired = true;
+            LastDataChangedTime = DateTime.Now;
+            //WeakReferenceMessenger.Default.Send(new MainPageChangedMessage());
             LocalCache.Instance.Set("Region", _selectedRegion);
         }
     }

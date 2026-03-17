@@ -61,11 +61,11 @@ public partial class SeriesDetailsViewModel : DetailViewModel
             ? Media.OriginalLanguage
             : new CultureInfo(Media.OriginalLanguage).DisplayName;
         //ImdbRating = await _tmdbService.GetImdbRating(Media.ImdbId);
-        var watchListexists = await _storageService.InCollection(GetWatchlistCollection(MediaType.Movie), Media.Id);
+        var watchListexists = await _storageService.InCollection(GetWatchlistCollection(MediaType.Tv), Media.Id);
         WatchlistIconSource = watchListexists//.GetAwaiter().GetResult()
             ? "bookmark_filled"
             : "bookmark";
-        var historyexists = await _storageService.InCollection(GetHistoryCollection(MediaType.Movie), Media.Id);
+        var historyexists = await _storageService.InCollection(GetHistoryCollection(MediaType.Tv), Media.Id);
         HistoryIconSource = historyexists//.GetAwaiter().GetResult()
             ? "history_filled"
             : "history";

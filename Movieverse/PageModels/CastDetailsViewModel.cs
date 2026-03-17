@@ -63,6 +63,7 @@ public partial class CastDetailsViewModel : BasePageModel
                 {
                     Id = Person.Id,
                     Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.FilePath),
+                    MediaType = MediaType.People
                 }).ToList()
             });
         }

@@ -1,6 +1,7 @@
-﻿using System.Diagnostics;
-using CommunityToolkit.Mvvm.Input;
+﻿using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using Movieverse.Models;
+using System.Diagnostics;
 
 namespace Movieverse.PageModels;
 
@@ -9,6 +10,13 @@ public partial class MoviesViewModel : BasePageModel
     public MoviesViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService)
             : base(tmdbService, connectivity, oClient, storageService)
     {
+        //WeakReferenceMessenger.Default.Register<MainPageChangedMessage>(this, (r, m) =>
+        //{
+        //    // Reset the flag so Appearing() will trigger a reload
+        //    _dataLoaded = false;
+        //    if (_isNavigatedTo)
+        //        MainThread.BeginInvokeOnMainThread(async () => await LoadData());
+        //});
         // Keep your existing mapping
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
@@ -26,6 +34,11 @@ public partial class MoviesViewModel : BasePageModel
             { PageType.TopRated.ToString(), TopRated },
         };
     }
+    //public override void NavigatedFrom()
+    //{
+    //    base.NavigatedFrom();
+    //    WeakReferenceMessenger.Default.Unregister<MainPageChangedMessage>(this);
+    //}
 
     // Collections
     public ObservableRangeCollection<WatchableVisualMedia> NowPlayingMovies { get; } = new();
@@ -63,9 +76,6 @@ public partial class MoviesViewModel : BasePageModel
 
     protected override async Task LoadData()
     {
-        //if (!Globals.MainPageReloadRequired)
-        //    return;
-
         await _tmdbService.Init();
         // 1. Prepare data off-thread
         var reg = Globals.Region;

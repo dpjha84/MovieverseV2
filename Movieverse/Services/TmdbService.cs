@@ -50,9 +50,30 @@ public class TmdbService
     public List<WatchableVisualMedia> NowPlayingMoviesTrailers { get; private set; } = new();
     public List<WatchableVisualMedia> UpcomingMoviesTrailers { get; private set; } = new();
 
-    public async Task Init()
+    private Task _initTask;
+    private bool _isInitialized;
+
+    public async Task Init(bool forceRefresh = false)
     {
-        // Wrapper to catch individual fetch errors without crashing the whole init
+        // If we are already initialized and don't want a force refresh, return immediately
+        if (_isInitialized && !forceRefresh)
+            return;
+
+        // If an initialization is already in progress, wait for that same task
+        if (_initTask != null && !forceRefresh)
+        {
+            await _initTask;
+            return;
+        }
+
+        // Start the initialization process
+        _initTask = InternalInit();
+        await _initTask;
+    }
+
+    private async Task InternalInit()
+    {
+        // Wrapper to catch individual fetch errors
         Task<List<WatchableVisualMedia>> Safe(Func<Task<List<WatchableVisualMedia>>> f) => Task.Run(async () =>
         {
             try { return await f() ?? new List<WatchableVisualMedia>(); }
@@ -72,12 +93,10 @@ public class TmdbService
         var topRatedTvTask = Safe(() => GetTvShowsTopRatedAsync());
         var genresTask = Safe(() => GetMovieGenresAsync());
 
-        // Concurrent execution
         await Task.WhenAll(trendingTask, nowPlayingTask, upcomingTask, topRatedTask, popularMoviesTask,
                            popularPeopleTask, onAirTask, netflixTask, primeTask, popularTvTask,
                            topRatedTvTask, genresTask);
 
-        // Assign results using await instead of .Result for better safety
         TrendingMovies = await trendingTask;
         NowPlayingMovies = await nowPlayingTask;
         UpcomingMovies = await upcomingTask;
@@ -91,6 +110,8 @@ public class TmdbService
         PopularTvShows = await popularTvTask;
         TopRatedTvShows = await topRatedTvTask;
         Genres = await genresTask;
+
+        _isInitialized = true;
     }
 
     // 3. Ensure your InitTrailers uses them correctly

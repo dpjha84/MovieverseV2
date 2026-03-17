@@ -30,13 +30,9 @@ public partial class FavoritePeoplePageModel : BasePageModel
 
     protected override async Task LoadData()
     {
+        await _storageService.Init();
         FavoritePeople.Clear();
-        //await _storageService.Init();
         var data = _storageService.GetFavoritePersonList().ToList();
         FavoritePeople.AddRange(data);
-        //MovieListsToDisplay.AddRange(mediaLists);
-        //foreach (var list in MovieListsToDisplay)
-        //    if (list.Items != null)
-        //        list.Container.AddRange(list.Items);
     }
 }

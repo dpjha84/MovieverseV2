@@ -49,8 +49,8 @@ public partial class HistoryPageModel : BasePageModel
 
     protected override async Task LoadData()
     {
+        await _storageService.Init();
         ResetLists();
-        //await _storageService.Init();
         var mediaLists = new List<MediaList>();
         mediaLists.Add(new MediaList
         {

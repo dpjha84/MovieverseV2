@@ -1,7 +1,5 @@
 ﻿using Movieverse.Caching;
 using Movieverse.Models;
-using OMDbApiNet.Model;
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -79,17 +77,23 @@ public class StorageService
         foreach (var item in items) list.Add(item);
     }
 
-    public async Task Init()
+    private bool _isInitialized;
+    public async Task Init(bool forceRefresh = false)
     {
-        await LoadFromStorage(WatchlistMovie, _movieWatchList);
-        await LoadFromStorage(WatchlistSeries, _tvShowWatchList);
-        await LoadFromStorage(WatchlistEpisode, _episodeWatchList);
+        if (_isInitialized && !forceRefresh)
+            return;
+        
+        await Task.WhenAll(
+             LoadFromStorage(WatchlistMovie, _movieWatchList),
+             LoadFromStorage(WatchlistSeries, _tvShowWatchList),
+             LoadFromStorage(WatchlistEpisode, _episodeWatchList),
+             LoadFromStorage(HistoryMovie, _movieHistory),
+             LoadFromStorage(HistorySeries, _tvShowHistory),
+             LoadFromStorage(HistoryEpisode, _episodeHistory),
+             LoadFromStorage(FavoritePeople, _favPeople)
+        );
 
-        await LoadFromStorage(HistoryMovie, _movieHistory);
-        await LoadFromStorage(HistorySeries, _tvShowHistory);
-        await LoadFromStorage(HistoryEpisode, _episodeHistory);
-
-        await LoadFromStorage(FavoritePeople, _favPeople);
+        _isInitialized = true;
     }
 
     private static string Serialize<T>(T obj)
@@ -164,59 +168,6 @@ public class StorageService
         return _searchHistoryList.Any();
     }
 
-    //   public bool IsWatchlist(int movieId, MediaType mediaType)
-    //   {
-    //    switch (mediaType)
-    //    {
-    //		case MediaType.Movie:
-    //			return _movieWatchList.Any(x => x.Id == movieId);
-    //		case MediaType.Tv:
-    //			return _tvShowWatchList.Any(x => x.Id == movieId);
-    //		case MediaType.Season:
-    //			return _seasonWatchList.Any(x => x.Id == movieId);
-    //		case MediaType.Episode:
-    //			return _episodeWatchList.Any(x => x.Id == movieId);
-    //		default:
-    //			return false;
-    //	}
-    //}
-
-    //public bool IsHistory(int movieId, MediaType mediaType)
-    //{
-    //	switch (mediaType)
-    //	{
-    //		case MediaType.Movie:
-    //			return _movieHistory.Any(x => x.Id == movieId);
-    //		case MediaType.Tv:
-    //			return _tvShowHistory.Any(x => x.Id == movieId);
-    //		case MediaType.Season:
-    //			return _seasonHistory.Any(x => x.Id == movieId);
-    //		case MediaType.Episode:
-    //			return _episodeHistory.Any(x => x.Id == movieId);
-    //		default:
-    //			return false;
-    //	}
-    //}
-
-    //public void AddToFavorites(WatchableVisualMedia person)
-    //{
-    //	if (IsFavorite(person.Id))
-    //		return;
-
-    //	_favPeople.Add(person);
-    //	LocalCache.Instance.Set("favPersonList", Serialize(_favPeople));
-    //}
-
-    //public void RemoveFromFavorites(WatchableVisualMedia person)
-    //{
-    //	if (!IsFavorite(person.Id))
-    //		return;
-
-    //	_favPeople.RemoveAll(x => x.Id == person.Id);
-    //	LocalCache.Instance.Set("favPersonList", Serialize(_favPeople));
-    //	SentryHelper.Send(() => SentrySdk.CaptureMessage($"RemoveFromFavorites: {person.Id} {person.Name}"));
-    //}
-
     public async Task<bool> InCollection(string collection, int mediaId)
     {
         var docs = new List<WatchableVisualMedia>();
@@ -231,6 +182,21 @@ public class StorageService
         return docs.Any(x => x.Id == mediaId);
     }
 
+    private List<WatchableVisualMedia> GetListByCollection(string collection)
+    {
+        return collection switch
+        {
+            WatchlistMovie => _movieWatchList,
+            WatchlistSeries => _tvShowWatchList,
+            WatchlistEpisode => _episodeWatchList,
+            HistoryMovie => _movieHistory,
+            HistorySeries => _tvShowHistory,
+            HistoryEpisode => _episodeHistory,
+            FavoritePeople => _favPeople,
+            _ => throw new ArgumentOutOfRangeException(nameof(collection), $"Unsupported collection: {collection}")
+        };
+    }
+
     public async Task AddToStorage(string collection, WatchableVisualMedia media)
     {
         if (_firebaseService.UserLoggedIn)
@@ -239,9 +205,14 @@ public class StorageService
         }
         else
         {
-            var data = Serialize(_movieWatchList);
-            LocalCache.Instance.Set(collection, data);
+            var list = GetListByCollection(collection);
+            if(!list.Any(x => x.Id == media.Id))
+            {
+                list.Add(media);
+                LocalCache.Instance.Set(collection, Serialize(list));
+            }
         }
+        _isInitialized = false; // Force reload from storage on next access
     }
     public async Task RemoveFromStorage(string collection, WatchableVisualMedia media)
     {
@@ -251,165 +222,15 @@ public class StorageService
         }
         else
         {
-            var data = Serialize(_movieWatchList);
-            LocalCache.Instance.Set(collection, data);
+            var list = GetListByCollection(collection);
+            var itemToRemove = list.FirstOrDefault(x => x.Id == media.Id);
+            if (itemToRemove != null && list.Remove(itemToRemove))
+            {
+                LocalCache.Instance.Set(collection, Serialize(list));
+            }
         }
+        _isInitialized = false; // Force reload from storage on next access
     }
-
-    //   public async Task AddToWatchListAsync(WatchableVisualMedia media)
-    //{
-    //	switch (media.MediaType)
-    //	{
-    //		case MediaType.Movie:
-    //			if (_movieWatchList.Contains(media))
-    //				return;
-    //			_movieWatchList.Add(media);
-    //			await AddToStorage("watchlist-movie", media);				
-    //               SentryHelper.Send(() => SentrySdk.CaptureMessage($"AddToWatchList: {media.Id} {media.Name}"));
-    //			break;
-    //		case MediaType.Tv:
-    //			if (_tvShowWatchList.Contains(media))
-    //				return;
-    //			_tvShowWatchList.Add(media);
-    //               await AddToStorage("watchlist-series", media);
-    //               SentryHelper.Send(() => SentrySdk.CaptureMessage($"AddToWatchList: {media.Id} {media.Name}"));
-    //			break;
-    //		//case MediaType.Season:
-    //		//	if (_seasonWatchList.Contains(media))
-    //		//		return;
-    //		//	_seasonWatchList.Add(media);
-    //  //             await AddToStorage("watchlist-season", media);
-    //  //             SentryHelper.Send(() => SentrySdk.CaptureMessage($"AddToWatchList: {media.Id} {media.Name}"));
-    //		//	break;
-    //		case MediaType.Episode:
-    //			if (_episodeWatchList.Contains(media))
-    //				return;
-    //			_episodeWatchList.Add(media);
-    //               await AddToStorage("watchlist-episode", media);
-    //               SentryHelper.Send(() => SentrySdk.CaptureMessage($"AddToWatchList: {media.Id} {media.Name}"));
-    //			break;
-    //	}
-    //}
-    //public async Task AddToHistory(WatchableVisualMedia media)
-    //{
-    //	switch (media.MediaType)
-    //	{
-    //		case MediaType.Movie:
-    //			if (_movieHistory.Contains(media))
-    //				return;
-    //			_movieHistory.Add(media);
-    //               await AddToStorage("history-movie", media);
-    //               SentryHelper.Send(() => SentrySdk.CaptureMessage($"AddToHistory: {media.Id} {media.Name}"));
-    //			break;
-    //		case MediaType.Tv:
-    //			if (_tvShowWatchList.Contains(media))
-    //				return;
-    //			_tvShowHistory.Add(media);
-    //               await AddToStorage(HistorySeries, media);
-    //               SentryHelper.Send(() => SentrySdk.CaptureMessage($"AddToHistory: {media.Id} {media.Name}"));
-    //			break;
-    //		//case MediaType.Season:
-    //		//	if (_seasonHistory.Contains(media))
-    //		//		return;
-    //		//	_seasonHistory.Add(media);
-    //  //             await AddToStorage("history-season", media);
-    //  //             SentryHelper.Send(() => SentrySdk.CaptureMessage($"AddToHistory: {media.Id} {media.Name}"));
-    //		//	break;
-    //		case MediaType.Episode:
-    //			if (_episodeHistory.Contains(media))
-    //				return;
-    //			_episodeHistory.Add(media);
-    //               await AddToStorage("history-episode", media);
-    //               SentryHelper.Send(() => SentrySdk.CaptureMessage($"AddToHistory: {media.Id} {media.Name}"));
-    //			break;
-    //	}
-    //}
-
-    //public async Task RemoveFromWatchList(WatchableVisualMedia media)
-    //{
-    //	switch (media.MediaType)
-    //	{
-    //		case MediaType.Movie:
-    //			if (!IsWatchlist(media.Id, media.MediaType))
-    //				return;
-
-    //			_movieWatchList.RemoveAll(x => x.Id == media.Id);
-    //			await RemoveFromStorage("watchlist-movie", media);
-    //               SentryHelper.Send(() => SentrySdk.CaptureMessage($"RemoveFromWatchList: {media.Id} {media.Name}"));
-    //			break;
-    //		case MediaType.Tv:
-    //			if (!IsWatchlist(media.Id, media.MediaType))
-    //				return;
-
-    //			_tvShowWatchList.RemoveAll(x => x.Id == media.Id);
-    //			LocalCache.Instance.Set(WatchlistSeries, Serialize(_tvShowWatchList));
-    //			SentryHelper.Send(() => SentrySdk.CaptureMessage($"RemoveFromWatchList: {media.Id} {media.Name}"));
-    //			break;
-    //		case MediaType.Season:
-    //			if (!IsWatchlist(media.Id, media.MediaType))
-    //				return;
-
-    //			_seasonWatchList.RemoveAll(x => x.Id == media.Id);
-    //			LocalCache.Instance.Set("seasonWatchList", Serialize(_seasonWatchList));
-    //			SentryHelper.Send(() => SentrySdk.CaptureMessage($"RemoveFromWatchList: {media.Id} {media.Name}"));
-    //			break;
-    //		case MediaType.Episode:
-    //			if (!IsWatchlist(media.Id, media.MediaType))
-    //				return;
-
-    //			_episodeWatchList.RemoveAll(x => x.Id == media.Id);
-    //			LocalCache.Instance.Set(WatchlistEpisode, Serialize(_episodeWatchList));
-    //			SentryHelper.Send(() => SentrySdk.CaptureMessage($"RemoveFromWatchList: {media.Id} {media.Name}"));
-    //			break;
-    //	}
-    //   }
-    //public void RemoveFromHistory(WatchableVisualMedia media)
-    //{
-    //	switch (media.MediaType)
-    //	{
-    //		case MediaType.Movie:
-    //			if (!IsHistory(media.Id, media.MediaType))
-    //				return;
-
-    //			_movieHistory.RemoveAll(x => x.Id == media.Id);
-    //			LocalCache.Instance.Set(HistoryMovie, Serialize(_movieHistory));
-    //			SentryHelper.Send(() => SentrySdk.CaptureMessage($"RemoveFromHistory: {media.Id} {media.Name}"));
-    //			break;
-    //		case MediaType.Tv:
-    //			if (!IsHistory(media.Id, media.MediaType))
-    //				return;
-
-    //			_tvShowHistory.RemoveAll(x => x.Id == media.Id);
-    //			LocalCache.Instance.Set("tvShowHistory", Serialize(_tvShowHistory));
-    //			SentryHelper.Send(() => SentrySdk.CaptureMessage($"RemoveFromHistory: {media.Id} {media.Name}"));
-    //			break;
-    //		case MediaType.Season:
-    //			if (!IsHistory(media.Id, media.MediaType))
-    //				return;
-
-    //			_seasonHistory.RemoveAll(x => x.Id == media.Id);
-    //			LocalCache.Instance.Set("seasonHistory", Serialize(_seasonHistory));
-    //			SentryHelper.Send(() => SentrySdk.CaptureMessage($"RemoveFromHistory: {media.Id} {media.Name}"));
-    //			break;
-    //		case MediaType.Episode:
-    //			if (!IsHistory(media.Id, media.MediaType))
-    //				return;
-
-    //			_episodeHistory.RemoveAll(x => x.Id == media.Id);
-    //			LocalCache.Instance.Set("episodeHistory", Serialize(_episodeHistory));
-    //			SentryHelper.Send(() => SentrySdk.CaptureMessage($"RemoveFromHistory: {media.Id} {media.Name}"));
-    //			break;
-    //	}
-    //}
-
-    //   public static void AddToSearchHistory(WatchableVisualMedia media)
-    //   {
-    //       if (_searchHistoryList.Contains(media))
-    //           return;
-    //       _searchHistoryList.Push(media);
-    //       LocalCache.Instance.Set("searchHistory", Serialize(_searchHistoryList));
-    //       SentryHelper.Send(() => SentrySdk.CaptureMessage($"AddToSearchHistory: {media.Id} {media.Name}"));
-    //   }
 
     public static void ClearSearchHistory()
     {

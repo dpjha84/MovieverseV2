@@ -18,6 +18,8 @@ public partial class WatchlistPageModel : BasePageModel
         {
             // Reset the flag so Appearing() will trigger a reload
             _dataLoaded = false;
+            if(_isNavigatedTo)
+                MainThread.BeginInvokeOnMainThread(async () => await LoadData());
         });
 
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
@@ -100,9 +102,6 @@ public partial class WatchlistPageModel : BasePageModel
 
     protected override async Task LoadData()
     {
-        //if (!Globals.WatchlistReloadRequired)
-        //    return;
-
         await _storageService.Init();
         ResetLists();
         //await _storageService.Init();
@@ -145,7 +144,5 @@ public partial class WatchlistPageModel : BasePageModel
         foreach (var list in MovieListsToDisplay)
             if (list.Items != null)
                 list.Container.AddRange(list.Items);
-
-        Globals.WatchlistReloadRequired = false;
     }
 }

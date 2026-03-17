@@ -2,28 +2,8 @@
 using CommunityToolkit.Mvvm.Input;
 using Movieverse.Models;
 using System.Diagnostics;
-using TMDbLib.Objects.Search;
-using TMDbLib.Objects.TvShows;
 
 namespace Movieverse.PageModels;
-
-public class PageParams
-{
-    public TvSeason Season { get; set; }
-    public WatchableVisualMedia Series { get; set; }
-    public TvSeasonEpisode Episode { get; set; }
-    public int SeriesId { get; set; }
-    public string SeriesName { get; set; }
-    public string SeriesBackdrop { get; set; }
-}
-public class EpPageParams
-{
-    public int SeasonNumber { get; set; }
-    public string SeasonPosterPath { get; set; }
-    public int SeriesId { get; set; }
-    public string SeriesName { get; set; }
-    public TvSeasonEpisode Episode { get; set; }
-}
 
 public abstract partial class BasePageModel : ObservableObject
 {
@@ -93,15 +73,21 @@ public abstract partial class BasePageModel : ObservableObject
     {
         try
         {
-            if (isManualRefresh) IsRefreshing = true;
-            else IsBusy = true;
+            if (isManualRefresh)
+                IsRefreshing = true;
+            else
+                IsBusy = true;
 
             await LoadData(); // This calls the subclass implementation
         }
         finally
         {
-            IsBusy = false;
-            IsRefreshing = false;
+            await Task.Yield();
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                IsRefreshing = false;
+                IsBusy = false;
+            });
         }
     }
     protected abstract Task LoadData();
@@ -304,7 +290,7 @@ public abstract partial class BasePageModel : ObservableObject
             //SentryHelper.Send(() => SentrySdk.CaptureMessage($"ShowImage: {media.Id} {media.Name}"));
             await Shell.Current.GoToAsync(nameof(FullScreenImagesPage), true, new Dictionary<string, object>
             {
-                { "Media", Tuple.Create(media, media.Image, MediaType.Movie) }
+                { "Media", Tuple.Create(media, media.Image, media.MediaType) }
             });
         }
         finally
