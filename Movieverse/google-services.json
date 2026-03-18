@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "282538555491-nt09efdcsqlhgjpfsnkmqbukt8qnb081.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dpjha.moviebuddy",
+            "certificate_hash": "e4354dfb479993576148f37104f7080bf9b8939d"
+          }
+        },
+        {
           "client_id": "282538555491-qefhhbnm019me0kn4hmanj5vpm6pn2kd.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
