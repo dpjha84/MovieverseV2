@@ -14,6 +14,32 @@ using TSMovie = TMDbLib.Objects.Search.SearchMovie;
 
 namespace Movieverse.Services;
 
+//public interface ICacheService
+//{
+//    Task<T> GetOrCreateAsync<T>(string key, Func<Task<T>> factory);
+//}
+
+//public interface IAppConfig
+//{
+//    string Lang { get; }
+//    string Reg { get; }
+//}
+
+//public class RealCacheService : ICacheService
+//{
+//    public async Task<T> GetOrCreateAsync<T>(string key, Func<Task<T>> factory)
+//    {
+//        return await CacheRepo.Default.GetOrCreateAsync(key, factory);
+//    }
+//}
+
+//public class RealAppConfig : IAppConfig
+//{
+//    public string Lang => Globals.Lang;
+//    public string Reg => Globals.Reg;
+//}
+
+
 public class TmdbService
 {
     public static string ApiKey => Environment.GetEnvironmentVariable("TMDB_API_KEY") ?? "967abbed236b6e3d97da4ced26b2199c";
@@ -21,13 +47,20 @@ public class TmdbService
     private readonly HttpClient _httpClient;
     private readonly OClient _oClient;
     private readonly TMDbClient _tClient;
+    //private readonly ICacheService _cache;
+    //private readonly IAppConfig _config;
     private readonly Func<TSMovie, bool> filterNoise;
 
     // Fixed constructor name to match class name
-    public TmdbService(OClient oClient, TMDbClient tClient, IHttpClientFactory httpClientFactory)
+    public TmdbService(OClient oClient, TMDbClient tClient, IHttpClientFactory httpClientFactory
+        //ICacheService cache,
+        //IAppConfig config
+        )
     {
         _oClient = oClient ?? throw new ArgumentNullException(nameof(oClient));
         _tClient = tClient ?? throw new ArgumentNullException(nameof(tClient));
+        //_cache = cache;
+        //_config = config;
         _httpClient = httpClientFactory?.CreateClient("tmdb") ?? throw new ArgumentNullException(nameof(httpClientFactory));
 
         filterNoise = x => x.GenreIds?.Count > 0 && x is { PosterPath: not null, ReleaseDate: not null };
@@ -361,18 +394,6 @@ public class TmdbService
                 | MovieMethods.WatchProviders));
     }
 
-    //public async Task<SeriesDetailPageMedia> GetSeriesAsync(int id)
-    //{
-    //    return await CacheRepo.SeriesSummary.GetOrCreateAsync($"{id}_seriesSummary",
-    //        async () =>
-    //        {
-    //            var series = await _httpClient.GetFromJsonAsync<SeriesDetailResult>(
-    //                $"{TmdbUrls.SeriesDetail(id)}&api_key={ApiKey}");
-    //            var data = Transformer.Instance.ToMedia(series);
-    //            return data;
-    //        });
-    //}
-
     public async Task<SearchContainer<SearchBase>> SearchMovies(string query, int page = 1)
     {
         var items = await _tClient.SearchMultiAsync(query, page);
@@ -387,8 +408,6 @@ public class TmdbService
                                                                   | TvSeasonMethods.Images
                                                                   | TvSeasonMethods.Videos
                                                                   | TvSeasonMethods.Images);
-            //season.SeriesId = showId;
-
             return season;
         });
     }

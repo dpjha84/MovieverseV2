@@ -29,6 +29,15 @@
                     </LinearGradientBrush>
                 </Border.Background>
             </Border>
+            <Border Padding="0" Margin="10" HorizontalOptions="Start" VerticalOptions="End" HeightRequest="120" WidthRequest="80">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+                <Image Source="{Binding Source={x:Reference this},Path=Image}"
+           HeightRequest="150"
+           WidthRequest="100"
+           Aspect="AspectFill" />
+            </Border>
 
             <customControls:BackButton HorizontalOptions="Start"
                                        VerticalOptions="Start"
@@ -47,14 +56,14 @@
 
             <!-- Title over Backdrop -->
             <VerticalStackLayout Padding="20"
-                                 VerticalOptions="End">
+                                 VerticalOptions="End" HorizontalOptions="Center">
                 <Label Text="{Binding Source={x:Reference this},Path=Title}"
                        FontSize="28"
                        FontAttributes="Bold"
                        TextColor="White" />
                 <Label Text="{Binding Source={x:Reference this},Path=Year}"
                        FontSize="16"
-                       TextColor="LightGray" />
+                       TextColor="LightGray" HorizontalOptions="Center" />
             </VerticalStackLayout>
         </Grid>
 
@@ -63,45 +72,29 @@
                              Padding="10"
                              Spacing="20">
 
-            <!-- Poster + Info Row -->
-            <HorizontalStackLayout Spacing="15">
-                <Border Padding="0">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="10" />
-                    </Border.StrokeShape>
-                    <Image Source="{Binding Source={x:Reference this},Path=Image}"
-                           HeightRequest="150"
-                           WidthRequest="100"
-                           Aspect="AspectFill" />
-                </Border>
+            <VerticalStackLayout HorizontalOptions="Center">
 
-                <VerticalStackLayout>
-                    <!--<Label Style="{StaticResource MediumLabel}"
-                           IsVisible="{Binding Source={x:Reference this}, Path=TmdbRating, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
-                           Text="{Binding Source={x:Reference this},Path=TmdbRating, StringFormat='⭐ {0} / 10'}" />-->
-
-                    <Label Style="{StaticResource MediumLabel}"
+                <Label Style="{StaticResource MediumLabel}"
                            IsVisible="{Binding Source={x:Reference this}, Path=GenreText, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
                            Text="{Binding Source={x:Reference this},Path=GenreText}" />
 
-                    <Label Style="{StaticResource MediumLabel}"
+                <Label Style="{StaticResource MediumLabel}"
                            IsVisible="{Binding Source={x:Reference this}, Path=Duration, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
                            Text="{Binding Source={x:Reference this},Path=Duration}" />
 
-                    <Label Style="{StaticResource MediumLabel}"
+                <Label Style="{StaticResource MediumLabel}"
                            IsVisible="{Binding Source={x:Reference this}, Path=ReleaseDate, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
                            Text="{Binding Source={x:Reference this},Path=ReleaseDate}" />
 
-                    <Label Style="{StaticResource MediumLabel}"
+                <Label Style="{StaticResource MediumLabel}"
                            IsVisible="{Binding Source={x:Reference this}, Path=EpisodeNumber, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
                            Text="{Binding Source={x:Reference this},Path=EpisodeNumber, StringFormat='Episode: {0}'}" />
 
-                    
-                </VerticalStackLayout>
-            </HorizontalStackLayout>
+
+            </VerticalStackLayout>
             <FlexLayout AlignContent="Center"
             Direction="Row"
-            JustifyContent="SpaceEvenly">
+            JustifyContent="SpaceAround">
 
                 <VerticalStackLayout
         IsVisible="{Binding Source={x:Reference this}, Path=WatchlistIconSource, Converter={StaticResource StringNullOrEmptyBoolConverter}}">
@@ -117,7 +110,7 @@
                HorizontalOptions="Center"
                HorizontalTextAlignment="Center"
                TextColor="{StaticResource LabelTextDark}"
-               Style="{StaticResource MediumLabel}"
+               Style="{StaticResource SmallLabel}"
                Text="Watchlist" />
                 </VerticalStackLayout>
 
@@ -135,11 +128,88 @@
                HorizontalOptions="Center"
                HorizontalTextAlignment="Center"
                TextColor="{StaticResource LabelTextDark}"
-               Style="{StaticResource MediumLabel}"
+               Style="{StaticResource SmallLabel}"
                Text="Watched it?" />
                 </VerticalStackLayout>
 
+                <!--like-->
+                <!--<VerticalStackLayout
+IsVisible="{Binding Source={x:Reference this}, Path=HistoryIconSource, Converter={StaticResource StringNullOrEmptyBoolConverter}}">
+                    <Border Style="{StaticResource RoundBorderWithImageIcon}">
+                        <ImageButton 
+                 HeightRequest="22"
+                 Padding="5"
+                 Source="{StaticResource IconLike}"
+                 Command="{Binding Source={x:Reference this},Path=AddToHistory}" />
+                    </Border>
+                    <Label x:Name="LblLike"
+       Margin="0,5"
+       HorizontalOptions="Center"
+       HorizontalTextAlignment="Center"
+       TextColor="{StaticResource LabelTextDark}"
+       Style="{StaticResource SmallLabel}"
+       Text="Like" />
+                </VerticalStackLayout>
+
+                --><!--dislike--><!--
                 <VerticalStackLayout
+IsVisible="{Binding Source={x:Reference this}, Path=HistoryIconSource, Converter={StaticResource StringNullOrEmptyBoolConverter}}">
+                    <Border Style="{StaticResource RoundBorderWithImageIcon}">
+                        <ImageButton x:Name="BtnHistory2"
+                 HeightRequest="22"
+                 Padding="5"
+                 Source="{StaticResource IconDislike}"
+                 Command="{Binding Source={x:Reference this},Path=AddToHistory}" />
+                    </Border>
+                    <Label x:Name="LblDislike"
+       Margin="0,5"
+       HorizontalOptions="Center"
+       HorizontalTextAlignment="Center"
+       TextColor="{StaticResource LabelTextDark}"
+       Style="{StaticResource SmallLabel}"
+       Text="Dislike" />
+                </VerticalStackLayout>-->
+                <VerticalStackLayout
+IsVisible="{Binding Source={x:Reference this}, Path=TmdbRating, Converter={StaticResource StringNullOrEmptyBoolConverter}}">
+                    <Border Style="{StaticResource RoundBorderWithImageIcon}">
+                        <ImageButton x:Name="BtnTmdb"
+                 Padding="5"
+                 HeightRequest="22"
+                 Source="tmdb"
+                 Command="{Binding Source={x:Reference this},Path=GotoTmdb}" />
+                    </Border>
+                    <Label x:Name="LblTmdb"
+       Margin="0,5"
+       HorizontalOptions="Center"
+       HorizontalTextAlignment="Center"
+       TextColor="{StaticResource LabelTextDark}"
+       Style="{StaticResource SmallLabel}"
+       Text="{Binding Source={x:Reference this},Path=TmdbRating}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout
+IsVisible="{Binding Source={x:Reference this}, Path=ImdbRating, Converter={StaticResource StringNullOrEmptyBoolConverter}}">
+                    <Border IsVisible="{Binding Source={x:Reference this}, Path=ImdbId, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+        Style="{StaticResource RoundBorderWithImageIcon}">
+                        <ImageButton x:Name="BtnImdb"
+                 Padding="2"
+                 HeightRequest="22"
+                 Source="imdb"
+                 Command="{Binding Source={x:Reference this},Path=GotoImdb}" />
+                    </Border>
+                    <Label x:Name="LblImdb"
+       Margin="0,5"
+       HorizontalOptions="Center"
+       HorizontalTextAlignment="Center"
+       TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+       Style="{StaticResource SmallLabel}"
+       Text="{Binding Source={x:Reference this},Path=ImdbRating}" />
+                </VerticalStackLayout>
+            </FlexLayout>
+            
+            <!--<FlexLayout AlignContent="Center"
+Direction="Row"
+JustifyContent="SpaceAround">
+                --><!--<VerticalStackLayout
         IsVisible="{Binding Source={x:Reference this}, Path=TmdbRating, Converter={StaticResource StringNullOrEmptyBoolConverter}}">
                     <Border Style="{StaticResource RoundBorderWithImageIcon}">
                         <ImageButton x:Name="BtnTmdb"
@@ -155,7 +225,7 @@
                TextColor="{StaticResource LabelTextDark}"
                Style="{StaticResource MediumLabel}"
                Text="{Binding Source={x:Reference this},Path=TmdbRating}" />
-                </VerticalStackLayout>
+                </VerticalStackLayout>--><!--
 
                 <VerticalStackLayout
         IsVisible="{Binding Source={x:Reference this}, Path=ImdbRating, Converter={StaticResource StringNullOrEmptyBoolConverter}}">
@@ -175,7 +245,8 @@
                Style="{StaticResource SmallLabel}"
                Text="{Binding Source={x:Reference this},Path=ImdbRating}" />
                 </VerticalStackLayout>
-            </FlexLayout>
+            </FlexLayout>-->
+            
             <Label Style="{StaticResource MediumLabel}"
                    IsVisible="{Binding Source={x:Reference this}, Path=Tagline, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
                    Text="{Binding Source={x:Reference this},Path=Tagline}"

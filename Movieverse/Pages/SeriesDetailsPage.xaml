@@ -39,8 +39,7 @@
  Command="{Binding RefreshCommand}"
  IsRefreshing="{Binding IsRefreshing}"
     RefreshColor="{StaticResource PrimaryDark}">
-            <ContentView>
-                <ScrollView>
+            <ScrollView VerticalScrollBarVisibility="Never">
         <VerticalStackLayout>
             <customControls:MediaDetailHeader MediaId="{Binding Media.Id}"
                                   Media="{Binding Media}"
@@ -65,7 +64,6 @@
             <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
         </VerticalStackLayout>
     </ScrollView>
-            </ContentView>
         </RefreshView>
         <Border Background="LightGray"
 HeightRequest="40"

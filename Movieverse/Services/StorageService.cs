@@ -1,5 +1,4 @@
-﻿using Movieverse.Caching;
-using Movieverse.Models;
+﻿using Movieverse.Models;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -10,6 +9,12 @@ using Android.Health.Connect.DataTypes;
 //using Sentry;
 
 namespace Movieverse.Services;
+
+public interface ILocalCache
+{
+    string Get(string key);
+    void Set(string key, string value);
+}
 
 public class StorageService
 {
@@ -31,6 +36,8 @@ public class StorageService
     private static Stack<WatchableVisualMedia> _searchHistoryList = new();
     private static List<WatchableVisualMedia> _favPeople = new();
     private readonly IGoogleAuthService _firebaseService;
+    private readonly ILocalCache _localCache; // Injected
+    private bool _isInitialized;
 
     public const string WatchlistMovie = "watchlist-movie";
     public const string WatchlistSeries = "watchlist-series";
@@ -42,23 +49,10 @@ public class StorageService
 
     public const string FavoritePeople = "favorite-people";
 
-    public StorageService(IGoogleAuthService firebaseService)
+    public StorageService(IGoogleAuthService firebaseService, ILocalCache localCache)
     {
-        //      _movieWatchList = Get<WatchableVisualMedia>(WatchlistMovie);
-        //      _tvShowWatchList = Get<WatchableVisualMedia>(WatchlistSeries);
-        //      //_seasonWatchList = Get<WatchableVisualMedia>("seasonWatchlist");
-        //      _episodeWatchList = Get<WatchableVisualMedia>(WatchlistEpisode);
-
-        //_movieHistory = Get<WatchableVisualMedia>(HistoryMovie);
-        //      _tvShowHistory = Get<WatchableVisualMedia>(HistorySeries);
-        //      //_seasonHistory = Get<WatchableVisualMedia>("seasonHistory");
-        //      _episodeHistory = Get<WatchableVisualMedia>(HistoryEpisode);
-
-        ////_historyList = Get<WatchableVisualMedia>(HistoryMovie);
-        //_searchHistoryList = GetSearchHistoryInternal();
-        //      _favPeople = Get<WatchableVisualMedia>(FavoritePeople);
-
         _firebaseService = firebaseService;
+        _localCache = localCache;
     }
 
     private async Task LoadFromStorage(string collection, List<WatchableVisualMedia> list)
@@ -77,7 +71,7 @@ public class StorageService
         foreach (var item in items) list.Add(item);
     }
 
-    private bool _isInitialized;
+    
     public async Task Init(bool forceRefresh = false)
     {
         if (_isInitialized && !forceRefresh)
@@ -108,60 +102,17 @@ public class StorageService
 
     private List<T> Get<T>(string key)
     {
-        var list = new List<T>();
-        var cacheInDisk = LocalCache.Instance.Get(key);
-        if (!string.IsNullOrWhiteSpace(cacheInDisk))
-            try
-            {
-                list = Deserialize<List<T>>(cacheInDisk);
-            }
-            catch (Exception)
-            {
-            }
-
-        return list;
+        var cacheInDisk = _localCache.Get(key); // Use injected cache
+        if (string.IsNullOrWhiteSpace(cacheInDisk)) return new List<T>();
+        try
+        {
+            return JsonSerializer.Deserialize<List<T>>(cacheInDisk, options) ?? new();
+        }
+        catch
+        {
+            return new List<T>();
+        }
     }
-
-    //public void SetLastAdShownTime()
-    //{
-    //	var currentTime = DateTime.Now;
-    //	//ToastHelper.Show($"Setting last ad time: {currentTime}");
-    //	LocalCache.Instance.Set("lastAdShownTime", currentTime.ToString(CultureInfo.InvariantCulture));
-    //}
-    //public bool ShouldShowAd()
-    //{
-    //	var lastAdShownTime = LocalCache.Instance.Get("lastAdShownTime");
-
-    //	if (!DateTime.TryParse(lastAdShownTime, CultureInfo.InvariantCulture, out var time))
-    //		return true;
-
-
-    //	var currentTime = DateTime.Now;
-    //	var diff = currentTime.Subtract(time);
-    //	var shouldShow = diff > TimeSpan.FromHours(3);
-    //	return shouldShow;
-    //}
-
-    //private Stack<WatchableVisualMedia> GetSearchHistoryInternal()
-    //   {
-    //       var list = new Stack<WatchableVisualMedia>();
-    //       var cacheInDisk = LocalCache.Instance.Get("searchHistory");
-    //       if (!string.IsNullOrWhiteSpace(cacheInDisk))
-    //           try
-    //           {
-    //               list = Deserialize<Stack<WatchableVisualMedia>>(cacheInDisk);
-    //           }
-    //           catch (Exception)
-    //           {
-    //           }
-
-    //       return list;
-    //   }
-
-    //public bool IsFavorite(int personId)
-    //{
-    //    return _favPeople.Any(x => x.Id == personId);
-    //}
 
     public static bool SearchHistoryExists()
     {
@@ -209,7 +160,7 @@ public class StorageService
             if(!list.Any(x => x.Id == media.Id))
             {
                 list.Add(media);
-                LocalCache.Instance.Set(collection, Serialize(list));
+                _localCache.Set(collection, Serialize(list));
             }
         }
         _isInitialized = false; // Force reload from storage on next access
@@ -226,16 +177,16 @@ public class StorageService
             var itemToRemove = list.FirstOrDefault(x => x.Id == media.Id);
             if (itemToRemove != null && list.Remove(itemToRemove))
             {
-                LocalCache.Instance.Set(collection, Serialize(list));
+                _localCache.Set(collection, Serialize(list));
             }
         }
         _isInitialized = false; // Force reload from storage on next access
     }
 
-    public static void ClearSearchHistory()
+    public void ClearSearchHistory()
     {
         _searchHistoryList.Clear();
-        LocalCache.Instance.Set("searchHistory", Serialize(_searchHistoryList));
+        _localCache.Set("searchHistory", Serialize(_searchHistoryList));
         SentryHelper.Send(() => SentrySdk.CaptureMessage("ClearSearchHistory"));
     }
 
@@ -286,21 +237,4 @@ public class StorageService
     {
         return _favPeople;
     }
-
-    //public static string GetViewType()
-    //{
-    //    var typeInDisk = LocalCache.Instance.Get("viewType");
-    //    if (string.IsNullOrWhiteSpace(typeInDisk))
-    //    {
-    //        LocalCache.Instance.Set("viewType", "grid");
-    //        return "grid";
-    //    }
-
-    //    return typeInDisk;
-    //}
-
-    //public static void SetViewType(string view)
-    //{
-    //    LocalCache.Instance.Set("viewType", view);
-    //}
 }

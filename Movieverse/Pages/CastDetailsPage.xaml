@@ -39,8 +39,7 @@
                      Command="{Binding RefreshCommand}"
                      IsRefreshing="{Binding IsRefreshing}"
                      RefreshColor="{StaticResource PrimaryDark}">
-            <ContentView>
-                <ScrollView>
+            <ScrollView VerticalScrollBarVisibility="Never">
                     <VerticalStackLayout>
                         <Grid Background="Red" x:Name="Grid" RowDefinitions="250,Auto, Auto, *, Auto">
                             <Image Aspect="AspectFit"
@@ -108,7 +107,6 @@
 
                     </VerticalStackLayout>
                 </ScrollView>
-            </ContentView>
         </RefreshView>
         <Border Background="LightGray" Grid.RowSpan="2"
 HeightRequest="40"

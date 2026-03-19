@@ -1,6 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<?xaml-comp compile="true" ?>
-
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -20,41 +17,7 @@
             </HorizontalStackLayout>
         </Border>
     </DataTemplate>
-
-    <DataTemplate x:DataType="models1:WatchableVisualMedia" x:Key="MoviesInListView">
-        <Border Padding="-1" HeightRequest="160"
-               Margin="5"
-                Style="{StaticResource BorderCardView}">
-            <!-- per-item animations removed for performance -->
-            <Border.GestureRecognizers>
-                <!--<TapGestureRecognizer
-                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
-                    CommandParameter="{Binding .}" />-->
-            </Border.GestureRecognizers>
-            <Grid ColumnDefinitions="120, *">
-                <Image Aspect="AspectFill"
-                       HeightRequest="160"
-                       Source="{Binding Image}" HorizontalOptions="Start" VerticalOptions="End" />
-                <Border Padding="0" Grid.Column="1"
-                       BackgroundColor="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
-                       HeightRequest="25"
-                       WidthRequest="30"
-                       Margin="5"
-                       HorizontalOptions="End"
-                        VerticalOptions="Start"
-                       StrokeShape="RoundRectangle 10">
-                    <Label Text="{Binding TmdbRating}" Style="{StaticResource SmallLabel}" TextColor="White"
-                           HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
-                </Border>
-                <VerticalStackLayout Grid.Column="1" Margin="10,50,10,0" HorizontalOptions="Center" Spacing="5">
-                    <Label Style="{StaticResource BoldMediumLabel}"
-                           Text="{Binding Name}"
-                           HorizontalOptions="Center"
-                           HorizontalTextAlignment="Center" />
-                </VerticalStackLayout>
-            </Grid>
-        </Border>
-    </DataTemplate>
+    
     <DataTemplate x:DataType="models1:WatchableVisualMedia" x:Key="PeopleInListView">
         <Border HeightRequest="160"
                Margin="5"
@@ -79,103 +42,58 @@
         </Border>
     </DataTemplate>
     <DataTemplate x:Key="TrendingMoviesTemplate" x:DataType="models1:WatchableVisualMedia">
-        <Grid>
-            <Border Padding="0" StrokeShape="Rectangle" >
-                <Image Aspect="AspectFill"
-                       Source="{Binding Backdrop}"
-                       Opacity="1"/>
-            </Border>
-            <Border Padding="0">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="0" />
-                </Border.StrokeShape>
-                <Border.Background>
-                    <LinearGradientBrush EndPoint="0.5,1">
-                        <GradientStop Color="Transparent"
-                                      Offset="0.1" />
-                        <GradientStop Color="{StaticResource DarkBackground}"
-                                      Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Background>
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer
-                        Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
-                        CommandParameter="{Binding .}" />
-                </Border.GestureRecognizers>
-            </Border>
-            <!--<customControls:SearchControl Margin="10,50"
-HorizontalOptions="End" HeightRequest="25"
-VerticalOptions="Start"/>-->
-            <!--<Image Margin="10"
-HorizontalOptions="End" HeightRequest="30"
-VerticalOptions="Start" Source="{StaticResource IconSearch}" >
-            </Image>-->
-            <!--<Border Style="{StaticResource RoundBorderTransparentBg}"
-                BackgroundColor="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
+        <Grid HeightRequest="450">
+            <!-- 1. Backdrop Image -->
+            <Image Aspect="AspectFill" 
+               Source="{Binding Backdrop}" />
+
+            <!-- 2. Simple Overlay (Replaces expensive LinearGradient for scroll speed) -->
+            <BoxView BackgroundColor="#60000000" 
+                 VerticalOptions="Fill" 
+                 HorizontalOptions="Fill" />
+
+            <!-- 3. Movieverse Brand Label (Restored without GPU-heavy Shadow) -->
+            <Label Text="Movieverse"
+               Margin="15,30"
+               HorizontalOptions="Start"
+               VerticalOptions="Start"
+               FontSize="22"
+               FontAttributes="Bold"
+               TextColor="White" />
+
+            <!-- 4. Rating Badge -->
+            <Border BackgroundColor="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
                 Margin="10"
                 HorizontalOptions="End"
-                VerticalOptions="Start">    
-                <HorizontalStackLayout Padding="10,5">
-                    
-                    --><!--<Label Text="Search"
-               Padding="10,0,0,0"
-               Style="{StaticResource MediumLabel}"
-               TextColor="White"
-               HorizontalTextAlignment="Center"
-               VerticalTextAlignment="Center" />--><!--
-                    <Image Source="{StaticResource IconSearch}" />
-                </HorizontalStackLayout>
-            </Border>-->
-            <Border Style="{StaticResource RoundBorderTransparentBg}"
-                    BackgroundColor="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
-                    Margin="10,50"
-                    HorizontalOptions="End"
-                    VerticalOptions="End">
-                <HorizontalStackLayout Padding="10,5">
-                    <Image HeightRequest="15"
-                           Source="tmdb"
-                           IsVisible="{Binding TmdbRating, Converter={StaticResource StringNullOrEmptyBoolConverter}}" />
+                VerticalOptions="End"
+                Padding="8,4"
+                StrokeShape="RoundRectangle 12">
+                <HorizontalStackLayout Spacing="5">
+                    <Image Source="tmdb" HeightRequest="12" VerticalOptions="Center"/>
                     <Label Text="{Binding TmdbRating}"
-                           Padding="10,0,0,0"
-                           Style="{StaticResource MediumLabel}"
-                           TextColor="White"
-                           HorizontalTextAlignment="Center"
-                           VerticalTextAlignment="Center" />
+                       TextColor="White"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
                 </HorizontalStackLayout>
             </Border>
-            <Border Style="{StaticResource RoundBorderTransparentBg}"
-                    Margin="50"
-                    HorizontalOptions="Center"
-                    VerticalOptions="End">
-                <Label Style="{StaticResource LargeLabel}"
-                       Padding="15,5"
-                       TextColor="White"
-                       HorizontalTextAlignment="Center"
-                       VerticalTextAlignment="Center"
-                       Text="{Binding Name}" />
-            </Border>
-            <!--<Border Style="{StaticResource RoundBorderTransparentBg}"
-                    BackgroundColor="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
-                    Margin="10"
-                    HorizontalOptions="Start"
-                    VerticalOptions="Start">-->
-            <Label Text="Movieverse"
-                       Margin="10,50"
-                        HorizontalOptions="Start"
-                        VerticalOptions="Start"
-                       Style="{StaticResource LargeLabel}"
-                       TextColor="White"
-                       HorizontalTextAlignment="Center"
-                       VerticalTextAlignment="Center" >
-                <Label.Shadow>
-                    <Shadow Brush="Black"
-                Offset="0,2"
-                Opacity="0.8" />
-                </Label.Shadow>
-            </Label>
-            <!--</Border>-->
+
+            <!-- 5. Media Name -->
+            <Label Text="{Binding Name}"
+               Style="{StaticResource LargeLabel}"
+               Margin="40"
+               TextColor="White"
+               HorizontalOptions="Center"
+               VerticalOptions="End"
+               HorizontalTextAlignment="Center" />
+
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer
+                Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
+                CommandParameter="{Binding .}" />
+            </Grid.GestureRecognizers>
         </Grid>
     </DataTemplate>
+
     <DataTemplate x:Key="MovieListTemplate" x:DataType="models1:WatchableVisualMedia">
         <VerticalStackLayout>
             <Border Padding="-1" x:Name="" HeightRequest="160"
@@ -256,14 +174,6 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                                   VerticalOptions="Center" 
                                   HorizontalOptions="Center">
         </customControls:ZoomImage>
-        <!--<StackLayout>
-            --><!--<Label Text="{Binding Image}"></Label>--><!--
-            <Image Source="{Binding Image}" HeightRequest="500" WidthRequest="500"></Image>
-        --><!--<customControls:ZoomImage Source="{Binding Image}"
-                                  VerticalOptions="Center" 
-                                  HorizontalOptions="Center">
-        </customControls:ZoomImage>--><!--
-        </StackLayout>-->
     </DataTemplate>
     <DataTemplate x:Key="MovieListRow" x:DataType="models1:MediaList">
         <VerticalStackLayout>
@@ -366,9 +276,6 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                Margin="10,0"
                StrokeShape="RoundRectangle 10">
             <Border.GestureRecognizers>
-                <!--<TapGestureRecognizer
-                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowVideoByIdCommand}"
-                    CommandParameter="{Binding .}" />-->
             </Border.GestureRecognizers>
             <Grid>
                 <Image Aspect="AspectFill"
@@ -411,8 +318,6 @@ VerticalOptions="Start" Source="{StaticResource IconSearch}" >
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
                           CommandParameter="{Binding .}" />
-                    <!--<TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
-                          CommandParameter="{Binding .}" />-->
                 </Border.GestureRecognizers>
                 <Grid RowDefinitions="Auto, Auto">
                     <Image Aspect="AspectFill"
@@ -534,11 +439,6 @@ CommandParameter="{Binding Page}" />
             <CollectionView ItemsSource="{Binding Container}"
                             ItemTemplate="{StaticResource SeasonEpisodeTemplate}"
                             ItemsLayout="HorizontalList" >
-                <!--<CollectionView.EmptyView>
-                    <ContentView>
-                        <Button TextColor="White" Text="No Episode"/>
-                    </ContentView>
-                </CollectionView.EmptyView>-->
             </CollectionView>
         </VerticalStackLayout>
     </DataTemplate>
@@ -580,6 +480,5 @@ CommandParameter="{Binding Page}" />
                            SelectedIndicatorColor="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource PrimaryDark}}" />
             <customControls:AdmobControl Grid.Row="1" />
         </Grid>
-    </DataTemplate>
-    
+    </DataTemplate>    
 </ResourceDictionary>

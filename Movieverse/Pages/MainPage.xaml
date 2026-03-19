@@ -13,21 +13,11 @@
              x:DataType="pageModels:MoviesViewModel">
 
     <ContentPage.Behaviors>
-        <toolkit:EventToCommandBehavior
-                EventName="NavigatedTo"
-                Command="{Binding NavigatedToCommand}" />
-        <toolkit:EventToCommandBehavior
-                EventName="NavigatedFrom"
-                Command="{Binding NavigatedFromCommand}" />
-        <toolkit:EventToCommandBehavior
-                EventName="Appearing"                
-                Command="{Binding AppearingCommand}" />
+        <toolkit:EventToCommandBehavior EventName="NavigatedTo" Command="{Binding NavigatedToCommand}" />
+        <toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>
 
     <ContentPage.Resources>
-        <ResourceDictionary>
-            <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
-        </ResourceDictionary>
         <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
                                                PeopleListTemplate="{StaticResource PeopleListRow}"
                                                MovieListTemplate="{StaticResource MovieListRow}"
@@ -37,29 +27,49 @@
     </ContentPage.Resources>
 
     <Grid>
-        <RefreshView
-             Command="{Binding RefreshCommand}"
-             IsRefreshing="{Binding IsRefreshing}"
-            RefreshColor="{StaticResource PrimaryDark}">
-            <ContentView>
-                <!--<ScrollView>-->
-                    <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
-                                    ItemTemplate="{StaticResource DefaultDataTemplateSelector}">
-                    </CollectionView>
-                <!--</ScrollView>-->
-            </ContentView>
+        <!-- RefreshView should wrap the CollectionView directly for better touch handling -->
+        <RefreshView Command="{Binding RefreshCommand}"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     RefreshColor="{StaticResource PrimaryDark}">
+
+            <!-- 
+                CollectionView Performance Fixes:
+                1. Removed ContentView wrapper (reduces visual tree depth)
+                2. Added LinearItemsLayout with ItemSpacing
+                3. SelectionMode="None" reduces overhead per item
+            -->
+            <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
+                            ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
+                            SelectionMode="None"
+                            CanReorderItems="False"
+                            IsGrouped="False"                            
+                            VerticalScrollBarVisibility="Never"
+                            HorizontalScrollBarVisibility="Never">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" 
+                                       ItemSpacing="0" />
+                </CollectionView.ItemsLayout>
+            </CollectionView>
         </RefreshView>
+
+        <!-- Loading Overlay -->
         <Border Background="White"
-    HeightRequest="40"
-    WidthRequest="40"
-    Padding="5"
-    IsVisible="{Binding IsBusy}"
-    StrokeShape="RoundRectangle 30">
-            <ActivityIndicator Style="{StaticResource Loading}"
-                   IsRunning="{Binding IsBusy}"
-                   IsVisible="{Binding IsBusy}" />
+                HeightRequest="45"
+                WidthRequest="45"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                ZIndex="1"
+                IsVisible="{Binding IsBusy}"
+                StrokeShape="RoundRectangle 22.5">
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               Color="{StaticResource PrimaryDark}"
+                               HeightRequest="30"
+                               WidthRequest="30" />
         </Border>
-        <!--<Button Text="Sign-in with Google" HeightRequest="50" WidthRequest="200" Clicked="Button_Clicked"/>-->
-        <customControls:SearchControl VerticalOptions="End" HorizontalOptions="End" Margin="0,0,10,50"/>
+
+        <!-- Floating Search Control -->
+        <customControls:SearchControl VerticalOptions="End" 
+                                      HorizontalOptions="End" 
+                                      Margin="0,0,20,40" />
     </Grid>
 </ContentPage>

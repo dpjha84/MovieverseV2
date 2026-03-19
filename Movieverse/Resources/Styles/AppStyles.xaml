@@ -60,8 +60,18 @@
     <FontImageSource x:Key="IconHome"
                      Glyph="{x:Static f:FluentUI.home_24_regular}"
                      FontFamily="{x:Static f:FluentUI.FontFamily}"
-                     Color="{AppThemeBinding Light={StaticResource LightOnDarkBackground}, Dark={StaticResource LightOnDarkBackground}}"
+                     Color="{StaticResource LightOnDarkBackground}"
                      Size="{StaticResource IconSize}" />
+    <FontImageSource x:Key="IconLike"
+                 Glyph="{x:Static f:FluentUI.thumb_like_24_regular}"
+                 FontFamily="{x:Static f:FluentUI.FontFamily}"
+                 Color="{StaticResource LightOnDarkBackground}"
+                 Size="{StaticResource IconSize}" />
+    <FontImageSource x:Key="IconDislike"
+                 Glyph="{x:Static f:FluentUI.thumb_dislike_24_regular}"
+                 FontFamily="{x:Static f:FluentUI.FontFamily}"
+                 Color="{StaticResource LightOnDarkBackground}"
+                 Size="{StaticResource IconSize}" />
     <FontImageSource x:Key="IconBack"
                  Glyph="{x:Static f:FluentUI.arrow_left_24_regular}"
                  FontFamily="{x:Static f:FluentUI.FontFamily}"

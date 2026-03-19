@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<TargetFrameworks>net10.0;net10.0-android</TargetFrameworks>
 		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
 		<!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->
 		<!-- <TargetFrameworks>$(TargetFrameworks);net9.0-tizen</TargetFrameworks> -->
@@ -13,7 +13,10 @@
 		either BOTH runtimes must be indicated or ONLY macatalyst-x64. -->
 		<!-- For example: <RuntimeIdentifiers>maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers> -->
 
-		<OutputType>Exe</OutputType>
+		<OutputType Condition="'$(TargetFramework)' != 'net10.0'">Exe</OutputType>
+
+		<!-- 3. Ensure it builds as a Library for the base net10.0 target -->
+		<OutputType Condition="'$(TargetFramework)' == 'net10.0'">Library</OutputType>
 		<UseMaterial3>true</UseMaterial3>
 		<AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
 		<RootNamespace>Movieverse</RootNamespace>
@@ -29,7 +32,7 @@
 		<ApplicationTitle>Movieverse</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.companyname.movieverse</ApplicationId>
+		<ApplicationId>com.dpjha.moviebuddy</ApplicationId>
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
@@ -77,12 +80,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <None Remove="google-services.json" />
 	  <None Remove="Platforms\Android\Resources\values\strings.xml" />
 	</ItemGroup>
 
-	<ItemGroup>
-	  <GoogleServicesJson Include="google-services.json" />
+	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
+		<GoogleServicesJson Include="google-services.json" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -94,7 +96,7 @@
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
 		<PackageReference Include="CommunityToolkit.Maui" Version="9.1.0" />
 		<PackageReference Include="Microsoft.Data.Sqlite.Core" Version="8.0.8" />
-		<PackageReference Include="Plugin.AdMob" Version="2.3.1" />
+		<PackageReference Condition="'$(TargetFramework)' != 'net10.0'" Include="Plugin.AdMob" Version="2.3.1" />
 		<PackageReference Include="Plugin.Firebase" Version="4.1.0" />
 		<PackageReference Include="Plugin.Firebase.Auth" Version="4.0.1" />
 		<PackageReference Include="Plugin.Firebase.Auth.Google" Version="3.1.2" />

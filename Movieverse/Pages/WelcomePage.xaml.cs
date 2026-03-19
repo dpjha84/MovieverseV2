@@ -1,6 +1,3 @@
-using AsyncAwaitBestPractices;
-using Movieverse.Caching;
-
 namespace Movieverse.Pages;
 
 public partial class WelcomePage : ContentPage

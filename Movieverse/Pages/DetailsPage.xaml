@@ -33,13 +33,13 @@
                                                VideoTemplate="{StaticResource VideoListRow}"
                                                DiscoverTemplate="{StaticResource DiscoverIemsRow}" />
     </ContentPage.Resources>
+    
     <Grid>
         <RefreshView
      Command="{Binding RefreshCommand}"
      IsRefreshing="{Binding IsRefreshing}"
         RefreshColor="{StaticResource PrimaryDark}">
-            <ContentView>
-                <ScrollView>
+                <ScrollView VerticalScrollBarVisibility="Never">
                     <VerticalStackLayout>
                         <customControls:MediaDetailHeader Media="{Binding Media}"
               MediaId="{Binding Media.Id}"
@@ -62,10 +62,11 @@
                         <Label Text="{Binding Media.Overview}" LineBreakMode="WordWrap" Margin="10"/>
 
                         <customControls:AdmobControl/>
-                        <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
+                        <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}"                                        
+                VerticalScrollBarVisibility="Never"
+                HorizontalScrollBarVisibility="Never"/>
                     </VerticalStackLayout>
                 </ScrollView>
-            </ContentView>
         </RefreshView>
         <Border Background="LightGray"
 HeightRequest="40"

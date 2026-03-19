@@ -8,10 +8,12 @@ using PanCardView;
 using Syncfusion.Maui.Toolkit.Hosting;
 using TMDbLib.Client;
 using Microsoft.Maui.LifecycleEvents;
-using Plugin.AdMob;
+using Movieverse.Caching;
+
 //using Plugin.Firebase.Bundled.Shared;
 
 #if ANDROID
+using Plugin.AdMob;
 using Android.Views;
 using Plugin.Firebase.Auth.Google;
 using Plugin.Firebase.Bundled.Shared; // Crucial for CrossFirebaseSettings
@@ -51,11 +53,12 @@ namespace Movieverse
                 FirebaseAuthGoogleImplementation.Initialize(googleId);
             }));
         })
+        .UseAdMob()
 #endif
                 .UseMauiCommunityToolkit()
                 .ConfigureSyncfusionToolkit()
                 .UseCardsView()
-                .UseAdMob()
+                
                 .ConfigureMopups()
                 .UseSentry(options =>
                 {
@@ -107,6 +110,7 @@ namespace Movieverse
             builder.Services.AddSingleton(MopupService.Instance);
             builder.Services.AddSingleton<OClient>();
             builder.Services.AddSingleton<StorageService>();
+            builder.Services.AddSingleton<ILocalCache, MauiLocalCache>();
             // Register an IHttpClientFactory named client for TMDb API to configure timeouts, headers and handlers
             builder.Services.AddHttpClient("tmdb", client =>
             {
@@ -142,42 +146,16 @@ namespace Movieverse
             builder.Services.AddTransientWithShellRoute<FavoritePeoplePage, FavoritePeoplePageModel>(nameof(FavoritePeoplePage));
             builder.Services.AddTransientWithShellRoute<LoadingPage, LoadingPageModel>(nameof(LoadingPage));
             builder.Services.AddTransientWithShellRoute<LoginPage, LoginPageModel>(nameof(LoginPage));
-            //builder.Services.AddSingletonWithShellRoute<WelcomePage, IntroScreenViewModel>(nameof(WelcomePage));
-            //builder.Services.AddTransientWithShellRoute<DisclaimerPage, MoviesViewModel>(nameof(DisclaimerPage));
-            //builder.Services.AddTransientWithShellRoute<CustomizePreferencesPage, PreferencesViewModel>(nameof(CustomizePreferencesPage));
+            builder.Services.AddSingletonWithShellRoute<WelcomePage, IntroScreenViewModel>(nameof(WelcomePage));
+            builder.Services.AddTransientWithShellRoute<DisclaimerPage, MoviesViewModel>(nameof(DisclaimerPage));
+            builder.Services.AddTransientWithShellRoute<CustomizePreferencesPage, PreferencesViewModel>(nameof(CustomizePreferencesPage));
+            builder.Services.AddSingleton<INavigationService, MauiNavigationService>();
+            builder.Services.AddSingleton<IAuthService, FirebaseAuthService>();
 #if ANDROID
             builder.Services.AddSingleton<IGoogleAuthService, Movieverse.Platforms.Android.GoogleAuthService>();
 #endif
 
             var app = builder.Build();
-
-            //try
-            //{
-            //    var tmdbService = app.Services.GetService<TmdbService>();
-            //    var storageService = app.Services.GetService<StorageService>();
-            //    if (tmdbService != null && storageService != null)
-            //    {
-            //        Task.Run(async () =>
-            //        {
-            //            try
-            //            {
-            //                await tmdbService.Init();
-            //                await storageService.Init();
-            //                await tmdbService.InitTrailers();
-            //                //Globals.MainPageReloadRequired = false;
-            //                //Globals.WatchlistReloadRequired = false;
-            //            }
-            //            catch (Exception ex)
-            //            {
-            //                try { SentryHelper.SendException(ex); } catch { }
-            //            }
-            //        });
-            //    }
-            //}
-            //catch
-            //{
-            //}
-
             return app;
         }
 

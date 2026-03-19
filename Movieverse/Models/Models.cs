@@ -141,6 +141,7 @@ public enum MediaType
     Episode,
     Genre
 }
+public enum MediaListType { Default, Video, Episode, Review, Discover, FullScreen, People, Trending }
 
 public class MediaList
 {
@@ -155,6 +156,26 @@ public class MediaList
     public List<WatchableVisualMedia> Items { get; set; } = new();
     public Func<Task<List<WatchableVisualMedia>>> Action { get; set; }
     public Func<Task<List<WatchableVisualMedia>>> Acion2 { get; set; }
+
+    public MediaListType ListType => DetermineListType();
+
+    private MediaListType DetermineListType()
+    {
+        if (string.IsNullOrEmpty(Title)) return MediaListType.Default;
+
+        var titleLower = Title.ToLowerInvariant();
+
+        if (titleLower.Contains("video") || titleLower.Contains("trailer")) return MediaListType.Video;
+        if (titleLower.Contains("episode")) return MediaListType.Episode;
+        if (titleLower.Contains("review")) return MediaListType.Review;
+        if (titleLower.Contains("discover")) return MediaListType.Discover;
+        if (titleLower.Contains("full screen")) return MediaListType.FullScreen;
+        if (titleLower.Contains("people") || titleLower.Contains("cast") || Tag == "People" ||
+            titleLower.Contains("stars") || titleLower.Contains("crew")) return MediaListType.People;
+        if (titleLower.Contains("trending")) return MediaListType.Trending;
+
+        return MediaListType.Default;
+    }
 }
 
 //public class IdentifiableMedia
