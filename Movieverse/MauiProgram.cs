@@ -1,5 +1,4 @@
 ﻿using CommunityToolkit.Maui;
-using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Platform;
 using Mopups.Hosting;
 using Mopups.Services;
@@ -16,15 +15,12 @@ using Movieverse.Platforms.Android;
 using AWebView = Android.Webkit.WebView;
 #endif
 
-
-//using Plugin.Firebase.Bundled.Shared;
-
 #if ANDROID
 using Plugin.AdMob;
 using Android.Views;
 using Plugin.Firebase.Auth.Google;
-using Plugin.Firebase.Bundled.Shared; // Crucial for CrossFirebaseSettings
-using Plugin.Firebase.Bundled.Platforms.Android; // Crucial for Android Initialization
+using Plugin.Firebase.Bundled.Shared;
+using Plugin.Firebase.Bundled.Platforms.Android;
 using Microsoft.Maui.Controls.Compatibility.Platform.Android;
 #endif
 
@@ -38,44 +34,44 @@ namespace Movieverse
             builder
                 .UseMauiApp<App>()
 #if ANDROID
-        .ConfigureLifecycleEvents(events =>
-        {
-            events.AddAndroid(android => android.OnCreate((activity, _) =>
-            {
-                var googleId = "282538555491-r85bhmod6aeprd6ksr3jsa7q6i6ic8mf.apps.googleusercontent.com";
+                .ConfigureLifecycleEvents(events =>
+                {
+                    events.AddAndroid(android => android.OnCreate((activity, _) =>
+                    {
+                        var googleId = "282538555491-r85bhmod6aeprd6ksr3jsa7q6i6ic8mf.apps.googleusercontent.com";
 
-                // 1. Create the settings object
-                var settings = new CrossFirebaseSettings(
-                    isAuthEnabled: true,
-                    isFirestoreEnabled: true,
-                    isAnalyticsEnabled: false,
-                    isCrashlyticsEnabled: false,
-                    googleRequestIdToken: googleId);
+                        var settings = new CrossFirebaseSettings(
+                            isAuthEnabled: true,
+                            isFirestoreEnabled: true,
+                            isAnalyticsEnabled: false,
+                            isCrashlyticsEnabled: false,
+                            googleRequestIdToken: googleId);
 
-                // 2. Fix the 5-parameter signature by providing nulls for the optional ones
-                // Params: activity, activityDelegate, settings, firebaseOptions, name
-                CrossFirebase.Initialize(activity, () => activity, settings, null, null);
+                        // Use WeakReference to avoid Activity memory leak
+                        var weakActivity = new WeakReference<global::Android.App.Activity>(activity);
+                        CrossFirebase.Initialize(activity, () =>
+                        {
+                            weakActivity.TryGetTarget(out var a);
+                            return a;
+                        }, settings, null, null);
 
-                // 3. Initialize Google Auth provider
-                FirebaseAuthGoogleImplementation.Initialize(googleId);
-            }));
-        })
-        .UseAdMob()
+                        FirebaseAuthGoogleImplementation.Initialize(googleId);
+                    }));
+                })
+                .UseAdMob()
 #endif
                 .UseMauiCommunityToolkit()
                 .ConfigureSyncfusionToolkit()
                 .UseCardsView()
-
                 .ConfigureMopups()
                 .UseSentry(options =>
                 {
                     options.Dsn =
-                         "https://40a8d8b804934ad18423f1115600179d@o4505365364998144.ingest.sentry.io/4505443665969152";
+                        "https://40a8d8b804934ad18423f1115600179d@o4505365364998144.ingest.sentry.io/4505443665969152";
 #if DEBUG
                     options.Debug = true;
                     options.TracesSampleRate = 1.0;
 #else
-                    // Reduce Sentry debugging and sampling in release to reduce overhead
                     options.Debug = false;
                     options.TracesSampleRate = 0.1;
 #endif
@@ -83,54 +79,54 @@ namespace Movieverse
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                    //fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                    //fonts.AddFont("SegoeUI-Semibold.ttf", "SegoeSemibold");
                     fonts.AddFont("FluentSystemIcons-Regular.ttf", FluentUI.FontFamily);
                     fonts.AddFont("ProductSans-Regular.ttf", "ProductSans");
                 });
-                //.ConfigureMauiHandlers(handlers =>
-                //{
-                //    handlers.AddHandler(typeof(Entry), typeof(EntryViewHandler));
-                //});
-            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("Placeholder", static (h, v) =>
+
+            // Remove MAUI's default Entry underline and set cursor color on Android
+            EntryHandler.Mapper.AppendToMapping("Placeholder", static (h, v) =>
             {
 #if ANDROID
-                h.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf((Android.Graphics.Color)ToAndroid(Colors.Transparent));
+                h.PlatformView.BackgroundTintList =
+                    Android.Content.Res.ColorStateList.ValueOf(
+                        (Android.Graphics.Color)ToAndroid(Colors.Transparent));
 #endif
 #if ANDROID29_0_OR_GREATER
                 try
                 {
-                    // Only access TextCursorDrawable on Android 29+
                     h.PlatformView.TextCursorDrawable?.SetTint(Colors.White.ToPlatform());
                 }
                 catch (Exception e)
                 {
-                    //SentryHelper.SendException(e);
+                    SentrySdk.CaptureException(e);
                 }
 #endif
             });
+
+            // Core services
             builder.Services.AddSingleton(Connectivity.Current);
             builder.Services.AddSingleton(MopupService.Instance);
             builder.Services.AddSingleton<OClient>();
             builder.Services.AddSingleton<StorageService>();
             builder.Services.AddSingleton<ILocalCache, MauiLocalCache>();
-            // Register an IHttpClientFactory named client for TMDb API to configure timeouts, headers and handlers
+
+            // Named HttpClient for TMDB with timeout, headers and Polly retry
             builder.Services.AddHttpClient("tmdb", client =>
             {
                 client.BaseAddress = new Uri("https://api.themoviedb.org");
                 client.Timeout = TimeSpan.FromSeconds(30);
-                try
-                {
-                    client.DefaultRequestHeaders.UserAgent.ParseAdd("Movieverse/1.0 (+https://example.com)");
-                    client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
-                }
-                catch { }
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("Movieverse/1.0 (+https://example.com)");
+                client.DefaultRequestHeaders.Accept.Add(
+                    new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
             })
-            // Attach retry handler implemented with Polly
             .AddHttpMessageHandler<TmdbRetryHandler>();
-            builder.Services.AddSingleton(new TMDbClient(TmdbService.ApiKey));
+
+            // TMDb — lazy singleton to avoid eager construction at startup
+            builder.Services.AddSingleton<TMDbClient>(_ => new TMDbClient(TmdbService.ApiKey));
             builder.Services.AddSingleton<TmdbService>();
             builder.Services.AddTransient<TmdbRetryHandler>();
+
+            // Pages + ViewModels
             builder.Services.AddSingletonWithShellRoute<MainPage, MoviesViewModel>(nameof(MainPage));
             builder.Services.AddTransientWithShellRoute<SearchPage, SearchViewModel>(nameof(SearchPage));
             builder.Services.AddTransientWithShellRoute<DetailsPage, MonkeyDetailsViewModel>(nameof(DetailsPage));
@@ -152,14 +148,17 @@ namespace Movieverse
             builder.Services.AddSingletonWithShellRoute<WelcomePage, IntroScreenViewModel>(nameof(WelcomePage));
             builder.Services.AddTransientWithShellRoute<DisclaimerPage, MoviesViewModel>(nameof(DisclaimerPage));
             builder.Services.AddTransientWithShellRoute<CustomizePreferencesPage, PreferencesViewModel>(nameof(CustomizePreferencesPage));
+
+            // App services
             builder.Services.AddSingleton<INavigationService, MauiNavigationService>();
             builder.Services.AddSingleton<IAuthService, FirebaseAuthService>();
 #if ANDROID
             builder.Services.AddSingleton<IGoogleAuthService, Movieverse.Platforms.Android.GoogleAuthService>();
 #endif
+
             ConfigureWebView();
-            var app = builder.Build();
-            return app;
+
+            return builder.Build();
         }
 
         private static void ConfigureWebView()
@@ -168,48 +167,48 @@ namespace Movieverse
             WebViewHandler.Mapper.AppendToMapping("YouTubeSettings", (handler, view) =>
             {
                 var settings = handler.PlatformView.Settings;
-
                 settings.JavaScriptEnabled = true;
                 settings.DomStorageEnabled = true;
                 settings.MediaPlaybackRequiresUserGesture = false;
-                settings.AllowFileAccess = true;
+                settings.AllowFileAccess = false; // Restricted — not needed for YouTube embeds
                 settings.MixedContentMode =
-                    global::Android.Webkit.MixedContentHandling.AlwaysAllow;
-
+                    global::Android.Webkit.MixedContentHandling.CompatibilityMode; // Safer than AlwaysAllow
                 settings.UserAgentString =
                     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
                     "AppleWebKit/537.36 (KHTML, like Gecko) " +
                     "Chrome/124.0.0.0 Safari/537.36";
 
-                handler.PlatformView.SetLayerType(
-                    global::Android.Views.LayerType.Hardware, null);
+                // Hardware layer only on the video page — set/clear around animations elsewhere
+                handler.PlatformView.SetLayerType(global::Android.Views.LayerType.Hardware, null);
             });
 
             WebViewHandler.Mapper.ModifyMapping(
                 nameof(AWebView.WebViewClient),
                 (handler, view, action) =>
                 {
-                    handler.PlatformView.SetWebViewClient(
-                        new YouTubeWebViewClient(handler));
+                    handler.PlatformView.SetWebViewClient(new YouTubeWebViewClient(handler));
                 });
 
             WebViewHandler.Mapper.ModifyMapping(
                 nameof(AWebView.WebChromeClient),
                 (handler, view, action) =>
                 {
-                    handler.PlatformView.SetWebChromeClient(
-                        new YouTubeWebChromeClient(handler));
+                    handler.PlatformView.SetWebChromeClient(new YouTubeWebChromeClient(handler));
                 });
 #endif
         }
 
-        public static object ToAndroid(Microsoft.Maui.Graphics.Color self)
-        {
 #if ANDROID
-            return new Android.Graphics.Color((byte)(255f * self.Red), (byte)(255f * self.Green), (byte)(255f * self.Blue), (byte)(255f * self.Alpha));
-#else
-            return null;
-#endif
+        public static Android.Graphics.Color ToAndroid(Microsoft.Maui.Graphics.Color self)
+        {
+            return new Android.Graphics.Color(
+                (byte)(255f * self.Red),
+                (byte)(255f * self.Green),
+                (byte)(255f * self.Blue),
+                (byte)(255f * self.Alpha));
         }
+#else
+        public static object ToAndroid(Microsoft.Maui.Graphics.Color self) => null;
+#endif
     }
 }
