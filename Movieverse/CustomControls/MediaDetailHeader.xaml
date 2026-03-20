@@ -56,14 +56,14 @@
 
             <!-- Title over Backdrop -->
             <VerticalStackLayout Padding="20"
-                                 VerticalOptions="End" HorizontalOptions="Center">
+                                 VerticalOptions="End">
                 <Label Text="{Binding Source={x:Reference this},Path=Title}"
                        FontSize="28"
                        FontAttributes="Bold"
-                       TextColor="White" />
+                       TextColor="White" HorizontalTextAlignment="Center" />
                 <Label Text="{Binding Source={x:Reference this},Path=Year}"
                        FontSize="16"
-                       TextColor="LightGray" HorizontalOptions="Center" />
+                       TextColor="LightGray" HorizontalTextAlignment="Center" />
             </VerticalStackLayout>
         </Grid>
 

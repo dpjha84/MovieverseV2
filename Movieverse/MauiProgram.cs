@@ -82,7 +82,7 @@ namespace Movieverse
                 })
                 .ConfigureFonts(fonts =>
                 {
-                    //fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     //fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                     //fonts.AddFont("SegoeUI-Semibold.ttf", "SegoeSemibold");
                     fonts.AddFont("FluentSystemIcons-Regular.ttf", FluentUI.FontFamily);
@@ -157,7 +157,7 @@ namespace Movieverse
 #if ANDROID
             builder.Services.AddSingleton<IGoogleAuthService, Movieverse.Platforms.Android.GoogleAuthService>();
 #endif
-            //ConfigureWebView();
+            ConfigureWebView();
             var app = builder.Build();
             return app;
         }
@@ -165,46 +165,41 @@ namespace Movieverse
         private static void ConfigureWebView()
         {
 #if ANDROID
-        // Step 1 — Inject WebView settings
-        WebViewHandler.Mapper.AppendToMapping("YouTubeSettings", (handler, view) =>
-        {
-            var settings = handler.PlatformView.Settings;
-
-            settings.JavaScriptEnabled = true;
-            settings.DomStorageEnabled = true;
-            settings.MediaPlaybackRequiresUserGesture = false;
-            settings.AllowFileAccess = true;
-            settings.MixedContentMode =
-                global::Android.Webkit.MixedContentHandling.AlwaysAllow;
-
-            settings.UserAgentString =
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
-                "AppleWebKit/537.36 (KHTML, like Gecko) " +
-                "Chrome/124.0.0.0 Safari/537.36";
-
-            handler.PlatformView.SetLayerType(
-                global::Android.Views.LayerType.Hardware, null);
-        });
-
-        // Step 2 — Override WebViewClient using the exact mapper key from MAUI source
-        // Key is nameof(WebViewClient) as defined in WebViewHandler.cs
-        WebViewHandler.Mapper.ModifyMapping(
-            nameof(AWebView.WebViewClient),
-            (handler, view, action) =>
+            WebViewHandler.Mapper.AppendToMapping("YouTubeSettings", (handler, view) =>
             {
-                handler.PlatformView.SetWebViewClient(
-                    new YouTubeWebViewClient(handler));
+                var settings = handler.PlatformView.Settings;
+
+                settings.JavaScriptEnabled = true;
+                settings.DomStorageEnabled = true;
+                settings.MediaPlaybackRequiresUserGesture = false;
+                settings.AllowFileAccess = true;
+                settings.MixedContentMode =
+                    global::Android.Webkit.MixedContentHandling.AlwaysAllow;
+
+                settings.UserAgentString =
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+                    "AppleWebKit/537.36 (KHTML, like Gecko) " +
+                    "Chrome/124.0.0.0 Safari/537.36";
+
+                handler.PlatformView.SetLayerType(
+                    global::Android.Views.LayerType.Hardware, null);
             });
 
-        // Step 3 — Override WebChromeClient using exact mapper key from MAUI source
-        // Key is nameof(WebChromeClient) as defined in WebViewHandler.cs
-        WebViewHandler.Mapper.ModifyMapping(
-            nameof(AWebView.WebChromeClient),
-            (handler, view, action) =>
-            {
-                handler.PlatformView.SetWebChromeClient(
-                    new YouTubeWebChromeClient(handler));
-            });
+            WebViewHandler.Mapper.ModifyMapping(
+                nameof(AWebView.WebViewClient),
+                (handler, view, action) =>
+                {
+                    handler.PlatformView.SetWebViewClient(
+                        new YouTubeWebViewClient(handler));
+                });
+
+            WebViewHandler.Mapper.ModifyMapping(
+                nameof(AWebView.WebChromeClient),
+                (handler, view, action) =>
+                {
+                    handler.PlatformView.SetWebChromeClient(
+                        new YouTubeWebChromeClient(handler));
+                });
 #endif
         }
 

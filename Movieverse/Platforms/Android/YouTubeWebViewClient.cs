@@ -5,7 +5,7 @@ namespace Movieverse.Platforms.Android;
 
 public class YouTubeWebViewClient : WebViewClient
 {
-    private const string Referrer = "https://www.youtube.com";
+    private const string Referrer = "https://www.youtube-nocookie.com";
     private readonly IWebViewHandler _handler;
 
     public YouTubeWebViewClient(IWebViewHandler handler)
@@ -19,8 +19,7 @@ public class YouTubeWebViewClient : WebViewClient
     {
         var url = request?.Url?.ToString() ?? "";
 
-        // Keep YouTube URLs inside the WebView and inject Referer header
-        if (url.Contains("youtube.com") || url.Contains("youtu.be"))
+        if (url.Contains("youtube") || url.Contains("youtu.be"))
         {
             view?.LoadUrl(url, new Dictionary<string, string>
             {
@@ -52,5 +51,22 @@ public class YouTubeWebViewClient : WebViewClient
             WebNavigationEvent.NewPage,
             url ?? "",
             WebNavigationResult.Success);
+    }
+
+    public override void OnReceivedError(
+        global::Android.Webkit.WebView? view,
+        IWebResourceRequest? request,
+        WebResourceError? error)
+    {
+        base.OnReceivedError(view, request, error);
+
+        // Only handle errors for the main frame, not sub-resources
+        if (request?.IsForMainFrame == true)
+        {
+            _handler.VirtualView?.Navigated(
+                WebNavigationEvent.NewPage,
+                request.Url?.ToString() ?? "",
+                WebNavigationResult.Failure);
+        }
     }
 }

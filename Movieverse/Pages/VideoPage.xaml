@@ -8,25 +8,57 @@
              x:DataType="viewmodels:FullScreenImagePageModel"
              Shell.TabBarIsVisible="False"
              Shell.NavBarIsVisible="False"
-             Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
-             Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
+             Shell.BackgroundColor="{StaticResource DarkBackground}"
+             Shell.ForegroundColor="{StaticResource LabelTextDark}"
              NavigationPage.HasBackButton="False">
-    <Grid RowDefinitions="*">
+    <Grid>
 
         <WebView x:Name="wv"
-             Grid.Row="0"
-             VerticalOptions="FillAndExpand"
-             HorizontalOptions="FillAndExpand"
-             Navigating="OnNavigating"
-             Navigated="OnNavigated"/>
+                 VerticalOptions="FillAndExpand"
+                 HorizontalOptions="FillAndExpand"
+                 Navigating="OnNavigating"
+                 Navigated="OnNavigated"/>
 
+        <!-- Loading indicator -->
         <ActivityIndicator x:Name="Loader"
-                       Grid.Row="0"
-                       IsRunning="True"
-                       IsVisible="True"
-                       Color="#00AAFF"
-                       VerticalOptions="Center"
-                       HorizontalOptions="Center"/>
+                           IsRunning="True"
+                           IsVisible="True"
+                           Color="White"
+                           VerticalOptions="Center"
+                           HorizontalOptions="Center"/>
+
+        <!-- Error view — hidden by default -->
+        <VerticalStackLayout x:Name="ErrorView"
+                             IsVisible="False"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             Spacing="16">
+            <Label Text="Unable to play in app"
+                   TextColor="White"
+                   FontSize="16"
+                   HorizontalOptions="Center"/>
+            <Button x:Name="OpenYouTubeBtn"
+                    Text="Open in YouTube"
+                    BackgroundColor="#FF0000"
+                    TextColor="White"
+                    CornerRadius="8"
+                    Padding="24,12"
+                    Clicked="OnOpenYouTubeClicked"/>
+        </VerticalStackLayout>
+
+        <!-- Close button -->
+        <Button Text="✕"
+                BackgroundColor="#80000000"
+                TextColor="White"
+                FontSize="18"
+                CornerRadius="20"
+                WidthRequest="40"
+                HeightRequest="40"
+                Padding="0"
+                VerticalOptions="Start"
+                HorizontalOptions="End"
+                Margin="16"
+                Clicked="OnCloseClicked"/>
 
     </Grid>
 </ContentPage>

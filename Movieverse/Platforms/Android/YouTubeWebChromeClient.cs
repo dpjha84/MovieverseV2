@@ -39,18 +39,15 @@ public class YouTubeWebChromeClient : WebChromeClient
                     ViewGroup.LayoutParams.MatchParent,
                     ViewGroup.LayoutParams.MatchParent));
 
-            // Hide system UI for true fullscreen
             if (OperatingSystem.IsAndroidVersionAtLeast(30))
             {
-                // API 30+ (Android 11+)
-                var windowInsetsController = activity.Window.InsetsController;
-                if (windowInsetsController != null)
+                var controller = activity.Window.InsetsController;
+                if (controller != null)
                 {
-                    windowInsetsController.Hide(
+                    controller.Hide(
                         global::Android.Views.WindowInsets.Type.StatusBars() |
                         global::Android.Views.WindowInsets.Type.NavigationBars());
-
-                    windowInsetsController.SystemBarsBehavior =
+                    controller.SystemBarsBehavior =
                         (int)global::Android.Views.WindowInsetsControllerBehavior
                             .ShowTransientBarsBySwipe;
                 }
@@ -76,7 +73,6 @@ public class YouTubeWebChromeClient : WebChromeClient
         {
             decorView.RemoveView(_customView);
 
-            // Restore system UI
             if (OperatingSystem.IsAndroidVersionAtLeast(30))
             {
                 activity.Window.InsetsController?.Show(

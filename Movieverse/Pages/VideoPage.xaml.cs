@@ -3,7 +3,7 @@ namespace Movieverse.Pages;
 public partial class VideoPage
 {
     private readonly FullScreenImagePageModel _vm;
-    private bool _videoLoaded = false;
+    private bool _fallbackTriggered = false;
 
     public VideoPage(FullScreenImagePageModel viewModel)
     {
@@ -16,61 +16,24 @@ public partial class VideoPage
     {
         base.OnAppearing();
 
-        //if (_videoLoaded) return;
+        // Request silently — don't block or check the result
+        // Video plays either way, audio just may not work if denied
+        //_ = Permissions.RequestAsync<Permissions.Microphone>();
 
-        //await Permissions.RequestAsync<Permissions.Microphone>();
-
-        //bool isEmbeddable = await CheckEmbeddable(_vm.ImagePath);
-
-        //// ADD THESE TWO LINES
-        //System.Diagnostics.Debug.WriteLine($"[VideoPage] VideoId: {_vm.ImagePath}");
-        //System.Diagnostics.Debug.WriteLine($"[VideoPage] IsEmbeddable: {isEmbeddable}");
-
-        //if (isEmbeddable)
-        //{
-        //    LoadVideo(_vm.ImagePath);
-        //    _videoLoaded = true;
-        //}
-        //else
-        //{
-            await OpenInYouTubeApp(_vm.ImagePath);
-        //}
-    }
-
-    private async Task<bool> CheckEmbeddable(string videoId)
-    {
-        try
-        {
-            using var client = new HttpClient();
-            client.Timeout = TimeSpan.FromSeconds(5);
-            var url = $"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={videoId}&format=json";
-            var response = await client.GetAsync(url);
-            return response.IsSuccessStatusCode;
-        }
-        catch
-        {
-            // If check fails, try loading anyway
-            return true;
-        }
-    }
-
-    private async Task OpenInYouTubeApp(string videoId)
-    {
-        var youtubeAppUri = new Uri($"vnd.youtube:{videoId}");
-        var youtubeWebUri = new Uri($"https://www.youtube.com/watch?v={videoId}");
-
-        // Try opening YouTube app first, fall back to browser
-        if (await Launcher.CanOpenAsync(youtubeAppUri))
-            await Launcher.OpenAsync(youtubeAppUri);
-        else
-            await Launcher.OpenAsync(youtubeWebUri);
-
-        // Go back since we're leaving the app
-        //await Shell.Current.GoToAsync("..");
+        LoadVideo(_vm.ImagePath);
     }
 
     private void LoadVideo(string videoId)
     {
+        // youtube-nocookie.com bypasses most embedding restrictions
+        var isPlaylist = videoId.StartsWith("PL") || videoId.StartsWith("RD") ||
+                         videoId.StartsWith("UU") || videoId.StartsWith("FL") ||
+                         videoId.StartsWith("OL") || videoId.StartsWith("LL");
+
+        var embedSrc = isPlaylist
+            ? $"https://www.youtube-nocookie.com/embed/videoseries?list={videoId}&autoplay=1&rel=0&modestbranding=1"
+            : $"https://www.youtube-nocookie.com/embed/{videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1";
+
         var html = $@"
 <!DOCTYPE html>
 <html>
@@ -85,23 +48,25 @@ public partial class VideoPage
       width: 100%; height: 100%;
       background: #000; overflow: hidden;
     }}
-    .video-container {{
-      position: relative; width: 100%;
-      padding-bottom: 56.25%; height: 0;
-      top: 50%; transform: translateY(-50%);
+    .container {{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%; height: 100%;
     }}
     iframe {{
-      position: absolute; top: 0; left: 0;
-      width: 100%; height: 100%; border: none;
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: none;
     }}
   </style>
 </head>
 <body>
-  <div class='video-container'>
+  <div class='container'>
     <iframe
-      src='https://www.youtube.com/embed/{videoId}?autoplay=1&enablejsapi=1&origin=https://www.youtube.com&rel=0&playsinline=1&modestbranding=1'
+      src='{embedSrc}'
       referrerpolicy='strict-origin'
-      allow='autoplay; fullscreen; encrypted-media; picture-in-picture'
+      allow='autoplay; fullscreen; encrypted-media'
       allowfullscreen>
     </iframe>
   </div>
@@ -111,7 +76,7 @@ public partial class VideoPage
         wv.Source = new HtmlWebViewSource
         {
             Html = html,
-            BaseUrl = "https://www.youtube.com"
+            BaseUrl = "https://www.youtube-nocookie.com"
         };
     }
 
@@ -119,25 +84,55 @@ public partial class VideoPage
     {
         Loader.IsVisible = true;
         Loader.IsRunning = true;
+        ErrorView.IsVisible = false;
     }
 
-    private void OnNavigated(object sender, WebNavigatedEventArgs e)
+    private async void OnNavigated(object sender, WebNavigatedEventArgs e)
     {
         Loader.IsVisible = false;
         Loader.IsRunning = false;
+
+        // Detect failure and trigger fallback
+        if (e.Result == WebNavigationResult.Failure && !_fallbackTriggered)
+        {
+            await TriggerFallbackAsync();
+        }
     }
 
-    //    private void Wv_OnLoaded(object sender, EventArgs e)
-    //    {
-    //#if ANDROID
-    //        var view = sender as WebView;
-    //        var handler = view?.Handler;
-    //        var webview = handler?.PlatformView as Android.Webkit.WebView;
-    //        if (webview is not null)
-    //        {
-    //            webview.Settings.MediaPlaybackRequiresUserGesture = false;
-    //            webview.LoadUrl($"https://www.youtube.com/embed/{_vm.ImagePath}?autoplay=1");
-    //        }
-    //#endif
-    //    }
+    private async void OnCloseClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("..");
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        Shell.Current.GoToAsync("..");
+        return true;
+    }
+
+    private async Task TriggerFallbackAsync()
+    {
+        if (_fallbackTriggered) return;
+        _fallbackTriggered = true;
+
+        var appUri = new Uri($"vnd.youtube:{_vm.ImagePath}");
+        var webUri = new Uri($"https://www.youtube.com/watch?v={_vm.ImagePath}");
+
+        if (await Launcher.CanOpenAsync(appUri))
+        {
+            await Launcher.OpenAsync(appUri);
+            await Shell.Current.GoToAsync("..");
+        }
+        else
+        {
+            ErrorView.IsVisible = true;
+        }
+    }
+
+    private async void OnOpenYouTubeClicked(object sender, EventArgs e)
+    {
+        var uri = new Uri($"https://www.youtube.com/watch?v={_vm.ImagePath}");
+        await Launcher.OpenAsync(uri);
+        await Shell.Current.GoToAsync("..");
+    }
 }
