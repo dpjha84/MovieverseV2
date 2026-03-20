@@ -11,5 +11,22 @@
              Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
              Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
              NavigationPage.HasBackButton="False">
-    <WebView Loaded="Wv_OnLoaded" />
+    <Grid RowDefinitions="*">
+
+        <WebView x:Name="wv"
+             Grid.Row="0"
+             VerticalOptions="FillAndExpand"
+             HorizontalOptions="FillAndExpand"
+             Navigating="OnNavigating"
+             Navigated="OnNavigated"/>
+
+        <ActivityIndicator x:Name="Loader"
+                       Grid.Row="0"
+                       IsRunning="True"
+                       IsVisible="True"
+                       Color="#00AAFF"
+                       VerticalOptions="Center"
+                       HorizontalOptions="Center"/>
+
+    </Grid>
 </ContentPage>

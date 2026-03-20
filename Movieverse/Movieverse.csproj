@@ -50,12 +50,23 @@
 	</PropertyGroup>
 
 	<ItemGroup Condition="$(TargetFramework.Contains('-android'))">
-    <!-- Pinning to the exact version required by Plugin.AdMob 2.3.1 -->
-    <PackageReference Include="Xamarin.GooglePlayServices.Measurement.Base" Version="122.4.0.1" />
-    <PackageReference Include="Xamarin.GooglePlayServices.Measurement" Version="122.4.0.1" />
-    <PackageReference Include="Xamarin.GooglePlayServices.Measurement.Api" Version="122.4.0.1" />
-    <PackageReference Include="Xamarin.GooglePlayServices.Measurement.Sdk" Version="122.4.0.1" />
-</ItemGroup>
+		<!-- Pinning to the exact version required by Plugin.AdMob 2.3.1 -->
+		<PackageReference Include="Xamarin.GooglePlayServices.Measurement.Base" Version="122.4.0.1" />
+		<PackageReference Include="Xamarin.GooglePlayServices.Measurement" Version="122.4.0.1" />
+		<PackageReference Include="Xamarin.GooglePlayServices.Measurement.Api" Version="122.4.0.1" />
+		<PackageReference Include="Xamarin.GooglePlayServices.Measurement.Sdk" Version="122.4.0.1" />
+	</ItemGroup>
+
+	<!--<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<PublishTrimmed>true</PublishTrimmed>
+		<TrimMode>full</TrimMode>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		--><!--<RunAOTCompilation>true</RunAOTCompilation>--><!--
+		<AndroidUseSharedRuntime>false</AndroidUseSharedRuntime>
+		<StripDebugSymbols>true</StripDebugSymbols>
+	</PropertyGroup>-->
 
 	<ItemGroup>
 		<!-- App Icon -->
@@ -76,11 +87,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <AndroidResource Remove="Platforms\Android\Resources\values-v35\styles.xml" />
+		<AndroidResource Remove="Platforms\Android\Resources\values-v35\styles.xml" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <None Remove="Platforms\Android\Resources\values\strings.xml" />
+		<None Remove="Platforms\Android\Resources\values\strings.xml" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
@@ -88,8 +99,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.30" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.30">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
 	</ItemGroup>
 
 	<ItemGroup>
@@ -98,66 +110,68 @@
 		<PackageReference Include="Microsoft.Data.Sqlite.Core" Version="8.0.8" />
 		<PackageReference Condition="'$(TargetFramework)' != 'net10.0'" Include="Plugin.AdMob" Version="2.3.1" />
 		<PackageReference Include="Plugin.Firebase" Version="4.1.0" />
-		<PackageReference Include="Plugin.Firebase.Auth" Version="4.0.1" />
+		<PackageReference Include="Plugin.Firebase.Auth" Version="4.0.1">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
 		<PackageReference Include="Plugin.Firebase.Auth.Google" Version="3.1.2" />
 		<PackageReference Include="Plugin.Firebase.Firestore" Version="4.0.0" />
 		<PackageReference Include="Plugin.MauiMTAdmob" Version="2.0.2" />
-		<PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
 		<PackageReference Include="Syncfusion.Maui.Toolkit" Version="1.0.2" />
 
 		<PackageReference Include="TMDbLib" Version="2.2.0" />
 		<PackageReference Include="Mopups" Version="1.3.2" />
 		<PackageReference Include="OmdbApiNet" Version="1.3.0" />
 		<PackageReference Include="Polly" Version="7.2.3" />
-		<PackageReference Include="Polly.Extensions.Http" Version="3.0.0" />
-		<!--<PackageReference Include="Plugin.MauiMTAdmob" Version="1.0.4" />-->
+		<PackageReference Include="Polly.Extensions.Http" Version="3.0.0">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
 		<PackageReference Include="Sentry.Maui" Version="5.0.1" />
 		<PackageReference Include="CardsView.Maui" Version="1.1.0" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Compile Update="CustomControls\BackButton.xaml.cs">
-	    <DependentUpon>BackButton.xaml</DependentUpon>
-	  </Compile>
-	  <Compile Update="CustomControls\LoadingControl.xaml.cs">
-	    <DependentUpon>LoadingControl.xaml</DependentUpon>
-	  </Compile>
-	  <Compile Update="Pages\LoginPage.xaml.cs">
-	    <DependentUpon>LoginPage.xaml</DependentUpon>
-	  </Compile>
-	  <Compile Update="Pages\SearchPage.xaml.cs">
-	    <DependentUpon>SearchPage.xaml</DependentUpon>
-	  </Compile>
-	  <Compile Update="Pages\ProfilePage.xaml.cs">
-	    <DependentUpon>ProfilePage.xaml</DependentUpon>
-	  </Compile>
-	  <Compile Update="Pages\LoadingPage.xaml.cs">
-	    <DependentUpon>LoadingPage.xaml</DependentUpon>
-	  </Compile>
+		<Compile Update="CustomControls\BackButton.xaml.cs">
+			<DependentUpon>BackButton.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="CustomControls\LoadingControl.xaml.cs">
+			<DependentUpon>LoadingControl.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Pages\LoginPage.xaml.cs">
+			<DependentUpon>LoginPage.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Pages\SearchPage.xaml.cs">
+			<DependentUpon>SearchPage.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Pages\ProfilePage.xaml.cs">
+			<DependentUpon>ProfilePage.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Pages\LoadingPage.xaml.cs">
+			<DependentUpon>LoadingPage.xaml</DependentUpon>
+		</Compile>
 	</ItemGroup>
 
 	<ItemGroup>
-	  <MauiXaml Update="CustomControls\BackButton.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-	  <MauiXaml Update="CustomControls\LoadingControl.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-	  <MauiXaml Update="Pages\FavoritePeoplePage.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-	  <MauiXaml Update="Pages\LoginPage.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-	  <MauiXaml Update="Pages\ProfilePage.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-	  <MauiXaml Update="Pages\LoadingPage.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-	  <MauiXaml Update="Resources\Styles\Converters.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
+		<MauiXaml Update="CustomControls\BackButton.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="CustomControls\LoadingControl.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Pages\FavoritePeoplePage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Pages\LoginPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Pages\ProfilePage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Pages\LoadingPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Resources\Styles\Converters.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
 	</ItemGroup>
-	
+
 </Project>
