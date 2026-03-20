@@ -62,7 +62,7 @@
                TextColor="White" />
 
             <!-- 4. Rating Badge -->
-            <Border BackgroundColor="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
+            <Border Background="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
                 Margin="10"
                 HorizontalOptions="End"
                 VerticalOptions="End"
@@ -218,10 +218,10 @@
             </Grid>
             <CollectionView ItemsSource="{Binding Container}"
                             ItemsLayout="HorizontalList"
-                            ItemTemplate="{StaticResource MovieListTemplate}"
-                            RemainingItemsThreshold="1"
+                            ItemTemplate="{StaticResource MovieListTemplate}"/>
+                            <!--RemainingItemsThreshold="1"
                             RemainingItemsThresholdReachedCommand="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=LoadMoreCommand}"
-                            RemainingItemsThresholdReachedCommandParameter="{Binding Page}" />
+                            RemainingItemsThresholdReachedCommandParameter="{Binding Page}"-->
         </VerticalStackLayout>
     </DataTemplate>
     <DataTemplate x:Key="PeopleListRow" x:DataType="models1:MediaList">
@@ -255,10 +255,10 @@
             </Grid>
             <CollectionView ItemsSource="{Binding Container}" EmptyView="No people"
                             ItemsLayout="HorizontalList"
-                            ItemTemplate="{StaticResource PeopleListTemplate}"
-                            RemainingItemsThreshold="1"
+                            ItemTemplate="{StaticResource PeopleListTemplate}"/>
+                            <!--RemainingItemsThreshold="1"
                             RemainingItemsThresholdReachedCommand="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MoviesViewModel}}, Path=LoadMoreCommand}"
-                            RemainingItemsThresholdReachedCommandParameter="{Binding Page}" />
+                            RemainingItemsThresholdReachedCommandParameter="{Binding Page}"--> 
         </VerticalStackLayout>
     </DataTemplate>
     <DataTemplate x:Key="PeopleFullScreenRow" x:DataType="models1:MediaList">

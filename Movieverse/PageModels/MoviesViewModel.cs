@@ -178,17 +178,17 @@ public partial class MoviesViewModel : BasePageModel
     //       await handler.GoToDetails(monkey);
     //   }
 
-    [RelayCommand]
-    private async Task LoadMore(string pageRoute)
-    {
-        //if (pageRoute == nameof(FavoritePeoplePage))
-        // return;
+    //[RelayCommand]
+    //private async Task LoadMore(string pageRoute)
+    //{
+    //    //if (pageRoute == nameof(FavoritePeoplePage))
+    //    // return;
 
-        //var list = mediaLists.FirstOrDefault(x => x.Page == pageRoute);
-        //if (list != null)
-        //{
-        //    ++list.PageNumber;
-        //    await LoadDataByPageRoute(list);
-        //}
-    }
+    //    //var list = mediaLists.FirstOrDefault(x => x.Page == pageRoute);
+    //    //if (list != null)
+    //    //{
+    //    //    ++list.PageNumber;
+    //    //    await LoadDataByPageRoute(list);
+    //    //}
+    //}
 }
