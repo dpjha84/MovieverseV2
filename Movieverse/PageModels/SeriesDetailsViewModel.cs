@@ -19,7 +19,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
     [ObservableProperty] private string _releaseDate;
 
     public SeriesDetailsViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService, IInAppReviewService reviewService) : base(tmdbService, connectivity, oClient, storageService, reviewService)
+        StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService) : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService)
     {
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
@@ -38,8 +38,8 @@ public partial class SeriesDetailsViewModel : DetailViewModel
             Id = Media.Id,
             Name = Media.Name,
             MediaType = MediaType.Tv,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), Media.PosterPath),
-            Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), Media.BackdropPath)
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), Media.PosterPath),
+            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), Media.BackdropPath)
         };
     }
 
@@ -71,7 +71,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
 
         //TvShowId = Media.Id;
         //Series = Transformer.Instance.ToWatchableVisualMedia(Media);
-        //Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), Media.BackdropPath);
+        //Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), Media.BackdropPath);
         ReleaseYear = Media.FirstAirDate.HasValue ? Media.FirstAirDate.Value.Year.ToString() : "";
         ReleaseDate = Media.FirstAirDate.HasValue ? Media.FirstAirDate.Value.ToString("dd-MMM-yyyy") : "";
 
@@ -146,7 +146,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
     private int GetWatchProvidersCount()
     {
         WatchProviders? wp = null;
-        Media.WatchProviders?.Results?.TryGetValue(Globals.Reg, out wp);
+        Media.WatchProviders?.Results?.TryGetValue(_settingsService.RegionCode, out wp);
         if (wp == null) return 0;
 
         wp.FlatRate ??= [];

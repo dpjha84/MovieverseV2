@@ -8,8 +8,8 @@ namespace Movieverse.PageModels;
 public partial class HistoryPageModel : BasePageModel
 {
     public HistoryPageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService)
-    : base(tmdbService, connectivity, oClient, storageService)
+        StorageService storageService, ISettingsService settingsService)
+    : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
         WeakReferenceMessenger.Default.Register<HistoryChangedMessage>(this, (r, m) =>
         {

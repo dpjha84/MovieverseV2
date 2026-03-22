@@ -10,19 +10,22 @@ public partial class LoadingPageModel : ObservableObject
     private readonly INavigationService _navigationService;
     private readonly IAuthService _authService; // Wrap Firebase Auth for testing
     private readonly IInAppReviewService _reviewService;
+    private readonly ISettingsService _settingsService;
 
     public LoadingPageModel(
         TmdbService tmdb,
         StorageService ss,
         INavigationService nav,
         IAuthService auth,
-        IInAppReviewService reviewService)
+        IInAppReviewService reviewService,
+        ISettingsService settingsService)
     {
         _tmdbService = tmdb;
         _storageService = ss;
         _navigationService = nav;
         _authService = auth;
         _reviewService = reviewService;
+        _settingsService = settingsService;
     }
 
     [RelayCommand]
@@ -48,7 +51,7 @@ public partial class LoadingPageModel : ObservableObject
                 {
                     if (isLoggedIn)
                     {
-                        Globals.LastLoginTime = DateTime.Now;
+                        _settingsService.LastLoginTime = DateTime.Now;
                         await _navigationService.InitializeMainApp();
                         await InAppReviewHelper.OnAppOpenedAsync(_reviewService);
                     }

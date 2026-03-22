@@ -18,7 +18,7 @@ public partial class CastDetailsViewModel : BasePageModel
     [ObservableProperty] private Person _person;
 
     public CastDetailsViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService) : base(tmdbService, connectivity, oClient, storageService)
+        StorageService storageService, ISettingsService settingsService) : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
@@ -41,7 +41,7 @@ public partial class CastDetailsViewModel : BasePageModel
     {
         // 1. Map simple properties
         BirthDay = Person.Birthday?.ToString("dd-MMM-yyyy") ?? "Unknown";
-        Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), Person.ProfilePath);
+        Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile.ToString()), Person.ProfilePath);
 
         // 2. Async check for favorite status (NO .GetAwaiter().GetResult())
         bool isFav = await _storageService.InCollection(StorageService.FavoritePeople, Person.Id);
@@ -62,7 +62,7 @@ public partial class CastDetailsViewModel : BasePageModel
                 Items = Person.Images.Profiles.Select(x => new WatchableVisualMedia
                 {
                     Id = Person.Id,
-                    Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.FilePath),
+                    Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile.ToString()), x.FilePath),
                     MediaType = MediaType.People
                 }).ToList()
             });
@@ -81,7 +81,7 @@ public partial class CastDetailsViewModel : BasePageModel
                     .Select(x => new WatchableVisualMedia
                     {
                         Id = x.Id,
-                        Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.PosterPath),
+                        Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), x.PosterPath),
                         Name = x.Title,
                         ExtraInfo = x.ReleaseDate?.Year.ToString() ?? "",
                         MediaType = MediaType.Movie
@@ -102,7 +102,7 @@ public partial class CastDetailsViewModel : BasePageModel
                     .Select(x => new WatchableVisualMedia
                     {
                         Id = x.Id,
-                        Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.PosterPath),
+                        Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), x.PosterPath),
                         Name = x.Name,
                         ExtraInfo = x.FirstAirDate?.Year.ToString() ?? "",
                         MediaType = MediaType.Tv
@@ -134,7 +134,7 @@ public partial class CastDetailsViewModel : BasePageModel
             FavoriteIconSource = "heart";
             ShowSnackBar($"'{Person.Name}' removed from favorites");
         }
-        Globals.LastDataChangedTime = DateTime.Now;
+        _settingsService.LastDataChangedTime = DateTime.Now;
         WeakReferenceMessenger.Default.Send(new FavoriteListChangedMessage());
     }
 

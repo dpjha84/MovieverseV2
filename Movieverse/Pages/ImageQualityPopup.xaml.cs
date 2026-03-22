@@ -7,11 +7,13 @@ namespace Movieverse.Pages;
 public partial class ImageQualityPopup
 {
     private RadioButton _prevRadioButton;
+    ISettingsService _settingsService;
 
-    public ImageQualityPopup(SettingsPageModel viewModel)
+    public ImageQualityPopup(SettingsPageModel viewModel, ISettingsService settingsService)
     {
         InitializeComponent();
         BindingContext = viewModel;
+        _settingsService = settingsService;
     }
 
     private async void Section_Tapped(object sender, TappedEventArgs e)
@@ -22,7 +24,7 @@ public partial class ImageQualityPopup
         {
             rb.IsChecked = true;
             var quality = rb.Content.ToString();
-            Globals.ImageQuality = quality;
+            _settingsService.ImageQuality = quality;
             WeakReferenceMessenger.Default.Send(new ImageQualityChangedMessage(quality));
             await MopupService.Instance.PopAsync();
         }

@@ -9,8 +9,8 @@ public partial class ItemsPageModel : BasePageModel
     [ObservableProperty] private ObservableRangeCollection<WatchableVisualMedia> _items = new();
 
     public ItemsPageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService) : base(
-        tmdbService, connectivity, oClient, storageService)
+        StorageService storageService, ISettingsService settingsService) : base(
+        tmdbService, connectivity, oClient, storageService, settingsService)
     {
     }
 

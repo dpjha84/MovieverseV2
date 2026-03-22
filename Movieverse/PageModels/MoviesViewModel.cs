@@ -7,17 +7,10 @@ namespace Movieverse.PageModels;
 
 public partial class MoviesViewModel : BasePageModel
 {
-    public MoviesViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService)
-            : base(tmdbService, connectivity, oClient, storageService)
+    private readonly ISettingsService _settingsService;
+    public MoviesViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService, ISettingsService settingsService)
+            : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
-        //WeakReferenceMessenger.Default.Register<MainPageChangedMessage>(this, (r, m) =>
-        //{
-        //    // Reset the flag so Appearing() will trigger a reload
-        //    _dataLoaded = false;
-        //    if (_isNavigatedTo)
-        //        MainThread.BeginInvokeOnMainThread(async () => await LoadData());
-        //});
-        // Keep your existing mapping
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
             { PageType.NowPlayingMoviesPage.ToString(), NowPlayingMovies },
@@ -78,8 +71,8 @@ public partial class MoviesViewModel : BasePageModel
     {
         await _tmdbService.Init();
         // 1. Prepare data off-thread
-        var reg = Globals.Region;
-        var lang = Globals.Language;
+        var reg = _settingsService?.Region;
+        var lang = _settingsService?.Language;
 
         // 2. Clear UI Collections
         ResetLists();

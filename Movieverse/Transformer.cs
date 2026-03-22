@@ -20,8 +20,8 @@ public class Transformer
     //        Id = x.Id,
     //        MediaType = MediaType.Movie,
     //        Name = x.Title ?? x.OriginalTitle,
-    //        Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.PosterPath),
-    //        Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), x.BackdropPath),
+    //        Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), x.PosterPath),
+    //        Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), x.BackdropPath),
     //        TmdbRating = x.VoteAverage != 0 ? x.VoteAverage.ToString("0.0") : "",
     //        ExtraInfo = showDescription
     //            ? x.ReleaseDate.HasValue ? x.ReleaseDate.Value.Year.ToString() : ""
@@ -56,10 +56,10 @@ public class Transformer
     {
         return x switch
         {
-            SearchMovie movie => imageType == ImageType.Poster ? Globals.GetImageSource(Globals.GetImagePrefix(imageType), movie.PosterPath) :
-                Globals.GetImageSource(Globals.GetImagePrefix(imageType), movie.BackdropPath),
-            SearchTv tv => imageType == ImageType.Poster ? Globals.GetImageSource(Globals.GetImagePrefix(imageType), tv.PosterPath) :
-                Globals.GetImageSource(Globals.GetImagePrefix(imageType), tv.BackdropPath),
+            SearchMovie movie => imageType == ImageType.Poster ? AppConstants.GetImageSource(AppConstants.GetImagePrefix(imageType.ToString()), movie.PosterPath) :
+                AppConstants.GetImageSource(AppConstants.GetImagePrefix(imageType.ToString()), movie.BackdropPath),
+            SearchTv tv => imageType == ImageType.Poster ? AppConstants.GetImageSource(AppConstants.GetImagePrefix(imageType.ToString()), tv.PosterPath) :
+                AppConstants.GetImageSource(AppConstants.GetImagePrefix(imageType.ToString()), tv.BackdropPath),
             _ => ""
         };
     }
@@ -104,7 +104,7 @@ public class Transformer
             Id = x.id,
             MediaType = MediaType.People,
             Name = x.name,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.profile_path),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile.ToString()), x.profile_path),
             TmdbRating = ""
         }).ToList();
     }
@@ -116,8 +116,8 @@ public class Transformer
             Id = x.id,
             MediaType = MediaType.Tv,
             Name = x.name,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.poster_path),
-            Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), x.backdrop_path),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), x.poster_path),
+            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), x.backdrop_path),
             TmdbRating = x.vote_average != 0 ? x.vote_average.ToString("0.0") : ""
         }).ToList();
     }
@@ -129,11 +129,11 @@ public class Transformer
             Id = x.id,
             MediaType = MediaType.Tv,
             Overview = x.overview,
-            OriginalLanguage = Globals.LanguageMap1.TryGetValue(x.original_language, out var lang)
+            OriginalLanguage = AppConstants.LanguageMap1.TryGetValue(x.original_language, out var lang)
                 ? lang
                 : x.original_language,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.poster_path),
-            Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), x.backdrop_path),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), x.poster_path),
+            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), x.backdrop_path),
             Name = x.name ?? x.name ?? x.original_name ?? x.original_name,
             Genres = x.genres,
             Tagline = x.tagline,
@@ -150,8 +150,8 @@ public class Transformer
             Id = x.Id,
             MediaType = MediaType.Movie,
             Name = x.Title,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.PosterPath),
-            Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), x.BackdropPath),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), x.PosterPath),
+            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), x.BackdropPath),
             TmdbRating = x.VoteAverage != 0 ? x.VoteAverage.ToString("0.0") : ""
             //ContainsTrailer = x.Trailers?.Count() > 0,
         };
@@ -164,8 +164,8 @@ public class Transformer
             Id = x.Id,
             MediaType = MediaType.Tv,
             Name = x.Name,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.PosterPath),
-            Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), x.BackdropPath),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), x.PosterPath),
+            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), x.BackdropPath),
             TmdbRating = x.VoteAverage != 0 ? x.VoteAverage.ToString("0.0") : ""
             //ContainsTrailer = x.Trailers?.Count() > 0,
         };
@@ -178,7 +178,7 @@ public class Transformer
             Id = x.Id,
             MediaType = MediaType.People,
             Name = x.Name,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.ProfilePath)
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile.ToString()), x.ProfilePath)
             //ContainsTrailer = x.Trailers?.Count() > 0,
         };
     }

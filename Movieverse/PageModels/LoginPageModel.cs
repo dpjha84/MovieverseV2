@@ -6,6 +6,7 @@ namespace Movieverse.PageModels;
 public partial class LoginPageModel : ObservableObject
 {
     private readonly IAuthService _googleService;
+    private readonly ISettingsService _settingsService;
     public bool IsNotBusy => !IsBusy;
     private bool _isSigningIn = false;
 
@@ -13,9 +14,10 @@ public partial class LoginPageModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsNotBusy))]
     private bool _isBusy;
 
-    public LoginPageModel(IAuthService google)
+    public LoginPageModel(IAuthService google, ISettingsService settingsService)
     {
         _googleService = google;
+        _settingsService = settingsService;
     }
 
     [RelayCommand]
@@ -71,7 +73,7 @@ public partial class LoginPageModel : ObservableObject
 
     private void EnterApp()
     {
-        Globals.LastLoginTime = DateTime.Now;
+        _settingsService.LastLoginTime = DateTime.Now;
         Application.Current.MainPage = new AppShell();
         App.ServiceProvider.GetRequiredService<StorageService>()?.ResetInitialization();
     }

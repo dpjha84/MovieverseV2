@@ -58,7 +58,7 @@ public partial class EpisodeDetailsPage
     {
         try
         {
-            var uri = new Uri($"https://www.themoviedb.org/tv/{_viewModel.EpPageParams.SeriesId}/watch?locale={Globals.Reg}");
+            var uri = new Uri($"https://www.themoviedb.org/tv/{_viewModel.EpPageParams.SeriesId}/watch?locale={App.ServiceProvider.GetRequiredService<ISettingsService>().RegionCode}");
             Browser.Default.OpenAsync(uri, BrowserLaunchMode.SystemPreferred).SafeFireAndForget();
         }
         catch (Exception ex)

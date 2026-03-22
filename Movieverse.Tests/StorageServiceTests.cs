@@ -1,4 +1,5 @@
 ﻿using Moq;
+using Movieverse.Caching;
 using Movieverse.Models;
 using Movieverse.Services;
 using System.Text.Json;
@@ -26,14 +27,14 @@ public class StorageServiceTests
         // Arrange
         var movie = new WatchableVisualMedia { Id = 1, Name = "Inception" };
         _mockAuth.Setup(a => a.UserLoggedIn).Returns(false);
-        _mockCache.Setup(c => c.Get(StorageService.WatchlistMovie)).Returns(string.Empty);
+        _mockCache.Setup(c => c.GetAsync(StorageService.WatchlistMovie)).ReturnsAsync(string.Empty);
 
         // Act
         await _service.AddToStorage(StorageService.WatchlistMovie, movie);
 
         // Assert: Verify LocalCache.Set was called with a JSON string containing the ID
         _mockCache.Verify(c =>
-            c.Set(StorageService.WatchlistMovie, It.Is<string>(s => s.Contains("\"Id\":1"))),
+            c.SetAsync(StorageService.WatchlistMovie, It.Is<string>(s => s.Contains("\"Id\":1"))),
             Times.Once);
 
         // Verify Firebase was NOT called
@@ -48,7 +49,7 @@ public class StorageServiceTests
             new WatchableVisualMedia { Id = 99 }
         });
         _mockAuth.Setup(a => a.UserLoggedIn).Returns(false);
-        _mockCache.Setup(c => c.Get(It.IsAny<string>())).Returns(cachedData);
+        _mockCache.Setup(c => c.GetAsync(It.IsAny<string>())).ReturnsAsync(cachedData);
 
         // Act
         await _service.Init(forceRefresh: true);

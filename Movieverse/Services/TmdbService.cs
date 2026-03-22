@@ -35,8 +35,8 @@ namespace Movieverse.Services;
 
 //public class RealAppConfig : IAppConfig
 //{
-//    public string Lang => Globals.Lang;
-//    public string Reg => Globals.Reg;
+//    public string Lang => _settingsService.LangCode;
+//    public string Reg => _settingsService.RegionCode;
 //}
 
 
@@ -47,12 +47,14 @@ public class TmdbService
     private readonly HttpClient _httpClient;
     private readonly OClient _oClient;
     private readonly TMDbClient _tClient;
+    private readonly ISettingsService _settingsService;
     //private readonly ICacheService _cache;
     //private readonly IAppConfig _config;
     private readonly Func<TSMovie, bool> filterNoise;
+    CacheRepo _cacheRepo;
 
     // Fixed constructor name to match class name
-    public TmdbService(OClient oClient, TMDbClient tClient, IHttpClientFactory httpClientFactory
+    public TmdbService(OClient oClient, TMDbClient tClient, IHttpClientFactory httpClientFactory, CacheRepo cacheRepo, ISettingsService settingsService
         //ICacheService cache,
         //IAppConfig config
         )
@@ -62,6 +64,8 @@ public class TmdbService
         //_cache = cache;
         //_config = config;
         _httpClient = httpClientFactory?.CreateClient("tmdb") ?? throw new ArgumentNullException(nameof(httpClientFactory));
+        _cacheRepo = cacheRepo;
+        _settingsService = settingsService;
 
         filterNoise = x => x.GenreIds?.Count > 0 && x is { PosterPath: not null, ReleaseDate: not null };
     }
@@ -170,7 +174,7 @@ public class TmdbService
     {
         try
         {
-            var data = await CacheRepo.Default.GetOrCreateAsync($"trendingAll-{page}",
+            var data = await _cacheRepo.Default.GetOrCreateAsync($"trendingAll-{page}",
                 async () =>
                 {
                     var movies = await _tClient.GetTrendingAllAsync(TimeWindow.Day, page);
@@ -188,23 +192,23 @@ public class TmdbService
 
     public async Task<List<WatchableVisualMedia>> GetNowPlayingMoviesAsync(int page = 1)
     {
-        var key = Globals.Lang == null
-            ? $"now_playing-{Globals.Reg}-all-{page}"
-            : $"now_playing-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = _settingsService.LangCode == null
+            ? $"now_playing-{_settingsService.RegionCode}-all-{page}"
+            : $"now_playing-{_settingsService.RegionCode}-{_settingsService.LangCode}-{page}";
 
-        return await CacheRepo.Default.GetOrCreateAsync(key,
+        return await _cacheRepo.Default.GetOrCreateAsync(key,
             async () =>
             {
                 SearchContainer<TSMovie> result;
-                if (Globals.Lang == null)
+                if (_settingsService.LangCode == null)
                 {
-                    result = await _tClient.GetMovieNowPlayingListAsync(region: Globals.Reg, page: page);
+                    result = await _tClient.GetMovieNowPlayingListAsync(region: _settingsService.RegionCode, page: page);
                 }
                 else
                 {
                     var movies = _tClient.DiscoverMoviesAsync();
-                    movies.WhereReleaseDateIsInRegion(Globals.Reg);
-                    movies.WhereOriginalLanguageIs(Globals.Lang);
+                    movies.WhereReleaseDateIsInRegion(_settingsService.RegionCode);
+                    movies.WhereOriginalLanguageIs(_settingsService.LangCode);
                     var today = DateTime.UtcNow;
                     movies.WherePrimaryReleaseDateIsAfter(today.AddDays(-15));
                     movies.WherePrimaryReleaseDateIsBefore(today.AddDays(5));
@@ -252,24 +256,24 @@ public class TmdbService
 
     public async Task<List<WatchableVisualMedia>> GetUpcomingMoviesAsync(int page = 1)
     {
-        var key = Globals.Lang == null
-            ? $"upcoming-{Globals.Reg}-all-{page}"
-            : $"upcoming-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = _settingsService.LangCode == null
+            ? $"upcoming-{_settingsService.RegionCode}-all-{page}"
+            : $"upcoming-{_settingsService.RegionCode}-{_settingsService.LangCode}-{page}";
 
-        return await CacheRepo.Default.GetOrCreateAsync(key,
+        return await _cacheRepo.Default.GetOrCreateAsync(key,
             async () =>
             {
                 SearchContainer<TSMovie> result;
-                if (Globals.Lang == null)
+                if (_settingsService.LangCode == null)
                 {
-                    result = await _tClient.GetMovieUpcomingListAsync(region: Globals.Reg, page: page);
+                    result = await _tClient.GetMovieUpcomingListAsync(region: _settingsService.RegionCode, page: page);
                 }
                 else
                 {
                     var movies = _tClient.DiscoverMoviesAsync();
-                    if (Globals.Lang != null)
-                        movies.WhereOriginalLanguageIs(Globals.Lang);
-                    movies.WhereReleaseDateIsInRegion(Globals.Reg);
+                    if (_settingsService.LangCode != null)
+                        movies.WhereOriginalLanguageIs(_settingsService.LangCode);
+                    movies.WhereReleaseDateIsInRegion(_settingsService.RegionCode);
                     var today = DateTime.UtcNow;
                     movies.WherePrimaryReleaseDateIsAfter(today.AddDays(6));
                     movies.OrderBy(DiscoverMovieSortBy.PrimaryReleaseDate);
@@ -283,7 +287,7 @@ public class TmdbService
     }
     public async Task<List<WatchableVisualMedia>> GetMovieGenresAsync(int page = 1)
     {
-        return await CacheRepo.Default.GetOrCreateAsync("movieGenres",
+        return await _cacheRepo.Default.GetOrCreateAsync("movieGenres",
             async () =>
             {
                 var genres = await _tClient.GetMovieGenresAsync();
@@ -299,7 +303,7 @@ public class TmdbService
     }
     public async Task<List<WatchableVisualMedia>> GetTvGenresAsync(int page = 1)
     {
-        return await CacheRepo.Default.GetOrCreateAsync("tvGenres",
+        return await _cacheRepo.Default.GetOrCreateAsync("tvGenres",
             async () =>
             {
                 var genres = await _tClient.GetTvGenresAsync();
@@ -314,7 +318,7 @@ public class TmdbService
 
     public async Task<List<WatchableVisualMedia>> DiscoverMoviesAsync(int genreId, int startYear = 0, int endYear = 0, string lang = null, int page = 1)
     {
-        return await CacheRepo.Default.GetOrCreateAsync($"discoverMovies-{genreId}-{startYear}-{endYear}-{lang}-{page}",
+        return await _cacheRepo.Default.GetOrCreateAsync($"discoverMovies-{genreId}-{startYear}-{endYear}-{lang}-{page}",
             async () =>
             {
                 var movies = _tClient.DiscoverMoviesAsync();
@@ -347,7 +351,7 @@ public class TmdbService
 
     public async Task<List<WatchableVisualMedia>> GetPopularMoviesAsync(int page = 1)
     {
-        return await CacheRepo.Default.GetOrCreateAsync($"popularMovies-{page}",
+        return await _cacheRepo.Default.GetOrCreateAsync($"popularMovies-{page}",
             async () =>
             {
                 var items = await _tClient.GetMoviePopularListAsync(page: page);
@@ -358,7 +362,7 @@ public class TmdbService
 
     public async Task<List<WatchableVisualMedia>> GetTopRatedMoviesAsync(int page = 1)
     {
-        return await CacheRepo.Default.GetOrCreateAsync($"topRatedMovies-{page}",
+        return await _cacheRepo.Default.GetOrCreateAsync($"topRatedMovies-{page}",
             async () =>
             {
                 var items = await _tClient.GetMovieTopRatedListAsync(page: page);
@@ -369,7 +373,7 @@ public class TmdbService
 
     public async Task<List<WatchableVisualMedia>> GetPopularPeopleAsync(int page = 1)
     {
-        return await CacheRepo.Default.GetOrCreateAsync($"popularPeople-{page}",
+        return await _cacheRepo.Default.GetOrCreateAsync($"popularPeople-{page}",
             async () =>
             {
                 var items = await _tClient.GetPersonPopularListAsync(page);
@@ -380,7 +384,7 @@ public class TmdbService
 
     public async Task<Person> GetPersonAsync(int personId)
     {
-        return await CacheRepo.PersonDetails.GetOrCreateAsync($"{personId}_personSummary", async () =>
+        return await _cacheRepo.PersonDetails.GetOrCreateAsync($"{personId}_personSummary", async () =>
             await _tClient.GetPersonAsync(personId,
                 PersonMethods.Images
                 | PersonMethods.MovieCredits
@@ -389,7 +393,7 @@ public class TmdbService
 
     public async Task<Movie> GetMovieAsync(int movieId)
     {
-        return await CacheRepo.MovieSummary.GetOrCreateAsync($"{movieId}_movieSummary", async () =>
+        return await _cacheRepo.MovieSummary.GetOrCreateAsync($"{movieId}_movieSummary", async () =>
             await _tClient.GetMovieAsync(movieId,
                 MovieMethods.Credits
                 | MovieMethods.Images
@@ -408,7 +412,7 @@ public class TmdbService
 
     public async Task<TvSeason> GetSeason(int showId, int seasonNumber)
     {
-        return await CacheRepo.TvSeasonSummary.GetOrCreateAsync($"{showId}_tvSeasonSummary_{seasonNumber}", async () =>
+        return await _cacheRepo.TvSeasonSummary.GetOrCreateAsync($"{showId}_tvSeasonSummary_{seasonNumber}", async () =>
         {
             var season = await _tClient.GetTvSeasonAsync(showId, seasonNumber, TvSeasonMethods.Credits
                                                                   | TvSeasonMethods.Images
@@ -420,7 +424,7 @@ public class TmdbService
 
     public async Task<TvShow> GetTvShow(int mediaId)
     {
-        return await CacheRepo.TvShowSummary.GetOrCreateAsync($"{mediaId}_tvSeasonSummary", async () =>
+        return await _cacheRepo.TvShowSummary.GetOrCreateAsync($"{mediaId}_tvSeasonSummary", async () =>
         {
             var tv = await _tClient.GetTvShowAsync(mediaId, TvShowMethods.Credits
                                                             | TvShowMethods.Recommendations
@@ -428,8 +432,8 @@ public class TmdbService
                                                             | TvShowMethods.Videos
                                                             | TvShowMethods.WatchProviders | TvShowMethods.ExternalIds);
 
-            tv.PosterPath = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), tv.PosterPath);
-            tv.BackdropPath = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), tv.BackdropPath);
+            tv.PosterPath = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), tv.PosterPath);
+            tv.BackdropPath = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), tv.BackdropPath);
             return tv;
         });
 
@@ -439,7 +443,7 @@ public class TmdbService
     public async Task<string> GetImdbRating(string imdbId)
     {
         if (string.IsNullOrWhiteSpace(imdbId)) return "";
-        return await CacheRepo.MediaImdbRating.GetOrCreateAsync($"{imdbId}_imdbRating",
+        return await _cacheRepo.MediaImdbRating.GetOrCreateAsync($"{imdbId}_imdbRating",
             async () =>
             {
                 var item = _oClient.GetItem(imdbId);
@@ -453,15 +457,15 @@ public class TmdbService
     }
     public async Task<List<WatchableVisualMedia>> GetNetflixOriginalsAsync(int page = 1)
     {
-        var key = Globals.Lang == null
-            ? $"netflix_originals-{Globals.Reg}-all-{page}"
-            : $"netflix_originals-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = _settingsService.LangCode == null
+            ? $"netflix_originals-{_settingsService.RegionCode}-all-{page}"
+            : $"netflix_originals-{_settingsService.RegionCode}-{_settingsService.LangCode}-{page}";
 
-        return await CacheRepo.Default.GetOrCreateAsync(key,
+        return await _cacheRepo.Default.GetOrCreateAsync(key,
             async () =>
             {
                 var tvs = _tClient.DiscoverTvShowsAsync();
-                tvs.WhereOriginalLanguageIs(Globals.Lang);
+                tvs.WhereOriginalLanguageIs(_settingsService.LangCode);
                 tvs.WhereNetworksInclude(new List<int> { 213 });
                 tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
                 var items = await tvs.Query(page);
@@ -472,15 +476,15 @@ public class TmdbService
 
     public async Task<List<WatchableVisualMedia>> GetAmazonOriginalsAsync(int page = 1)
     {
-        var key = Globals.Lang == null
-            ? $"prime_videos-{Globals.Reg}-all-{page}"
-            : $"prime_videos-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = _settingsService.LangCode == null
+            ? $"prime_videos-{_settingsService.RegionCode}-all-{page}"
+            : $"prime_videos-{_settingsService.RegionCode}-{_settingsService.LangCode}-{page}";
 
-        return await CacheRepo.Default.GetOrCreateAsync(key,
+        return await _cacheRepo.Default.GetOrCreateAsync(key,
             async () =>
             {
                 var tvs = _tClient.DiscoverTvShowsAsync();
-                tvs.WhereOriginalLanguageIs(Globals.Lang);
+                tvs.WhereOriginalLanguageIs(_settingsService.LangCode);
                 tvs.WhereNetworksInclude(new List<int> { 1024 });
                 tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
                 var items = await tvs.Query(page);
@@ -491,17 +495,17 @@ public class TmdbService
 
     public async Task<List<WatchableVisualMedia>> GetTvShowsAiringTodayAsync(int page = 1)
     {
-        var key = Globals.Lang == null
-            ? $"tv_airing_today-{Globals.Reg}-all-{page}"
-            : $"tv_airing_today-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = _settingsService.LangCode == null
+            ? $"tv_airing_today-{_settingsService.RegionCode}-all-{page}"
+            : $"tv_airing_today-{_settingsService.RegionCode}-{_settingsService.LangCode}-{page}";
 
-        return await CacheRepo.Default.GetOrCreateAsync(key,
+        return await _cacheRepo.Default.GetOrCreateAsync(key,
             async () =>
             {
                 var tvs = _tClient.DiscoverTvShowsAsync();
                 tvs.WhereAirDateIsAfter(DateTime.Now);
                 tvs.WhereAirDateIsBefore(DateTime.Now.AddDays(1));
-                tvs.WhereOriginalLanguageIs(Globals.Lang);
+                tvs.WhereOriginalLanguageIs(_settingsService.LangCode);
                 tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
                 var items = await tvs.Query(page);
                 if (items?.Results == null) return new List<WatchableVisualMedia>();
@@ -511,17 +515,17 @@ public class TmdbService
 
     public async Task<List<WatchableVisualMedia>> GetTvShowsOnTheAirAsync(int page = 1)
     {
-        var key = Globals.Lang == null
-            ? $"tv_on_air-{Globals.Reg}-all-{page}"
-            : $"tv_on_air-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = _settingsService.LangCode == null
+            ? $"tv_on_air-{_settingsService.RegionCode}-all-{page}"
+            : $"tv_on_air-{_settingsService.RegionCode}-{_settingsService.LangCode}-{page}";
 
-        return await CacheRepo.Default.GetOrCreateAsync(key,
+        return await _cacheRepo.Default.GetOrCreateAsync(key,
             async () =>
             {
                 var tvs = _tClient.DiscoverTvShowsAsync();
                 tvs.WhereAirDateIsAfter(DateTime.Now.Subtract(TimeSpan.FromHours(1)));
                 tvs.WhereAirDateIsBefore(DateTime.Now.AddHours(1));
-                tvs.WhereOriginalLanguageIs(Globals.Lang);
+                tvs.WhereOriginalLanguageIs(_settingsService.LangCode);
                 tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
                 var items = await tvs.Query(page);
                 if (items == null) return new List<WatchableVisualMedia>();
@@ -530,15 +534,15 @@ public class TmdbService
     }
     public async Task<List<WatchableVisualMedia>> GetTvShowsPopularAsync(int page = 1)
     {
-        var key = Globals.Lang == null
-            ? $"tv_popular-{Globals.Reg}-all-{page}"
-            : $"tv_popular-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = _settingsService.LangCode == null
+            ? $"tv_popular-{_settingsService.RegionCode}-all-{page}"
+            : $"tv_popular-{_settingsService.RegionCode}-{_settingsService.LangCode}-{page}";
 
-        return await CacheRepo.Default.GetOrCreateAsync(key,
+        return await _cacheRepo.Default.GetOrCreateAsync(key,
             async () =>
             {
                 var tvs = _tClient.DiscoverTvShowsAsync();
-                tvs.WhereOriginalLanguageIs(Globals.Lang);
+                tvs.WhereOriginalLanguageIs(_settingsService.LangCode);
                 tvs.OrderBy(DiscoverTvShowSortBy.PopularityDesc);
                 var items = await tvs.Query(page);
                 if (items?.Results == null) return new List<WatchableVisualMedia>();
@@ -547,11 +551,11 @@ public class TmdbService
     }
     public async Task<List<WatchableVisualMedia>> GetTvShowsTopRatedAsync(int page = 1)
     {
-        var key = Globals.Lang == null
-            ? $"tv_top_rated-{Globals.Reg}-all-{page}"
-            : $"tv_top_rated-{Globals.Reg}-{Globals.Lang}-{page}";
+        var key = _settingsService.LangCode == null
+            ? $"tv_top_rated-{_settingsService.RegionCode}-all-{page}"
+            : $"tv_top_rated-{_settingsService.RegionCode}-{_settingsService.LangCode}-{page}";
 
-        return await CacheRepo.Default.GetOrCreateAsync(key,
+        return await _cacheRepo.Default.GetOrCreateAsync(key,
             async () =>
             {
                 var data = await _tClient.GetTvShowListAsync(TvShowListType.TopRated, page);
@@ -562,7 +566,7 @@ public class TmdbService
 
     public async Task<IEnumerable<WatchableVisualMedia>> GetTrailersAsync(int id)
     {
-        return await CacheRepo.MovieVideos.GetOrCreateAsync($"{id}_movieTrailers",
+        return await _cacheRepo.MovieVideos.GetOrCreateAsync($"{id}_movieTrailers",
             async () =>
             {
                 var videosWrapper = await _httpClient.GetFromJsonAsync<VideosWrapper>(
@@ -587,7 +591,7 @@ public class TmdbService
 
     public async Task<IEnumerable<WatchableVisualMedia>> GetSeriesTrailersAsync(int id)
     {
-        return await CacheRepo.SeriesVideos.GetOrCreateAsync($"{id}_seriesTrailers",
+        return await _cacheRepo.SeriesVideos.GetOrCreateAsync($"{id}_seriesTrailers",
             async () =>
             {
                 var videosWrapper = await _httpClient.GetFromJsonAsync<VideosWrapper>(
@@ -612,7 +616,7 @@ public class TmdbService
 
     public async Task<IEnumerable<WatchableVisualMedia>> GetCastImages(int personId)
     {
-        return await CacheRepo.CastImages.GetOrCreateAsync($"{personId}_personImages", async () =>
+        return await _cacheRepo.CastImages.GetOrCreateAsync($"{personId}_personImages", async () =>
         {
             var images = await _tClient.GetPersonImagesAsync(personId);
             if (images?.Profiles == null) return new List<WatchableVisualMedia>();

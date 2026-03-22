@@ -16,8 +16,8 @@ public abstract partial class DetailViewModel : BasePageModel
     [ObservableProperty] private string _releaseDate;
     [ObservableProperty] private string _releaseYear;
 
-    protected DetailViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService, IInAppReviewService reviewService)
-        : base(tmdbService, connectivity, oClient, storageService)
+    protected DetailViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService)
+        : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
         _reviewService = reviewService;
     }
@@ -63,7 +63,7 @@ public abstract partial class DetailViewModel : BasePageModel
                 ShowSnackBar($"'{media.Name}' removed from watchlist");
             }
 
-            Globals.LastDataChangedTime = DateTime.Now;
+            _settingsService.LastDataChangedTime = DateTime.Now;
             WeakReferenceMessenger.Default.Send(new WatchlistChangedMessage(media.MediaType));
         }
         catch (Exception ex)
@@ -99,7 +99,7 @@ public abstract partial class DetailViewModel : BasePageModel
                 ShowSnackBar($"'{media.Name}' removed from history");
             }
 
-            Globals.LastDataChangedTime = DateTime.Now;
+            _settingsService.LastDataChangedTime = DateTime.Now;
             WeakReferenceMessenger.Default.Send(new HistoryChangedMessage(media.MediaType));
         }
         catch (Exception ex)

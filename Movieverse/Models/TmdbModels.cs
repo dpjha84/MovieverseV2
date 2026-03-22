@@ -41,7 +41,7 @@ public class PersonResult
     public string profile_path { get; set; }
     public TvCreditsResult tv_credits { get; set; }
 
-    public string ProfilePath => Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), profile_path);
+    //public string ProfilePath => AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile), profile_path);
 }
 
 public class Cast
@@ -405,7 +405,7 @@ public class Season : IMedia
     public string poster_path { get; set; }
     public int season_number { get; set; }
     public double vote_average { get; set; }
-    public string Image => Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), poster_path);
+    //public string Image => AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), poster_path);
 }
 
 public class SpokenLanguage

@@ -11,8 +11,8 @@ public partial class FavoritePeoplePageModel : BasePageModel
         TmdbService tmdbService,
         IConnectivity connectivity,
         OClient oClient,
-        StorageService storageService)
-        : base(tmdbService, connectivity, oClient, storageService)
+        StorageService storageService, ISettingsService settingsService)
+        : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
         WeakReferenceMessenger.Default.Register<FavoriteListChangedMessage>(this, (r, m) =>
         {

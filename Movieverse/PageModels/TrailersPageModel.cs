@@ -6,8 +6,8 @@ namespace Movieverse.PageModels;
 public partial class TrailersPageModel : BasePageModel
 {
     public TrailersPageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService)
-                : base(tmdbService, connectivity, oClient, storageService)
+        StorageService storageService, ISettingsService settingsService)
+                : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
     }
 

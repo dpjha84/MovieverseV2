@@ -1,4 +1,5 @@
-﻿using Movieverse.Models;
+﻿using Movieverse.Caching;
+using Movieverse.Models;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -9,12 +10,6 @@ using Android.Health.Connect.DataTypes;
 //using Sentry;
 
 namespace Movieverse.Services;
-
-public interface ILocalCache
-{
-    string Get(string key);
-    void Set(string key, string value);
-}
 
 public class StorageService
 {
@@ -70,7 +65,7 @@ public class StorageService
         }
         else
         {
-            items = Get<WatchableVisualMedia>(collection);
+            items = await Get<WatchableVisualMedia>(collection);
         }
         list.Clear();
         foreach (var item in items) list.Add(item);
@@ -105,9 +100,9 @@ public class StorageService
         return JsonSerializer.Deserialize<T>(value, options);
     }
 
-    private List<T> Get<T>(string key)
+    private async Task<List<T>> Get<T>(string key)
     {
-        var cacheInDisk = _localCache.Get(key); // Use injected cache
+        var cacheInDisk = await _localCache.GetAsync(key); // Use injected cache
         if (string.IsNullOrWhiteSpace(cacheInDisk)) return new List<T>();
         try
         {
@@ -133,7 +128,7 @@ public class StorageService
         }
         else
         {
-            docs = Get<WatchableVisualMedia>(collection);
+            docs = await Get<WatchableVisualMedia>(collection);
         }
         return docs.Any(x => x.Id == mediaId);
     }
@@ -165,7 +160,7 @@ public class StorageService
             if(!list.Any(x => x.Id == media.Id))
             {
                 list.Add(media);
-                _localCache.Set(collection, Serialize(list));
+                await _localCache.SetAsync(collection, Serialize(list));
             }
         }
         _isInitialized = false; // Force reload from storage on next access
@@ -182,7 +177,7 @@ public class StorageService
             var itemToRemove = list.FirstOrDefault(x => x.Id == media.Id);
             if (itemToRemove != null && list.Remove(itemToRemove))
             {
-                _localCache.Set(collection, Serialize(list));
+                await _localCache.SetAsync(collection, Serialize(list));
             }
         }
         _isInitialized = false; // Force reload from storage on next access
@@ -190,9 +185,9 @@ public class StorageService
 
     public void ClearSearchHistory()
     {
-        _searchHistoryList.Clear();
-        _localCache.Set("searchHistory", Serialize(_searchHistoryList));
-        SentryHelper.Send(() => SentrySdk.CaptureMessage("ClearSearchHistory"));
+        //_searchHistoryList.Clear();
+        //await _localCache.SetAsync("searchHistory", Serialize(_searchHistoryList));
+        //SentryHelper.Send(() => SentrySdk.CaptureMessage("ClearSearchHistory"));
     }
 
     public IEnumerable<WatchableVisualMedia> GetWatchlist(MediaType mediaType = MediaType.Movie)

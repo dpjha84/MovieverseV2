@@ -1,63 +1,99 @@
 ﻿using System.Collections.Concurrent;
+using System.Text.Json;
 using System.Diagnostics;
-using Newtonsoft.Json;
 
 namespace Movieverse.Caching;
 
 public class Cache<T>
 {
-    private static ConcurrentDictionary<string, CacheItem<T>> _cache = new();
+    private ConcurrentDictionary<string, CacheItem<T>> _cache = new();
     private readonly string _cacheName;
-    private const bool cachingEnabled = true;
     private readonly bool _noExpiry;
+    private readonly ILocalCache _localCache;
+    private readonly Task _initTask;
+    private readonly SemaphoreSlim _saveLock = new(1, 1);
+    private bool _isDirty = false;
 
-    public Cache(CacheType cacheType, bool noExpiry = false) : this(cacheType.ToString(), noExpiry)
+    // Pass the interface in via constructor (Dependency Injection style)
+    public Cache(ILocalCache localCache, string cacheName, bool noExpiry = false)
     {
-    }
-
-    public Cache(string cacheName, bool noExpiry = false)
-    {
+        _localCache = localCache;
         _cacheName = cacheName;
         _noExpiry = noExpiry;
-        var cacheInDisk = LocalCache.Instance.Get(cacheName);
-        if (cachingEnabled && !string.IsNullOrWhiteSpace(cacheInDisk))
+
+        // Start background load immediately so constructor doesn't block startup
+        _initTask = Task.Run(LoadFromDiskAsync);
+    }
+
+    private async Task LoadFromDiskAsync()
+    {
+        try
         {
-            try
+            var json = await _localCache.GetAsync(_cacheName);
+            if (!string.IsNullOrWhiteSpace(json))
             {
-                _cache = JsonConvert.DeserializeObject<ConcurrentDictionary<string, CacheItem<T>>>(
-                    cacheInDisk,
-                    new JsonSerializerSettings
-                    {
-                        NullValueHandling = NullValueHandling.Ignore
-                    }) ?? new ConcurrentDictionary<string, CacheItem<T>>();
+                // .NET 10: System.Text.Json is significantly faster than Newtonsoft on Android
+                var data = JsonSerializer.Deserialize<ConcurrentDictionary<string, CacheItem<T>>>(json);
+                if (data != null) _cache = data;
             }
-            catch
-            {
-                // ignored
-            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Movieverse: Cache Load Failed for {_cacheName}: {ex.Message}");
         }
     }
 
     public async Task<T> GetOrCreateAsync(string key, Func<Task<T>> createItem)
     {
-        if (!cachingEnabled ||
-            !_cache.TryGetValue(key, out var cacheEntry) ||
-            (!_noExpiry && DateTime.UtcNow.Subtract(cacheEntry.TimeAdded) > TimeSpan.FromHours(24)))
+        // Ensures disk data is loaded before we check the dictionary
+        await _initTask;
+
+        if (_cache.TryGetValue(key, out var entry) && !IsExpired(entry))
         {
-            cacheEntry = new CacheItem<T>
-            {
-                Data = await createItem(),
-                TimeAdded = DateTime.UtcNow
-            };
-            Debug.WriteLine($"MovieBuddy: From source. Key: {key}, cache: {_cacheName}");
-            _cache.AddOrUpdate(key, cacheEntry, (_, _) => cacheEntry);
-            //var cacheData = JsonSerializer.Serialize(_cache);
-
-            var data2 = JsonConvert.SerializeObject(_cache);
-
-            LocalCache.Instance.Set(_cacheName, data2);
+            Debug.WriteLine($"Movieverse: Hit {key} in {_cacheName}");
+            return entry.Data;
         }
-        Debug.WriteLine($"MovieBuddy: From cache. Key: {key}, cache: {_cacheName}");
-        return cacheEntry.Data;
+
+        // Fetch fresh data from TMDB API
+        var newValue = await createItem();
+        var cacheEntry = new CacheItem<T>
+        {
+            Data = newValue,
+            TimeAdded = DateTime.UtcNow
+        };
+
+        _cache[key] = cacheEntry;
+        _isDirty = true;
+
+        // Fire-and-forget save so the UI doesn't wait for disk I/O
+        _ = Task.Run(() => BackgroundSaveAsync());
+
+        return newValue;
+    }
+
+    private bool IsExpired(CacheItem<T> item) =>
+        !_noExpiry && DateTime.UtcNow.Subtract(item.TimeAdded) > TimeSpan.FromHours(24);
+
+    private async Task BackgroundSaveAsync()
+    {
+        if (!_isDirty) return;
+
+        // Basic "Debounce": wait 2 seconds to see if more items are added 
+        // (prevents saving 20 times for 20 movies)
+        await Task.Delay(2000);
+
+        await _saveLock.WaitAsync();
+        try
+        {
+            if (!_isDirty) return;
+
+            var json = JsonSerializer.Serialize(_cache);
+            await _localCache.SetAsync(_cacheName, json);
+            _isDirty = false;
+        }
+        finally
+        {
+            _saveLock.Release();
+        }
     }
 }

@@ -10,16 +10,16 @@ namespace Movieverse.PageModels;
 
 public class IntroScreenViewModel : ObservableObject
 {
-    //private readonly TmdbService _tmdbService;
+    private readonly ILocalCache _localCache;
 
-    public IntroScreenViewModel()// : base(tmdbService)
+    public IntroScreenViewModel(ILocalCache localCache)// : base(tmdbService)
     {
-        //_tmdbService = tmdbService;
+        _localCache = localCache;
     }
 
     public async Task Appearing()
     {
-        if (LocalCache.Instance.Get("welcomePageSeen") == "true")
+        if (await _localCache.GetAsync("welcomePageSeen") == "true")
         {
             await Shell.Current.GoToAsync(nameof(MainPage), true);
             return;
@@ -62,7 +62,7 @@ public class IntroScreenViewModel : ObservableObject
         if (Position >= IntroScreens.Count - 1)
         {
             await Shell.Current.GoToAsync(nameof(MainPage));
-            LocalCache.Instance.Set("welcomePageSeen", "true");
+            await _localCache.SetAsync("welcomePageSeen", "true");
         }
         else
         {

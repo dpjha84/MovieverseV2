@@ -30,88 +30,73 @@ public enum CacheType
 
 public class CacheRepo
 {
-    private static readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> similarMovies =
-        new(() => new Cache<IEnumerable<WatchableVisualMedia>>(CacheType.MovieIdToSimilarMovies));
+    private readonly ILocalCache _localCache;
 
-    private static readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> similarSeries =
-        new(() => new Cache<IEnumerable<WatchableVisualMedia>>(CacheType.SeriesIdToSimilarSeries));
+    // 1. Define Lazy fields for all your cache categories
+    private readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> _similarMovies;
+    private readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> _similarSeries;
+    private readonly Lazy<Cache<List<WatchableVisualMedia>>> _default;
+    private readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> _movieVideos;
+    private readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> _seriesVideos;
+    private readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> _movieCast;
+    private readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> _seriesCast;
+    private readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> _castMovies;
+    private readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> _castImages;
+    private readonly Lazy<Cache<string>> _mediaImdbRating;
+    private readonly Lazy<Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>>> _homePage;
+    private readonly Lazy<Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>>> _seriesPage;
+    private readonly Lazy<Cache<MovieDetailPageMedia>> _movieDetailsData;
+    private readonly Lazy<Cache<Movie>> _movieSummary;
+    private readonly Lazy<Cache<TvSeason>> _seasonSummary;
+    private readonly Lazy<Cache<TvShow>> _tvShowSummary;
+    private readonly Lazy<Cache<SeriesDetailPageMedia>> _seriesSummary;
+    private readonly Lazy<Cache<SeriesDetailPageMedia>> _seriesDetails;
+    private readonly Lazy<Cache<Person>> _personDetails;
 
-    private static readonly Lazy<Cache<List<WatchableVisualMedia>>> all = new(() =>
-        new Cache<List<WatchableVisualMedia>>("Default"));
+    public CacheRepo(ILocalCache localCache)
+    {
+        _localCache = localCache;
 
-    private static readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> movieVideos =
-        new(() => new Cache<IEnumerable<WatchableVisualMedia>>(CacheType.MovieIdToVideos));
+        // 2. Initialize all Lazy instances with the localCache dependency
+        _similarMovies = new(() => new Cache<IEnumerable<WatchableVisualMedia>>(_localCache, CacheType.MovieIdToSimilarMovies.ToString()));
+        _similarSeries = new(() => new Cache<IEnumerable<WatchableVisualMedia>>(_localCache, CacheType.SeriesIdToSimilarSeries.ToString()));
+        _default = new(() => new Cache<List<WatchableVisualMedia>>(_localCache, "Default"));
+        _movieVideos = new(() => new Cache<IEnumerable<WatchableVisualMedia>>(_localCache, CacheType.MovieIdToVideos.ToString()));
+        _seriesVideos = new(() => new Cache<IEnumerable<WatchableVisualMedia>>(_localCache, CacheType.SeriesIdToVideos.ToString()));
+        _movieCast = new(() => new Cache<IEnumerable<WatchableVisualMedia>>(_localCache, CacheType.MovieIdToCast.ToString()));
+        _seriesCast = new(() => new Cache<IEnumerable<WatchableVisualMedia>>(_localCache, CacheType.SeriesIdToCast.ToString()));
+        _castMovies = new(() => new Cache<IEnumerable<WatchableVisualMedia>>(_localCache, CacheType.PersonIdToMovies.ToString()));
+        _castImages = new(() => new Cache<IEnumerable<WatchableVisualMedia>>(_localCache, CacheType.PersonIdToImages.ToString()));
+        _mediaImdbRating = new(() => new Cache<string>(_localCache, "MediaImdbRating"));
+        _homePage = new(() => new Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>>(_localCache, CacheType.HomePage.ToString()));
+        _seriesPage = new(() => new Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>>(_localCache, CacheType.SeriesPage.ToString()));
+        _movieDetailsData = new(() => new Cache<MovieDetailPageMedia>(_localCache, "MovieDetailsData"));
+        _movieSummary = new(() => new Cache<Movie>(_localCache, "MovieSummaryData"));
+        _seasonSummary = new(() => new Cache<TvSeason>(_localCache, "SeasonSummaryData"));
+        _tvShowSummary = new(() => new Cache<TvShow>(_localCache, "TvShowSummaryData"));
+        _seriesSummary = new(() => new Cache<SeriesDetailPageMedia>(_localCache, "SeriesSummaryData"));
+        _seriesDetails = new(() => new Cache<SeriesDetailPageMedia>(_localCache, "SeriesDetailData"));
+        _personDetails = new(() => new Cache<Person>(_localCache, "PersonDetailsData"));
+    }
 
-    private static readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> seriesVideos =
-        new(() => new Cache<IEnumerable<WatchableVisualMedia>>(CacheType.SeriesIdToVideos));
-
-    private static readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> movieCast =
-        new(() => new Cache<IEnumerable<WatchableVisualMedia>>(CacheType.MovieIdToCast));
-
-    private static readonly Lazy<Cache<string>> mediaImdbRating = new(() => new Cache<string>("MediaImdbRating"));
-
-    private static readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> seriesCast =
-        new(() => new Cache<IEnumerable<WatchableVisualMedia>>(CacheType.SeriesIdToCast));
-
-    private static readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> castMovies =
-        new(() => new Cache<IEnumerable<WatchableVisualMedia>>(CacheType.PersonIdToMovies));
-
-    private static readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> castImages =
-        new(() => new Cache<IEnumerable<WatchableVisualMedia>>(CacheType.PersonIdToImages));
-
-    private static readonly Lazy<Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>>> homePage =
-        new(() => new Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>>(CacheType.HomePage));
-
-    private static readonly Lazy<Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>>> seriesPage =
-        new(() => new Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>>(CacheType.SeriesPage));
-
-    private static readonly Lazy<Cache<MovieDetailPageMedia>> movieDetailsData =
-        new(() => new Cache<MovieDetailPageMedia>("MovieDetailsData"));
-
-    //private static readonly Lazy<Cache<MovieDetailPageMedia>> movieSummaryData = new(() => new Cache<MovieDetailPageMedia>("MovieSummaryData"));
-    private static readonly Lazy<Cache<Movie>> movieSummaryData2 = new(() => new Cache<Movie>("MovieSummaryData"));
-    private static readonly Lazy<Cache<TvSeason>> seasonSummaryData = new(() => new Cache<TvSeason>("SeasonSummaryData"));
-    private static readonly Lazy<Cache<TvShow>> tvShowSummaryData = new(() => new Cache<TvShow>("TvShowSummaryData"));
-
-    private static readonly Lazy<Cache<SeriesDetailPageMedia>> seriesSummaryData =
-        new(() => new Cache<SeriesDetailPageMedia>("SeriesSummaryData"));
-
-    //private static readonly Lazy<Cache<PersonDetailPageMedia>> personSummaryData = new(() => new Cache<PersonDetailPageMedia>("PersonSummaryData"));
-    private static readonly Lazy<Cache<SeriesDetailPageMedia>> seriesDetailsData =
-        new(() => new Cache<SeriesDetailPageMedia>("SeriesDetailData"));
-
-    //private static readonly Lazy<Cache<PersonDetailPageMedia>> personDetailsData = new(() => new Cache<PersonDetailPageMedia>("PersonDetailsData"));
-    private static readonly Lazy<Cache<Person>> personDetailsData = new(() => new Cache<Person>("PersonDetailsData"));
-
-    //public static Cache<Dictionary<string, string>> Summary => summary.Value;
-    //public static Cache<IEnumerable<ReviewResult>> Reviews => reviews.Value;
-    public static Cache<IEnumerable<WatchableVisualMedia>> SimilarMovies => similarMovies.Value;
-    public static Cache<IEnumerable<WatchableVisualMedia>> SimilarSeries => similarSeries.Value;
-    public static Cache<IEnumerable<WatchableVisualMedia>> MovieCast => movieCast.Value;
-    public static Cache<IEnumerable<WatchableVisualMedia>> SeriesCast => seriesCast.Value;
-
-    public static Cache<IEnumerable<WatchableVisualMedia>> CastMovies => castMovies.Value;
-    public static Cache<IEnumerable<WatchableVisualMedia>> CastImages => castImages.Value;
-
-    public static Cache<List<WatchableVisualMedia>> Default => all.Value;
-
-    public static Cache<IEnumerable<WatchableVisualMedia>> MovieVideos => movieVideos.Value;
-    public static Cache<string> MediaImdbRating => mediaImdbRating.Value;
-
-    public static Cache<IEnumerable<WatchableVisualMedia>> SeriesVideos => seriesVideos.Value;
-
-    //public static Cache<MovieDetailPageMedia> MovieSummary => movieSummaryData.Value;
-    public static Cache<Movie> MovieSummary => movieSummaryData2.Value;
-    public static Cache<TvSeason> TvSeasonSummary => seasonSummaryData.Value;
-    public static Cache<TvShow> TvShowSummary => tvShowSummaryData.Value;
-
-    //public static Cache<PersonDetailPageMedia> PersonSummary => personSummaryData.Value;
-    public static Cache<SeriesDetailPageMedia> SeriesSummary => seriesSummaryData.Value;
-
-    // Caches for different type of pages
-    //public static Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>> HomePage => homePage.Value;
-    //public static Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>> SeriesPage => seriesPage.Value;
-    //public static Cache<MovieDetailPageMedia> MovieDetails => movieDetailsData.Value;
-    public static Cache<Person> PersonDetails => personDetailsData.Value;
-    //public static Cache<SeriesDetailPageMedia> SeriesDetails => seriesDetailsData.Value;
+    // 3. Public Properties to access the Caches
+    public Cache<IEnumerable<WatchableVisualMedia>> SimilarMovies => _similarMovies.Value;
+    public Cache<IEnumerable<WatchableVisualMedia>> SimilarSeries => _similarSeries.Value;
+    public Cache<List<WatchableVisualMedia>> Default => _default.Value;
+    public Cache<IEnumerable<WatchableVisualMedia>> MovieVideos => _movieVideos.Value;
+    public Cache<IEnumerable<WatchableVisualMedia>> SeriesVideos => _seriesVideos.Value;
+    public Cache<IEnumerable<WatchableVisualMedia>> MovieCast => _movieCast.Value;
+    public Cache<IEnumerable<WatchableVisualMedia>> SeriesCast => _seriesCast.Value;
+    public Cache<IEnumerable<WatchableVisualMedia>> CastMovies => _castMovies.Value;
+    public Cache<IEnumerable<WatchableVisualMedia>> CastImages => _castImages.Value;
+    public Cache<string> MediaImdbRating => _mediaImdbRating.Value;
+    public Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>> HomePage => _homePage.Value;
+    public Cache<IEnumerable<IEnumerable<WatchableVisualMedia>>> SeriesPage => _seriesPage.Value;
+    public Cache<MovieDetailPageMedia> MovieDetails => _movieDetailsData.Value;
+    public Cache<Movie> MovieSummary => _movieSummary.Value;
+    public Cache<TvSeason> TvSeasonSummary => _seasonSummary.Value;
+    public Cache<TvShow> TvShowSummary => _tvShowSummary.Value;
+    public Cache<SeriesDetailPageMedia> SeriesSummary => _seriesSummary.Value;
+    public Cache<SeriesDetailPageMedia> SeriesDetails => _seriesDetails.Value;
+    public Cache<Person> PersonDetails => _personDetails.Value;
 }

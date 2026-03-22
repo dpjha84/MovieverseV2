@@ -17,8 +17,8 @@ public partial class SearchViewModel : BasePageModel
     [ObservableProperty] private string _searchQuery;
 
     public SearchViewModel(TmdbService tmdbService, StorageService storageService, IConnectivity connectivity,
-        OClient oClient)
-        : base(tmdbService, connectivity, oClient, storageService)
+        OClient oClient, ISettingsService settingsService)
+        : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
         //__tmdbService = _tmdbService;
         //_storageService = storageService;

@@ -123,6 +123,8 @@ namespace Movieverse
             builder.Services.AddSingleton<OClient>();
             builder.Services.AddSingleton<StorageService>();
             builder.Services.AddSingleton<ILocalCache, MauiLocalCache>();
+            builder.Services.AddSingleton<ISettingsService, SettingsService>();
+            builder.Services.AddSingleton<CacheRepo>();
 
             // Named HttpClient for TMDB with timeout, headers and Polly retry
             builder.Services.AddHttpClient("tmdb", client =>

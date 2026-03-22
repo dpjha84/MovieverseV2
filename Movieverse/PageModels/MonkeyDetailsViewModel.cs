@@ -22,7 +22,7 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
     [ObservableProperty] private int _watchProvidersCount;
 
     public MonkeyDetailsViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService, IInAppReviewService reviewService) : base(tmdbService, connectivity, oClient, storageService, reviewService)
+        StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService) : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService)
     {
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
@@ -41,7 +41,7 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
         {
             Id = Media.Id,
             Name = Media.Title,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), Media.PosterPath),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), Media.PosterPath),
             MediaType = MediaType.Movie // Ensure this is set for StorageService
         };
     }
@@ -72,8 +72,8 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
         if (Media == null) return;
 
         // 1. Immediate UI Updates (Images first for perceived speed)
-        Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), Media.PosterPath);
-        Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), Media.BackdropPath);
+        Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), Media.PosterPath);
+        Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), Media.BackdropPath);
 
         // 2. Basic Metadata Mapping
         try
@@ -112,7 +112,7 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
             tempLists.Add(new MediaList { Title = "Crew", Container = Crew, Page = "CrewPage", Items = Media.Credits.Crew.ToMediaList() });
 
         if (Media.Images?.Posters?.Any() == true)
-            tempLists.Add(new MediaList { Title = "Images", Container = Images, Page = "ImagesPage", Items = Media.Images.Posters.Select(x => new WatchableVisualMedia { Id = Media.Id, Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.FilePath) }).ToList() });
+            tempLists.Add(new MediaList { Title = "Images", Container = Images, Page = "ImagesPage", Items = Media.Images.Posters.Select(x => new WatchableVisualMedia { Id = Media.Id, Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), x.FilePath) }).ToList() });
 
         if (Media.Videos?.Results?.Any() == true)
             tempLists.Add(new MediaList { Title = "Videos", Container = Videos, Page = nameof(Videos), Items = Transformer.Instance.ToMediaList(Media.Videos.Results) });
@@ -136,7 +136,7 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
     {
         if (Media.WatchProviders?.Results == null) return Enumerable.Empty<WatchProviderItem>();
 
-        Media.WatchProviders.Results.TryGetValue(Globals.Reg, out var wp);
+        Media.WatchProviders.Results.TryGetValue(_settingsService.RegionCode, out var wp);
         if (wp == null) return Enumerable.Empty<WatchProviderItem>();
 
         var list = (wp.FlatRate ?? Enumerable.Empty<WatchProviderItem>())

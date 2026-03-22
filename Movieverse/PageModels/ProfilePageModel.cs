@@ -14,12 +14,14 @@ public partial class ProfilePageModel : ObservableObject
 {
     //[ObservableProperty] private IFirebaseUser _user;
     private readonly IAuthService _googleService;
+    private readonly ISettingsService _settingsService;
     [ObservableProperty] private string _userName = "My Profile";
     [ObservableProperty] private string _userImageUrl = "user.jpg";
 
-    public ProfilePageModel(IAuthService googleService)
+    public ProfilePageModel(IAuthService googleService, ISettingsService settingsService)
     {
         _googleService = googleService;
+        _settingsService = settingsService;
     }
 
     [RelayCommand]
@@ -37,7 +39,7 @@ public partial class ProfilePageModel : ObservableObject
 
 
             await _googleService.LogOutAsync();
-            Globals.LastLoginTime = DateTime.Now;
+            _settingsService.LastLoginTime = DateTime.Now;
             await Shell.Current.Navigation.PopAsync();
         }
         catch (Exception ex)

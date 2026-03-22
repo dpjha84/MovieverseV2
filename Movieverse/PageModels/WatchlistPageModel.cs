@@ -11,8 +11,9 @@ public partial class WatchlistPageModel : BasePageModel
         TmdbService tmdbService,
         IConnectivity connectivity,
         OClient oClient,
-        StorageService storageService)
-        : base(tmdbService, connectivity, oClient, storageService)
+        StorageService storageService,
+        ISettingsService settingsService)
+        : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
         WeakReferenceMessenger.Default.Register<WatchlistChangedMessage>(this, (r, m) =>
         {

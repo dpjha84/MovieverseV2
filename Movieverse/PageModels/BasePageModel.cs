@@ -11,6 +11,7 @@ public abstract partial class BasePageModel : ObservableObject
     protected readonly OClient _oClient;
     protected readonly StorageService _storageService;
     protected readonly TmdbService _tmdbService;
+    protected readonly ISettingsService _settingsService;
     protected bool _dataLoaded; // Make sure this line exists here
     protected bool _isNavigatedTo;
 
@@ -33,12 +34,13 @@ public abstract partial class BasePageModel : ObservableObject
         _tmdbService = tmdbService;
     }
 
-    protected BasePageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService)
+    protected BasePageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService, ISettingsService settingsService)
     {
         _tmdbService = tmdbService;
         _connectivity = connectivity;
         _oClient = oClient;
         _storageService = storageService;
+        _settingsService = settingsService;
     }
 
     public bool IsNotBusy => !IsBusy;
@@ -53,8 +55,8 @@ public abstract partial class BasePageModel : ObservableObject
     {
         await Task.Delay(300);
 
-        bool isDataStale = Globals.LastLoginTime > _lastLoadTime ||
-                          Globals.LastDataChangedTime > _lastLoadTime;
+        bool isDataStale = _settingsService.LastLoginTime > _lastLoadTime ||
+                          _settingsService.LastDataChangedTime > _lastLoadTime;
 
         if (!_dataLoaded || isDataStale)
         {

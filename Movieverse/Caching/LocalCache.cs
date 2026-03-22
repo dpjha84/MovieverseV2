@@ -1,23 +1,43 @@
 ﻿namespace Movieverse.Caching;
 
+public interface ILocalCache
+{
+    Task<string?> GetAsync(string key);
+    Task SetAsync(string key, string value);
+}
+
 public class MauiLocalCache : ILocalCache
 {
-    public string Get(string key) => Movieverse.Caching.LocalCache.Instance.Get(key);
-    public void Set(string key, string value) => Movieverse.Caching.LocalCache.Instance.Set(key, value);
+    public Task<string?> GetAsync(string key) => LocalCache.Instance.GetAsync(key);
+    public Task SetAsync(string key, string value) => LocalCache.Instance.SetAsync(key, value);
 }
 
 public class LocalCache
 {
     public static LocalCache Instance { get; } = new();
+    private readonly string _cachePath = FileSystem.CacheDirectory;
 
-    public string Get(string key)
+    public async Task<string?> GetAsync(string key)
     {
-        return Preferences.Default.Get(key, default(string));
+        var filePath = Path.Combine(_cachePath, $"{key}.json");
+        if (!File.Exists(filePath)) return null;
+
+        try
+        {
+            // Fully async read offloads the work from the Main Thread
+            return await File.ReadAllTextAsync(filePath);
+        }
+        catch { return null; }
     }
 
-
-    public void Set(string key, string value)
+    public async Task SetAsync(string key, string value)
     {
-        Preferences.Default.Set(key, value);
+        var filePath = Path.Combine(_cachePath, $"{key}.json");
+        try
+        {
+            await File.WriteAllTextAsync(filePath, value);
+        }
+        catch { /* Log error */ }
     }
 }
+

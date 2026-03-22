@@ -31,7 +31,7 @@ public partial class FullScreenImagesPageModel(TmdbService tmdbService) : Observ
             images = movie.Images.Posters.Select(x => new WatchableVisualMedia
             {
                 Id = Media.Item1.Id,
-                Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.FilePath)
+                Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), x.FilePath)
             });
         }
 

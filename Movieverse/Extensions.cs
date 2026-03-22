@@ -81,8 +81,8 @@ public static class Extensions
             Id = x.Id,
             MediaType = MediaType.Movie,
             Name = x.Title ?? x.OriginalTitle,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.PosterPath),
-            Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), x.BackdropPath),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), x.PosterPath),
+            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), x.BackdropPath),
             TmdbRating = x.VoteAverage != 0 ? x.VoteAverage.ToString("0.0") : "",
             ExtraInfo = showDescription
                 ? x.ReleaseDate.HasValue ? x.ReleaseDate.Value.ToString("dd-MMM-yyyy") : ""
@@ -97,7 +97,7 @@ public static class Extensions
             Id = x.Id,
             MediaType = MediaType.People,
             Name = x.Name,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.ProfilePath),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile.ToString()), x.ProfilePath),
             TmdbRating = ""
         }).ToList();
     }
@@ -110,8 +110,8 @@ public static class Extensions
             MediaType = MediaType.Tv,
             Name = x.Name,
             SeriesName = x.Name,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.PosterPath),
-            Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), x.BackdropPath),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), x.PosterPath),
+            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), x.BackdropPath),
             TmdbRating = x.VoteAverage != 0 ? x.VoteAverage.ToString("0.0") : "",
             ExtraInfo = showDescription
                 ? x.FirstAirDate.HasValue ? x.FirstAirDate.Value.Year.ToString("dd-MMM-yyyy") : ""
@@ -126,7 +126,7 @@ public static class Extensions
     //		Id = x.Id,
     //		//MediaType = x.MediaType,
     //		//Name = x.Name,
-    //		//Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.ProfilePath),
+    //		//Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile), x.ProfilePath),
     //		//TmdbRating = ""
     //	}).ToList();
     //}
@@ -136,7 +136,7 @@ public static class Extensions
         return result.Select(x => new WatchableVisualMedia
         {
             MediaType = MediaType.People,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.FilePath)
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile.ToString()), x.FilePath)
         });
     }
 
@@ -157,7 +157,7 @@ public static class Extensions
             .Select(x => new WatchableVisualMedia
             {
                 Name = x.ProviderName,
-                Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.LogoPath)
+                Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile.ToString()), x.LogoPath)
             }).ToList();
     }
 
@@ -168,7 +168,7 @@ public static class Extensions
             Id = x.Id,
             MediaType = MediaType.People,
             Name = x.Name,
-            Image = !string.IsNullOrWhiteSpace(x.ProfilePath) ? Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.ProfilePath) : "user",
+            Image = !string.IsNullOrWhiteSpace(x.ProfilePath) ? AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile.ToString()), x.ProfilePath) : "user",
             ExtraInfo = x.Character
         }).ToList();
     }
@@ -180,7 +180,7 @@ public static class Extensions
             Id = x.Id,
             MediaType = MediaType.People,
             Name = x.Name,
-            Image = !string.IsNullOrWhiteSpace(x.ProfilePath) ? Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.ProfilePath) : "user",
+            Image = !string.IsNullOrWhiteSpace(x.ProfilePath) ? AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile.ToString()), x.ProfilePath) : "user",
             ExtraInfo = x.Job
         }).ToList();
     }
@@ -192,7 +192,7 @@ public static class Extensions
             Id = x.Id,
             MediaType = MediaType.People,
             Name = x.Name,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Profile), x.ProfilePath),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile.ToString()), x.ProfilePath),
             ExtraInfo = x.Character
         }).ToList();
     }
@@ -206,7 +206,7 @@ public static class Extensions
             Name = $"Episode {x.EpisodeNumber}",
             EpisodeNumber = x.EpisodeNumber,
             SeasonNumber = x.SeasonNumber,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), x.StillPath),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), x.StillPath),
             SeriesId = seriesId,
             SeriesName = seriesName,
             ExtraInfo = x.Name
@@ -220,8 +220,8 @@ public static class Extensions
             Id = episode.Id,
             MediaType = MediaType.Episode,
             Name = $"Episode {episode.EpisodeNumber}",
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), episode.StillPath),
-            Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), episode.StillPath),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), episode.StillPath),
+            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), episode.StillPath),
             ExtraInfo = episode.Name
         };
     }
@@ -233,7 +233,7 @@ public static class Extensions
             Id = tvId,
             Name = x.Name,
             MediaType = MediaType.Season,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), x.PosterPath),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), x.PosterPath),
             SeasonNumber = x.SeasonNumber,
             Backdrop = seriesBackdrop
         }).ToList();
@@ -243,7 +243,7 @@ public static class Extensions
     public static async Task<SearchContainer<TMovie>> GetMoviesByUrl(this TMDbClient tmdbClient, HttpClient client,
         string url, int page)
     {
-        url += $"page={page}&with_original_language={Globals.Lang}";
+        url += $"page={page}&with_original_language={App.ServiceProvider.GetRequiredService<ISettingsService>().LangCode}";
         //var response = await client.GetFromJsonAsync<SearchContainer<TMovie>>(url);
         var response = await client.GetStringAsync(url);
         //return response ?? new SearchContainer<TMovie>();

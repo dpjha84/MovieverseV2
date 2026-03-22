@@ -28,7 +28,7 @@ public partial class SeasonDetailsPageModel : DetailViewModel
     [ObservableProperty] private string _image;
 
     public SeasonDetailsPageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService, IInAppReviewService reviewService) : base(tmdbService, connectivity, oClient, storageService, reviewService)
+        StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService) : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService)
     {
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
@@ -57,11 +57,11 @@ public partial class SeasonDetailsPageModel : DetailViewModel
         {
             Id = PageParams.SeriesId,
             SeriesName = PageParams.SeriesName,
-            Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), PageParams.SeriesBackdrop),
+            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), PageParams.SeriesBackdrop),
             Name = PageParams.Season.Name,
             SeasonNumber = PageParams.Season.SeasonNumber,
             MediaType = MediaType.Season,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), PageParams.Season.PosterPath)
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), PageParams.Season.PosterPath)
         };
     }
 
@@ -71,8 +71,8 @@ public partial class SeasonDetailsPageModel : DetailViewModel
         ReleaseYear = Media.AirDate.HasValue ? Media.AirDate.Value.Year.ToString() : "";
         ReleaseDate = Media.AirDate.HasValue ? Media.AirDate.Value.ToString("dd-MMM-yyyy") : "";
 
-        Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), Media.PosterPath);
-        Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), PageParams.SeriesBackdrop);
+        Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), Media.PosterPath);
+        Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), PageParams.SeriesBackdrop);
         //WatchlistIconSource = _storageService.InCollection(GetWatchlistCollection(MediaType.Season), Media.Id).GetAwaiter().GetResult()
         //    ? "bookmark_filled"
         //    : "bookmark";

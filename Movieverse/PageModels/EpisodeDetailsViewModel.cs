@@ -15,7 +15,7 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
     [ObservableProperty] private string _overview;
 
     public EpisodeDetailsPageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService, IInAppReviewService reviewService) : base(tmdbService, connectivity, oClient, storageService, reviewService)
+        StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService) : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService)
     {
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
@@ -45,8 +45,8 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
             Id = ep.Id,
             Name = ep.Name,
             MediaType = MediaType.Episode,
-            Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), ep.StillPath),
-            Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), ep.StillPath),
+            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), ep.StillPath),
+            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), ep.StillPath),
             EpisodeNumber = ep.EpisodeNumber,
             SeasonNumber = ep.SeasonNumber,
             SeriesId = EpPageParams.SeriesId,
@@ -65,8 +65,8 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
         Duration = $"{ep.Runtime} min";
         Overview = ep.Overview;
 
-        Image = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Poster), EpPageParams.SeasonPosterPath);
-        Backdrop = Globals.GetImageSource(Globals.GetImagePrefix(ImageType.Backdrop), ep.StillPath);
+        Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), EpPageParams.SeasonPosterPath);
+        Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), ep.StillPath);
 
         // 2. Async Storage Check (Fixes UI Freezing)
         var watchlistExists = await _storageService.InCollection(GetWatchlistCollection(MediaType.Episode), ep.Id);

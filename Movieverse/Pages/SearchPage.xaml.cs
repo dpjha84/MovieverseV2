@@ -56,6 +56,6 @@ public partial class SearchPage : ContentPage
 
     private void Button_OnClicked(object sender, EventArgs e)
     {
-        App.ServiceProvider.GetRequiredService<StorageService>()?.ClearSearchHistory();
+        //App.ServiceProvider.GetRequiredService<StorageService>()?.ClearSearchHistory();
     }
 }
