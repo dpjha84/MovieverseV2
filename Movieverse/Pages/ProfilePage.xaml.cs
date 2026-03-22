@@ -4,8 +4,8 @@ namespace Movieverse.Pages;
 
 public partial class ProfilePage
 {
-    private readonly IGoogleAuthService googleService;
-    public ProfilePage(ProfilePageModel model, IGoogleAuthService googleService)
+    private readonly IAuthService googleService;
+    public ProfilePage(ProfilePageModel model, IAuthService googleService)
     {
         InitializeComponent();
         BindingContext = model;
@@ -47,7 +47,7 @@ public partial class ProfilePage
     //    }
     //    catch (Exception ex)
     //    {
-    //        await App.Current.MainPage.DisplayAlert("Error", ex.Message, "OK");
+    //        await App.Current.MainPage.DisplayAlertAsync("Error", ex.Message, "OK");
     //    }
     //}
 

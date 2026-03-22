@@ -66,6 +66,12 @@ public class TmdbService
         filterNoise = x => x.GenreIds?.Count > 0 && x is { PosterPath: not null, ReleaseDate: not null };
     }
 
+    public void ResetInitialization()
+    {
+        _isInitialized = false;
+        _initTask = null;
+    }
+
     // Properties for UI data
     public List<WatchableVisualMedia> TrendingMovies { get; private set; } = new();
     public List<WatchableVisualMedia> NowPlayingMovies { get; private set; } = new();

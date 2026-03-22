@@ -101,7 +101,7 @@ public partial class VideoPage
 
     private async void OnCloseClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync("..");
+        await Shell.Current.Navigation.PopAsync();
     }
 
     protected override bool OnBackButtonPressed()

@@ -7,9 +7,9 @@ namespace Movieverse.Pages
 {
     public partial class MainPage : ContentPage
     {
-        private readonly IGoogleAuthService googleService;
+        private readonly IAuthService googleService;
 
-        public MainPage(MoviesViewModel model, IGoogleAuthService googleService)
+        public MainPage(MoviesViewModel model, IAuthService googleService)
         {
             InitializeComponent();
             BindingContext = model;
@@ -41,7 +41,7 @@ namespace Movieverse.Pages
             }
             catch (Exception ex)
             {
-                await App.Current.MainPage.DisplayAlert("Error", ex.Message, "OK");
+                await App.Current.MainPage.DisplayAlertAsync("Error", ex.Message, "OK");
             }
         }
     }

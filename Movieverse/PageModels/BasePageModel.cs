@@ -122,7 +122,10 @@ public abstract partial class BasePageModel : ObservableObject
     public virtual void NavigatedFrom() => _isNavigatedTo = false;
 
     [RelayCommand]
-    private async Task Back() => await Shell.Current.GoToAsync("..", true);
+    private async Task Back()
+    {
+        await Shell.Current.Navigation.PopAsync();
+    }
 
     [RelayCommand]
     private async Task Home()

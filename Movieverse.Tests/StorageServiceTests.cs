@@ -9,13 +9,13 @@ namespace Movieverse.Tests;
 
 public class StorageServiceTests
 {
-    private readonly Mock<IGoogleAuthService> _mockAuth;
+    private readonly Mock<IAuthService> _mockAuth;
     private readonly Mock<ILocalCache> _mockCache;
     private readonly StorageService _service;
 
     public StorageServiceTests()
     {
-        _mockAuth = new Mock<IGoogleAuthService>();
+        _mockAuth = new Mock<IAuthService>();
         _mockCache = new Mock<ILocalCache>();
         _service = new StorageService(_mockAuth.Object, _mockCache.Object);
     }

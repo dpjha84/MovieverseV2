@@ -4,8 +4,8 @@ namespace Movieverse.Pages;
 
 public partial class SettingsPage
 {
-    private readonly IGoogleAuthService googleService;
-    public SettingsPage(SettingsPageModel model, IGoogleAuthService googleService)
+    private readonly IAuthService googleService;
+    public SettingsPage(SettingsPageModel model, IAuthService googleService)
     {
         InitializeComponent();
         BindingContext = model;
@@ -47,7 +47,7 @@ public partial class SettingsPage
         }
         catch (Exception ex)
         {
-            await App.Current.MainPage.DisplayAlert("Error", ex.Message, "OK");
+            await App.Current.MainPage.DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 

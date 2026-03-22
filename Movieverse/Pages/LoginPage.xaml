@@ -37,7 +37,7 @@
 
             <!-- Google Sign-In Button -->
             <Button Text="Sign in with Google" 
-                    Command="{Binding SignInWithGoogleCommand}" 
+                    Command="{Binding SignInWithGoogleCommand}"
                     BackgroundColor="White" 
                     TextColor="Black" 
                     FontAttributes="Bold" 

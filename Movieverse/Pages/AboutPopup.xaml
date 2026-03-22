@@ -25,7 +25,7 @@
             <Label HorizontalOptions="Center" Style="{StaticResource MediumLabel}" Text="{Binding AppVersion}" />
             <Label Margin="10,80,10,20" VerticalOptions="End" HorizontalTextAlignment="Center"
                    HorizontalOptions="Center" Style="{StaticResource MediumLabel}"
-                   Text="Movieverse uses the TMDB API but is not endorsed or certified by TMDB1." />
+                   Text="Movieverse uses the TMDB API but is not endorsed or certified by TMDB." />
         </VerticalStackLayout>
     </Border>
 </mopups:PopupPage>

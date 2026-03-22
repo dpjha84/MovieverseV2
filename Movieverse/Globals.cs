@@ -53,54 +53,38 @@ public class SentryHelper
 {
     public static void Send(Action action)
     {
-        try
+#if DEBUG
+        return;
+#endif
+        Task.Run(() =>
         {
-            Task.Run(() =>
+            try
             {
-                var deviceName = DeviceInfo.Current.Name;
-                if (deviceName is
-                    "sdk_gphone64_x86_64"
-                    or "EB2103"
-                    or "AC2001"
-                    or "CPH2613"
-                    )
-                    return;
-                try
-                {
-                    action();
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
-            });
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine(ex);
-        }
+                action();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+        });
     }
 
     public static void SendException(Exception exception)
     {
-        try
+#if DEBUG
+        return;
+#endif
+        Task.Run(() =>
         {
-            Task.Run(() =>
+            try
             {
-                try
-                {
-                    SentrySdk.CaptureException(exception);
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine(e);
-                }
-            });
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(e);
-        }
+                SentrySdk.CaptureException(exception);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+        });
     }
 }
 

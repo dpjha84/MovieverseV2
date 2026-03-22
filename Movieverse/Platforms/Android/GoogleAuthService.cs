@@ -6,7 +6,7 @@ using Plugin.Firebase.Firestore;
 
 namespace Movieverse.Platforms.Android;
 
-public class GoogleAuthService : IGoogleAuthService
+public class GoogleAuthService : IAuthService
 {
     FirebaseAuthGoogleImplementation _googleAuth;
     IFirebaseUser _user;

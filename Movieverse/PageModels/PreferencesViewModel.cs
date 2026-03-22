@@ -8,7 +8,7 @@ namespace Movieverse.PageModels;
 
 public partial class PreferencesViewModel : SettingsPageModel
 {
-    public PreferencesViewModel(StorageService storageService, TmdbService tmdbService) : base(storageService, tmdbService, null)
+    public PreferencesViewModel(StorageService storageService, TmdbService tmdbService, IInAppReviewService reviewService) : base(storageService, tmdbService, null, reviewService)
     {
 
     }

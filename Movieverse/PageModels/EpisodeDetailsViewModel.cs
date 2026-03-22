@@ -15,7 +15,7 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
     [ObservableProperty] private string _overview;
 
     public EpisodeDetailsPageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService) : base(tmdbService, connectivity, oClient, storageService)
+        StorageService storageService, IInAppReviewService reviewService) : base(tmdbService, connectivity, oClient, storageService, reviewService)
     {
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {

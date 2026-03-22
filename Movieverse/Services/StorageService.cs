@@ -35,7 +35,7 @@ public class StorageService
 
     private static Stack<WatchableVisualMedia> _searchHistoryList = new();
     private static List<WatchableVisualMedia> _favPeople = new();
-    private readonly IGoogleAuthService _firebaseService;
+    private readonly IAuthService _firebaseService;
     private readonly ILocalCache _localCache; // Injected
     private bool _isInitialized;
 
@@ -49,10 +49,15 @@ public class StorageService
 
     public const string FavoritePeople = "favorite-people";
 
-    public StorageService(IGoogleAuthService firebaseService, ILocalCache localCache)
+    public StorageService(IAuthService firebaseService, ILocalCache localCache)
     {
         _firebaseService = firebaseService;
         _localCache = localCache;
+    }
+
+    public void ResetInitialization()
+    {
+        _isInitialized = false;
     }
 
     private async Task LoadFromStorage(string collection, List<WatchableVisualMedia> list)

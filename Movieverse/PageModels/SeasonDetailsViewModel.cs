@@ -28,8 +28,7 @@ public partial class SeasonDetailsPageModel : DetailViewModel
     [ObservableProperty] private string _image;
 
     public SeasonDetailsPageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService) : base(
-        tmdbService, connectivity, oClient, storageService)
+        StorageService storageService, IInAppReviewService reviewService) : base(tmdbService, connectivity, oClient, storageService, reviewService)
     {
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {

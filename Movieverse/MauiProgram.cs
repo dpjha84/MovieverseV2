@@ -22,6 +22,7 @@ using Plugin.Firebase.Auth.Google;
 using Plugin.Firebase.Bundled.Shared;
 using Plugin.Firebase.Bundled.Platforms.Android;
 using Microsoft.Maui.Controls.Compatibility.Platform.Android;
+using Movieverse.Services;
 #endif
 
 namespace Movieverse
@@ -68,6 +69,19 @@ namespace Movieverse
                 {
                     options.Dsn =
                         "https://40a8d8b804934ad18423f1115600179d@o4505365364998144.ingest.sentry.io/4505443665969152";
+                    options.MaxBreadcrumbs = 25;
+
+                    // 2. Disable heavy automatic tracking that might cause jank
+                    // These options are often culprits for large breadcrumb objects
+                    // options.IncludeTextInBreadcrumbs = false; // Default is false, keep it that way
+
+                    // 3. (Optional) Filter breadcrumbs before they are saved
+                    options.SetBeforeBreadcrumb(breadcrumb =>
+                    {
+                        // Drop noisy or large breadcrumbs if needed
+                        if (breadcrumb.Category == "ui.lifecycle") return null;
+                        return breadcrumb;
+                    });
 #if DEBUG
                     options.Debug = true;
                     options.TracesSampleRate = 1.0;
@@ -139,7 +153,7 @@ namespace Movieverse
             builder.Services.AddTransientWithShellRoute<VideoPage, FullScreenImagePageModel>(nameof(VideoPage));
             builder.Services.AddTransientWithShellRoute<SettingsPage, SettingsPageModel>(nameof(SettingsPage));
             builder.Services.AddTransientWithShellRoute<ProfilePage, ProfilePageModel>(nameof(ProfilePage));
-            builder.Services.AddTransientWithShellRoute<TrailersPage, TrailersPageModel>(nameof(TrailersPage));
+            //builder.Services.AddTransientWithShellRoute<TrailersPage, TrailersPageModel>(nameof(TrailersPage));
             builder.Services.AddTransientWithShellRoute<WatchlistPage, WatchlistPageModel>(nameof(WatchlistPage));
             builder.Services.AddTransientWithShellRoute<HistoryPage, HistoryPageModel>(nameof(HistoryPage));
             builder.Services.AddTransientWithShellRoute<FavoritePeoplePage, FavoritePeoplePageModel>(nameof(FavoritePeoplePage));
@@ -151,9 +165,12 @@ namespace Movieverse
 
             // App services
             builder.Services.AddSingleton<INavigationService, MauiNavigationService>();
-            builder.Services.AddSingleton<IAuthService, FirebaseAuthService>();
+            //builder.Services.AddSingleton<IAuthService, FirebaseAuthService>();
 #if ANDROID
-            builder.Services.AddSingleton<IGoogleAuthService, Movieverse.Platforms.Android.GoogleAuthService>();
+            builder.Services.AddSingleton<IAuthService, Movieverse.Platforms.Android.GoogleAuthService>();
+            builder.Services.AddSingleton<IInAppReviewService, Movieverse.Platforms.Android.InAppReviewService>();
+#else
+            builder.Services.AddSingleton<IInAppReviewService, InAppReviewService>();
 #endif
 
             ConfigureWebView();

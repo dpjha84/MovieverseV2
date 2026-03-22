@@ -13,11 +13,11 @@ namespace Movieverse.PageModels;
 public partial class ProfilePageModel : ObservableObject
 {
     //[ObservableProperty] private IFirebaseUser _user;
-    private readonly IGoogleAuthService _googleService;
+    private readonly IAuthService _googleService;
     [ObservableProperty] private string _userName = "My Profile";
     [ObservableProperty] private string _userImageUrl = "user.jpg";
 
-    public ProfilePageModel(IGoogleAuthService googleService)
+    public ProfilePageModel(IAuthService googleService)
     {
         _googleService = googleService;
     }
@@ -38,11 +38,11 @@ public partial class ProfilePageModel : ObservableObject
 
             await _googleService.LogOutAsync();
             Globals.LastLoginTime = DateTime.Now;
-            await Shell.Current.GoToAsync(nameof(SettingsPage), true);
+            await Shell.Current.Navigation.PopAsync();
         }
         catch (Exception ex)
         {
-            await App.Current.MainPage.DisplayAlert("Error", ex.Message, "OK");
+            await App.Current.MainPage.DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 

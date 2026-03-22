@@ -8,7 +8,7 @@
         <!--<Border.GestureRecognizers>
         <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=SearchCommand}" />
     </Border.GestureRecognizers>-->
-    <Border Padding="0" StrokeShape="RoundRectangle 35" Background="{StaticResource PrimaryDark}">
+    <Border Padding="0" StrokeShape="RoundRectangle 35" Background="{StaticResource Primary}">
         <ImageButton HeightRequest="25"
                Margin="0" Padding="8"
                Source="{StaticResource IconSearch}"

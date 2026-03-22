@@ -9,15 +9,17 @@ namespace Movieverse.PageModels;
 
 public abstract partial class DetailViewModel : BasePageModel
 {
+    private readonly IInAppReviewService _reviewService;
+
     [ObservableProperty] string _historyIconSource = "history";
     [ObservableProperty] string _watchlistIconSource = "bookmark";
     [ObservableProperty] private string _releaseDate;
     [ObservableProperty] private string _releaseYear;
 
-    protected DetailViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService)
+    protected DetailViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService, IInAppReviewService reviewService)
         : base(tmdbService, connectivity, oClient, storageService)
     {
-        
+        _reviewService = reviewService;
     }
 
     protected abstract WatchableVisualMedia CreateWatchableMedia();
@@ -66,8 +68,7 @@ public abstract partial class DetailViewModel : BasePageModel
         }
         catch (Exception ex)
         {
-            // Log error or show alert if storage fails
-            await Shell.Current.DisplayAlert("Error", "Could not update watchlist", "OK");
+            await Shell.Current.DisplayAlertAsync("Error", "Could not update watchlist", "OK");
         }
     }
 
@@ -86,6 +87,10 @@ public abstract partial class DetailViewModel : BasePageModel
                 await _storageService.AddToStorage(collection, media);
                 HistoryIconSource = "history_filled";
                 ShowSnackBar($"'{media.Name}' added to history");
+
+                // User just marked something as watched — ideal moment to ask for review.
+                // InAppReviewHelper handles throttling so this won't show every time.
+                await InAppReviewHelper.OnPositiveUserActionAsync(_reviewService);
             }
             else
             {
@@ -99,7 +104,7 @@ public abstract partial class DetailViewModel : BasePageModel
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Error", "Could not update history", "OK");
+            await Shell.Current.DisplayAlertAsync("Error", "Could not update history", "OK");
         }
     }
 
@@ -109,7 +114,6 @@ public abstract partial class DetailViewModel : BasePageModel
         {
             var snackbarOptions = new SnackbarOptions
             {
-                // Optional: Customize colors based on theme here
                 CornerRadius = new CornerRadius(10)
             };
 
