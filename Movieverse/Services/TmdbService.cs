@@ -184,8 +184,12 @@ public class TmdbService
         }
         catch (Exception ex)
         {
-            // Log or capture the exception, then return an empty list as a safe fallback.
-            try { SentryHelper.SendException(ex); } catch { }
+            // Skip reporting transient network connectivity errors to Sentry — these are
+            // expected when the device has no internet access at startup and are not bugs.
+            if (ex is not HttpRequestException && ex.InnerException is not Java.Net.ConnectException)
+            {
+                try { SentryHelper.SendException(ex); } catch { }
+            }
             return new List<WatchableVisualMedia>();
         }
     }
