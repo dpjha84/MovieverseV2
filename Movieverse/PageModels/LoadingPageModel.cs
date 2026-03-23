@@ -38,7 +38,13 @@ public partial class LoadingPageModel : ObservableObject
             // Force heavy initialization to a background thread
             await Task.Run(async () =>
             {
-                await _tmdbService.Init().ConfigureAwait(false);
+                // Only attempt network-dependent initialization when connectivity is available.
+                // If there is no network, skip TmdbService.Init() so the 12 parallel API
+                // calls are never fired and the app can still navigate to cached/empty state.
+                if (Connectivity.Current.NetworkAccess == NetworkAccess.Internet)
+                {
+                    await _tmdbService.Init().ConfigureAwait(false);
+                }
                 await _storageService.Init().ConfigureAwait(false);
             }).ConfigureAwait(false);
 
