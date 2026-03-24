@@ -44,7 +44,7 @@ public partial class SettingsPageModel : ObservableObject
     public ObservableCollection<Language> Languages { get; set; } = new();
     public ObservableRangeCollection<ImageQuality> ImageQualities { get; set; } = new();
 
-    public SettingsPageModel(StorageService storageService, TmdbService tmdbService, IAuthService authService, IInAppReviewService reviewService, ILocalCache localCache, ISettingsService settingsService)
+    public SettingsPageModel(IAuthService authService, IInAppReviewService reviewService, ILocalCache localCache, ISettingsService settingsService)
     {
         //TraktUserName = LocalCache.Instance.Get("traktUserName");
         //TraktUserImage = LocalCache.Instance.Get("traktUserImage");
@@ -53,6 +53,7 @@ public partial class SettingsPageModel : ObservableObject
         _reviewService = reviewService;
         _localCache = localCache;
         _settingsService = settingsService;
+        SettingsService = settingsService;
 
         // Register once in constructor — not on every LoadData() call to avoid duplicate handlers
         WeakReferenceMessenger.Default.SafeRegister<ChangeLanguageMessage>(this, (_, m) => ChangeLanguage(m.Value));
