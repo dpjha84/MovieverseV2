@@ -9,14 +9,6 @@ namespace Movieverse
         public AppShell()
         {
             InitializeComponent();
-
-            // REGISTER ROUTES: Essential for GoToAsync to work
-            Routing.RegisterRoute(nameof(Pages.DetailsPage), typeof(Pages.DetailsPage));
-            //Routing.RegisterRoute(nameof(Pages.CastDetailsPage), typeof(Pages.CastDetailsPage));
-            Routing.RegisterRoute(nameof(Pages.SeriesDetailsPage), typeof(Pages.SeriesDetailsPage));
-            Routing.RegisterRoute(nameof(Pages.SearchPage), typeof(Pages.SearchPage));
-            Routing.RegisterRoute(nameof(Pages.DisclaimerPage), typeof(Pages.DisclaimerPage));
-            Routing.RegisterRoute(nameof(Pages.CustomizePreferencesPage), typeof(Pages.CustomizePreferencesPage));
         }
         public static async Task DisplaySnackbarAsync(string message)
         {
