@@ -55,6 +55,11 @@ public abstract partial class BasePageModel : ObservableObject
     {
         await Task.Delay(300);
 
+        // If the user navigated away during the delay, skip loading to avoid
+        // async image-binding operations running against a detached/disposed page.
+        if (!_isNavigatedTo)
+            return;
+
         bool isDataStale = _settingsService.LastLoginTime > _lastLoadTime ||
                           _settingsService.LastDataChangedTime > _lastLoadTime;
 
@@ -81,6 +86,7 @@ public abstract partial class BasePageModel : ObservableObject
                 IsBusy = true;
 
             await LoadData(); // This calls the subclass implementation
+            _lastLoadTime = DateTime.UtcNow;
         }
         finally
         {
