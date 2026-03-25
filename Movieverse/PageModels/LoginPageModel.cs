@@ -20,24 +20,39 @@ public partial class LoginPageModel : ObservableObject
     [RelayCommand]
     private async Task SignInWithGoogle()
     {
+        if (IsBusy) return;
         IsBusy = true;
-        var user = await _googleService.LoginWithGoogleAsync();
-        if (user != null) EnterApp();
-        IsBusy = false;
+        try
+        {
+            var user = await _googleService.LoginWithGoogleAsync();
+            if (user != null) EnterApp();
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     [RelayCommand]
     private async Task ContinueAsGuest()
     {
+        if (IsBusy) return;
         IsBusy = true;
-        // Firebase Anonymous login treats them as a real user with a unique UID
-        await _googleService.LoginAsGuestAsync();
-        EnterApp();
-        IsBusy = false;
+        try
+        {
+            // Firebase Anonymous login treats them as a real user with a unique UID
+            await _googleService.LoginAsGuestAsync();
+            EnterApp();
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     private void EnterApp()
     {
+        if (Application.Current.MainPage is AppShell) return;
         Globals.LastLoginTime = DateTime.Now;
         Application.Current.MainPage = new AppShell();
     }

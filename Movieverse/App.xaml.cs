@@ -15,4 +15,12 @@ public partial class App : Application
         // Set the initial loading page
         MainPage = ServiceProvider.GetRequiredService<Pages.LoadingPage>();
     }
+
+    protected override Window CreateWindow(IActivationState activationState)
+    {
+        if (Windows.Count > 0)
+            return Windows[0];
+
+        return base.CreateWindow(activationState);
+    }
 }
