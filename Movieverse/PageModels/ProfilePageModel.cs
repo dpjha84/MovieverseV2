@@ -37,7 +37,7 @@ public partial class ProfilePageModel : ObservableObject
         try
         {
 
-
+            await _settingsService.Initialization;
             await _googleService.LogOutAsync();
             _settingsService.LastLoginTime = DateTime.Now;
             await Shell.Current.Navigation.PopAsync();

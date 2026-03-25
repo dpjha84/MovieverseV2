@@ -198,6 +198,7 @@ public interface ISettingsService
     string LangCode { get; }
     string RegionCode { get; }
     Task InitializeAsync();
+    Task Initialization { get; }
 
     DateTime LastLoginTime { get; set; }
     DateTime LastDataChangedTime { get; set; }
@@ -233,16 +234,24 @@ public class SettingsService : ISettingsService
 
     public DateTime LastLoginTime { get; set; }
     public DateTime LastDataChangedTime { get; set; }
+    private readonly TaskCompletionSource _initSource = new();
+    public Task Initialization => _initSource.Task;
 
     public async Task InitializeAsync()
     {
-        // Offload disk reads to a background thread to prevent UI jank
-        await Task.Run(() =>
+        try
         {
-            _language = Preferences.Default.Get("MovieLanguage", GetDefaultLanguage());
-            _region = Preferences.Default.Get("Region", GetDefaultRegion());
-            _imageQuality = Preferences.Default.Get("ImageQuality", "Medium");
-        });
+            // Offload disk reads to a background thread to prevent UI jank
+            await Task.Run(() =>
+            {
+                _language = Preferences.Default.Get("MovieLanguage", GetDefaultLanguage());
+                _region = Preferences.Default.Get("Region", GetDefaultRegion());
+                _imageQuality = Preferences.Default.Get("ImageQuality", "Medium");
+            });
+            // Mark as finished
+            _initSource.TrySetResult();
+        }
+        catch (Exception ex) { _initSource.TrySetException(ex); }
     }
 
     private string GetDefaultLanguage()

@@ -55,6 +55,7 @@ public abstract partial class DetailViewModel : BasePageModel
                 await _storageService.AddToStorage(collection, media);
                 WatchlistIconSource = "bookmark_filled";
                 ShowSnackBar($"'{media.Name}' added to watchlist");
+                await InAppReviewHelper.OnPositiveUserActionAsync(_reviewService);
             }
             else
             {
@@ -63,6 +64,7 @@ public abstract partial class DetailViewModel : BasePageModel
                 ShowSnackBar($"'{media.Name}' removed from watchlist");
             }
 
+            //await _settingsService.Initialization;
             _settingsService.LastDataChangedTime = DateTime.Now;
             WeakReferenceMessenger.Default.Send(new WatchlistChangedMessage(media.MediaType));
         }
@@ -99,6 +101,7 @@ public abstract partial class DetailViewModel : BasePageModel
                 ShowSnackBar($"'{media.Name}' removed from history");
             }
 
+            //await _settingsService.Initialization;
             _settingsService.LastDataChangedTime = DateTime.Now;
             WeakReferenceMessenger.Default.Send(new HistoryChangedMessage(media.MediaType));
         }

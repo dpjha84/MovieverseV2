@@ -7,7 +7,6 @@ namespace Movieverse.PageModels;
 
 public partial class MoviesViewModel : BasePageModel
 {
-    private readonly ISettingsService _settingsService;
     public MoviesViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService, ISettingsService settingsService)
             : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
@@ -71,8 +70,9 @@ public partial class MoviesViewModel : BasePageModel
     {
         await _tmdbService.Init();
         // 1. Prepare data off-thread
-        var reg = _settingsService?.Region;
-        var lang = _settingsService?.Language;
+        //await _settingsService?.Initialization;
+        var reg = _settingsService.Region;
+        var lang = _settingsService.Language;
 
         // 2. Clear UI Collections
         ResetLists();
@@ -99,63 +99,15 @@ public partial class MoviesViewModel : BasePageModel
         internalMediaLists.Add(new MediaList { Title = "Popular people", Page = nameof(PageType.PopularPersonsPage), Container = PopularPersons, Items = _tmdbService.PopularPeople });
 
         // 4. Batch update UI
-        MovieListsToDisplay.AddRange(internalMediaLists);
+        //MovieListsToDisplay.AddRange(internalMediaLists);
 
-        foreach (var list in MovieListsToDisplay)
+        foreach (var list in internalMediaLists)
         {
+            MovieListsToDisplay.Add(list);
             if (list.Items != null)
                 list.Container.AddRange(list.Items);
-        }
-        //Globals.MainPageReloadRequired = false;
-    }
-
-    private Task<IEnumerable<IMedia>> GetData(IEnumerable<IMedia> items)
-    {
-        return Task.FromResult<IEnumerable<IMedia>>(items.ToList());
-    }
-
-    private async Task LoadDataByPageRoute(MediaList list)
-    {
-        //IsBusy = true;
-        try
-        {
-            //if (connectivity.NetworkAccess != NetworkAccess.Internet)
-            //{
-            //    await Shell.Current.DisplayAlert("No connectivity!", "Please check internet and try again.", "OK");
-            //    return;
-            //}
-            //switch (list.Page)
-            //{
-            //    case nameof(PageType.TrendingMoviesPage):
-            //        list.Container.AddRange(await tmdbService.GetTrendingAsync(list.PageNumber));
-            //        break;
-            //    case nameof(PageType.NowPlayingMoviesPage):
-            //        list.Container.AddRange(await tmdbService.GetNowPlayingMoviesAsync(list.PageNumber));
-            //        break;
-            //    case nameof(PageType.UpcomingMoviesPage):
-            //        list.Container.AddRange(await tmdbService.GetUpcomingMoviesAsync(list.PageNumber));
-            //        break;
-            //    case nameof(PageType.PopularMoviesPage):
-            //        list.Container.AddRange(await tmdbService.GetPopularMoviesAsync(list.PageNumber));
-            //        break;
-            //    case nameof(PageType.TopRatedMoviesPage):
-            //        list.Container.AddRange(await tmdbService.GetTopRatedMoviesAsync(list.PageNumber));
-            //        break;
-            //    case nameof(PageType.PopularPersonsPage):
-            //        list.Container.AddRange(await tmdbService.GetPopularPeopleAsync(list.PageNumber));
-            //        break;
-            //        //case nameof(FavoritePeoplePage):
-            //        //    list.Container.AddRange(await GetData(await tmdbService.GetFavoritePeople()));
-            //        //    break;
-            //}
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Unable to get movies: {ex.Message}");
-        }
-        finally
-        {
-            //IsBusy = false;
+            await Task.Yield();
+            await Task.Delay(50);
         }
     }
 
@@ -164,24 +116,4 @@ public partial class MoviesViewModel : BasePageModel
     {
         await Shell.Current.GoToAsync(nameof(SearchPage));
     }
-
-    //[RelayCommand]
-    //private async Task GoToDetails(WatchableVisualMedia monkey)
-    //{
-    //       await handler.GoToDetails(monkey);
-    //   }
-
-    //[RelayCommand]
-    //private async Task LoadMore(string pageRoute)
-    //{
-    //    //if (pageRoute == nameof(FavoritePeoplePage))
-    //    // return;
-
-    //    //var list = mediaLists.FirstOrDefault(x => x.Page == pageRoute);
-    //    //if (list != null)
-    //    //{
-    //    //    ++list.PageNumber;
-    //    //    await LoadDataByPageRoute(list);
-    //    //}
-    //}
 }

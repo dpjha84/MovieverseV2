@@ -33,50 +33,73 @@
                                                VideoTemplate="{StaticResource VideoListRow}"
                                                DiscoverTemplate="{StaticResource DiscoverIemsRow}" />
     </ContentPage.Resources>
-    
+
     <Grid>
-        <RefreshView
-     Command="{Binding RefreshCommand}"
-     IsRefreshing="{Binding IsRefreshing}"
-        RefreshColor="{StaticResource PrimaryDark}">
-                <ScrollView VerticalScrollBarVisibility="Never">
-                    <VerticalStackLayout>
-                        <customControls:MediaDetailHeader Media="{Binding Media}"
-              MediaId="{Binding Media.Id}"
-              Title="{Binding Media.Title}"
-              Image="{Binding Image}"
-              Backdrop="{Binding Backdrop}"
-              GenreText="{Binding GenreText}"
-              Year="{Binding ReleaseYear}"
-              Duration="{Binding Duration}"
-              ReleaseDate="{Binding ReleaseDate}"
-               AddToWatchlist="{Binding AddToWatchlistCommand}"
-                                       AddToHistory="{Binding AddToHistoryCommand}"
-                                       WatchlistIconSource="{Binding WatchlistIconSource}"
-                                       HistoryIconSource="{Binding HistoryIconSource}"
-                                       TmdbRating="{Binding Media.VoteAverage}"
-                                       GotoTmdb="{Binding GoToTmdbCommand}"
-                                       GotoImdb="{Binding GoToImdbCommand}"/>
+        <!-- 1. RefreshView wraps only the CollectionView -->
+        <RefreshView Command="{Binding RefreshCommand}"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     RefreshColor="{StaticResource PrimaryDark}">
 
-                        <Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
-                        <Label Text="{Binding Media.Overview}" LineBreakMode="WordWrap" Margin="10"/>
+            <CollectionView ItemsSource="{Binding MovieListsToDisplay}" 
+                            ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
+                            SelectionMode="None"
+                            VerticalScrollBarVisibility="Never">
 
-                        <customControls:AdmobControl/>
-                        <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}"                                        
-                VerticalScrollBarVisibility="Never"
-                HorizontalScrollBarVisibility="Never"/>
+                <!-- 2. MOVE STATIC CONTENT TO HEADER (Crucial for performance) -->
+                <CollectionView.Header>
+                    <VerticalStackLayout Spacing="0">
+                        <customControls:MediaDetailHeader 
+                            Media="{Binding Media}"
+                            MediaId="{Binding Media.Id}"
+                            Title="{Binding Media.Title}"
+                            Image="{Binding Image}"
+                            Backdrop="{Binding Backdrop}"
+                            GenreText="{Binding GenreText}"
+                            Year="{Binding ReleaseYear}"
+                            Duration="{Binding Duration}"
+                            ReleaseDate="{Binding ReleaseDate}"
+                            AddToWatchlist="{Binding AddToWatchlistCommand}"
+                            AddToHistory="{Binding AddToHistoryCommand}"
+                            WatchlistIconSource="{Binding WatchlistIconSource}"
+                            HistoryIconSource="{Binding HistoryIconSource}"
+                            TmdbRating="{Binding Media.VoteAverage}"
+                            GotoTmdb="{Binding GoToTmdbCommand}"
+                            GotoImdb="{Binding GoToImdbCommand}"/>
+
+                        <Label Text="{Binding Media.Tagline}" 
+                               LineBreakMode="WordWrap" 
+                               Margin="15,10" 
+                               FontAttributes="Bold"
+                               FontSize="16" />
+
+                        <Label Text="{Binding Media.Overview}" 
+                               LineBreakMode="WordWrap" 
+                               Margin="15,0,15,20" 
+                               FontSize="14" />
+
+                        <customControls:AdmobControl Margin="0,10" />
                     </VerticalStackLayout>
-                </ScrollView>
+                </CollectionView.Header>
+
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="15" />
+                </CollectionView.ItemsLayout>
+            </CollectionView>
         </RefreshView>
-        <Border Background="LightGray"
-HeightRequest="40"
-WidthRequest="40"
-Padding="5"
-IsVisible="{Binding IsBusy}"
-StrokeShape="RoundRectangle 30">
-            <ActivityIndicator Style="{StaticResource Loading}"
-               IsRunning="{Binding IsBusy}"
-               IsVisible="{Binding IsBusy}" />
+
+        <!-- 3. Loading Overlay remains on top -->
+        <Border Background="White"
+                HeightRequest="45"
+                WidthRequest="45"
+                IsVisible="{Binding IsBusy}"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                ZIndex="1"
+                StrokeShape="RoundRectangle 22.5">
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               Color="{StaticResource PrimaryDark}"
+                               HeightRequest="30"
+                               WidthRequest="30" />
         </Border>
     </Grid>
 </ContentPage>

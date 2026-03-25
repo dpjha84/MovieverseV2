@@ -26,7 +26,10 @@ public partial class LanguagePopup
         {
             rb.IsChecked = true;
             var lang = rb.Content.ToString();
+            var SettingsService = App.ServiceProvider.GetRequiredService<ISettingsService>();
+            await SettingsService?.Initialization;
             _settingsService.Language = lang;
+            _settingsService.LastDataChangedTime = DateTime.Now;
             //App.ServiceProvider.GetRequiredService<TmdbService>()?.ResetInitialization();
             WeakReferenceMessenger.Default.Send(new ChangeLanguageMessage(lang));
             await MopupService.Instance.PopAsync();
@@ -56,7 +59,10 @@ public partial class CountryPopup
         {
             rb.IsChecked = true;
             var region = rb.Content.ToString();
+            var SettingsService = App.ServiceProvider.GetRequiredService<ISettingsService>();
+            await SettingsService?.Initialization;
             _settingsService.Region = region;
+            _settingsService.LastDataChangedTime = DateTime.Now;
             //App.ServiceProvider.GetRequiredService<TmdbService>()?.ResetInitialization();
             WeakReferenceMessenger.Default.Send(new ChangeRegionMessage(region));
             await MopupService.Instance.PopAsync();

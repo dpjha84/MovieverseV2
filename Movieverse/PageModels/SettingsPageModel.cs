@@ -52,7 +52,7 @@ public partial class SettingsPageModel : ObservableObject
         _authService = authService;
         _reviewService = reviewService;
         _localCache = localCache;
-        _settingsService = settingsService;
+        _settingsService = App.ServiceProvider.GetRequiredService<ISettingsService>();
 
         // Register once in constructor — not on every LoadData() call to avoid duplicate handlers
         WeakReferenceMessenger.Default.SafeRegister<ChangeLanguageMessage>(this, (_, m) => ChangeLanguage(m.Value));
@@ -94,21 +94,21 @@ public partial class SettingsPageModel : ObservableObject
         Languages.Clear();
         ImageQualities.Clear();
 
-        Settings.Add(new SettingsItem { Name = "Movie Language Preference", Value = SettingsService.Language });
-        Settings.Add(new SettingsItem { Name = "Region", Value = SettingsService.Region });
-        Settings.Add(new SettingsItem { Name = "Image Quality", Value = SettingsService.ImageQuality });
+        Settings.Add(new SettingsItem { Name = "Movie Language Preference", Value = _settingsService.Language });
+        Settings.Add(new SettingsItem { Name = "Region", Value = _settingsService.Region });
+        Settings.Add(new SettingsItem { Name = "Image Quality", Value = _settingsService.ImageQuality });
         Settings.Add(new SettingsItem { Name = "Rate us on Play Store" });
         Settings.Add(new SettingsItem { Name = "Share the App" });
         Settings.Add(new SettingsItem { Name = "About" });
 
         foreach (var language in AppConstants.LanguageMap.Keys.OrderBy(x => x))
-            Languages.Add(new Language { Name = language, Selected = SettingsService.Language == language });
+            Languages.Add(new Language { Name = language, Selected = _settingsService.Language == language });
 
         foreach (var region in AppConstants.CountryMap.Keys.OrderBy(x => x))
-            Countries.Add(new Country { Name = region, Selected = SettingsService.Region == region });
+            Countries.Add(new Country { Name = region, Selected = _settingsService.Region == region });
 
         foreach (var q in new[] { "High", "Medium", "Low" })
-            ImageQualities.Add(new ImageQuality { Name = q, Selected = SettingsService.ImageQuality == q });
+            ImageQualities.Add(new ImageQuality { Name = q, Selected = _settingsService.ImageQuality == q });
     }
 
     public void ChangeLanguage(string message)
@@ -166,6 +166,7 @@ public partial class SettingsPageModel : ObservableObject
 
             if (user != null)
             {
+                await _settingsService.Initialization;
                 _settingsService.LastLoginTime = DateTime.Now;
                 UserName = user.DisplayName;
                 LoginDescription = string.Empty;
@@ -198,13 +199,13 @@ public partial class SettingsPageModel : ObservableObject
         switch (item.Name)
         {
             case "Movie Language Preference":
-                await MopupService.Instance.PushAsync(new LanguagePopup(this, SettingsService));
+                await MopupService.Instance.PushAsync(new LanguagePopup(this, _settingsService));
                 break;
             case "Region":
-                await MopupService.Instance.PushAsync(new CountryPopup(this, SettingsService));
+                await MopupService.Instance.PushAsync(new CountryPopup(this, _settingsService));
                 break;
             case "Image Quality":
-                await MopupService.Instance.PushAsync(new ImageQualityPopup(this, SettingsService));
+                await MopupService.Instance.PushAsync(new ImageQualityPopup(this, _settingsService));
                 break;
             case "Rate us on Play Store":
                 // Best practice for a SETTINGS button: 

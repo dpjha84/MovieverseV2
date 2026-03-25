@@ -145,8 +145,8 @@ namespace Movieverse
             // Pages + ViewModels
             builder.Services.AddSingletonWithShellRoute<MainPage, MoviesViewModel>(nameof(MainPage));
             builder.Services.AddTransientWithShellRoute<SearchPage, SearchViewModel>(nameof(SearchPage));
-            builder.Services.AddTransientWithShellRoute<DetailsPage, MonkeyDetailsViewModel>(nameof(DetailsPage));
-            builder.Services.AddTransientWithShellRoute<SeriesDetailsPage, SeriesDetailsViewModel>(nameof(SeriesDetailsPage));
+            builder.Services.AddTransientWithShellRoute<DetailsPage, MonkeyDetailsViewModel>("movie-details");
+            builder.Services.AddTransientWithShellRoute<SeriesDetailsPage, SeriesDetailsViewModel>("series-details");
             builder.Services.AddTransientWithShellRoute<ItemsPage, ItemsPageModel>(nameof(ItemsPage));
             builder.Services.AddTransientWithShellRoute<CastDetailsPage, CastDetailsViewModel>(nameof(CastDetailsPage));
             builder.Services.AddTransientWithShellRoute<FullScreenImagesPage, FullScreenImagesPageModel>(nameof(FullScreenImagesPage));
@@ -155,7 +155,7 @@ namespace Movieverse
             builder.Services.AddTransientWithShellRoute<VideoPage, FullScreenImagePageModel>(nameof(VideoPage));
             builder.Services.AddTransientWithShellRoute<SettingsPage, SettingsPageModel>(nameof(SettingsPage));
             builder.Services.AddTransientWithShellRoute<ProfilePage, ProfilePageModel>(nameof(ProfilePage));
-            //builder.Services.AddTransientWithShellRoute<TrailersPage, TrailersPageModel>(nameof(TrailersPage));
+            builder.Services.AddTransientWithShellRoute<TrailersPage, TrailersPageModel>(nameof(TrailersPage));
             builder.Services.AddTransientWithShellRoute<WatchlistPage, WatchlistPageModel>(nameof(WatchlistPage));
             builder.Services.AddTransientWithShellRoute<HistoryPage, HistoryPageModel>(nameof(HistoryPage));
             builder.Services.AddTransientWithShellRoute<FavoritePeoplePage, FavoritePeoplePageModel>(nameof(FavoritePeoplePage));

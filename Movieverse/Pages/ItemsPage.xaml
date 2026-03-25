@@ -12,6 +12,9 @@
     NavigationPage.HasBackButton="False"
     Shell.TabBarIsVisible="False"
     x:DataType="viewModels:ItemsPageModel">
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior Command="{Binding BackCommand}" />
+    </Shell.BackButtonBehavior>
 
     <ContentPage.Behaviors>
         <toolkit:EventToCommandBehavior EventName="Appearing"

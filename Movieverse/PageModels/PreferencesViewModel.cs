@@ -15,8 +15,10 @@ public partial class PreferencesViewModel : SettingsPageModel
     }
 
     [RelayCommand]
-    private Task RefreshAsync()
+    private async Task RefreshAsync()
     {
+        var SettingsService = App.ServiceProvider.GetRequiredService<ISettingsService>();
+        await SettingsService?.Initialization;
         Settings.Clear();
         Countries.Clear();
         Languages.Clear();
@@ -52,6 +54,6 @@ public partial class PreferencesViewModel : SettingsPageModel
         WeakReferenceMessenger.Default.SafeRegister<ImageQualityChangedMessage>(this,
                         (_, m) => ChangeImageQuality(m.Value));
 
-        return Task.CompletedTask;
+        return;
     }
 }

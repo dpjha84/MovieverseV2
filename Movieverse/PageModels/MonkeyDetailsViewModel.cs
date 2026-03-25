@@ -124,11 +124,14 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
             tempLists.Add(new MediaList { Title = "Similar", Container = SimilarMovies, Page = "SimilarPage", Items = Media.Similar.Results.ToMediaList() });
 
         // 5. Atomic UI Update
-        MovieListsToDisplay.AddRange(tempLists);
-        foreach (var list in MovieListsToDisplay)
+        //MovieListsToDisplay.AddRange(tempLists);
+        foreach (var list in tempLists)
         {
+            MovieListsToDisplay.Add(list);
             if (list.Items != null)
                 list.Container.AddRange(list.Items);
+            await Task.Yield();
+            await Task.Delay(50);
         }
     }
 

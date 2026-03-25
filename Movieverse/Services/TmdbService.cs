@@ -123,6 +123,7 @@ public class TmdbService
             catch { return new List<WatchableVisualMedia>(); }
         });
 
+        await _settingsService.Initialization;
         var trendingTask = Safe(() => GetTrendingAsync());
         var nowPlayingTask = Safe(() => GetNowPlayingMoviesAsync());
         var upcomingTask = Safe(() => GetUpcomingMoviesAsync());

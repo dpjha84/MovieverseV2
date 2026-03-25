@@ -11,6 +11,8 @@ public partial class LoadingPageModel : ObservableObject
     private readonly IAuthService _authService; // Wrap Firebase Auth for testing
     private readonly IInAppReviewService _reviewService;
     private readonly ISettingsService _settingsService;
+    private bool _isNavigating = false;
+
 
     public LoadingPageModel(
         TmdbService tmdb,
@@ -31,44 +33,43 @@ public partial class LoadingPageModel : ObservableObject
     [RelayCommand]
     private async Task Appearing()
     {
-        await Task.Delay(200); // Give the UI time to render the loading spinner
+        if (_isNavigating) return;
+        _isNavigating = true;
 
         try
         {
-            // Force heavy initialization to a background thread
-            await Task.Run(async () =>
+            // 1. Kick off heavy data loading in the background (DO NOT AWAIT IT HERE)
+            // This starts filling the CacheRepo/TMDB lists while the user is navigating.
+            _ = Task.Run(async () =>
             {
-                await _tmdbService.Init().ConfigureAwait(false);
-                await _storageService.Init().ConfigureAwait(false);
-            }).ConfigureAwait(false);
+                await _tmdbService.Init();
+                await _storageService.Init();
+            });
+
+            // 2. Wait ONLY for the critical Settings (Language/Region)
+            // This is fast (Disk I/O) and ensures the next page has the right context.
+            await _settingsService.Initialization;
 
             var isLoggedIn = _authService.UserLoggedIn;
 
-            // Switch back to UI thread ONLY for the navigation swap
-            MainThread.BeginInvokeOnMainThread(async () =>
+            // 3. Navigate Immediately
+            if (isLoggedIn)
             {
-                try
-                {
-                    if (isLoggedIn)
-                    {
-                        _settingsService.LastLoginTime = DateTime.Now;
-                        await _navigationService.InitializeMainApp();
-                        await InAppReviewHelper.OnAppOpenedAsync(_reviewService);
-                    }
-                    else
-                    {
-                        await _navigationService.InitializeOnboarding();
-                    }
-                }
-                catch (Exception navEx)
-                {
-                    SentryHelper.Send(() => SentrySdk.CaptureMessage($"Navigation Failure: {navEx}", SentryLevel.Error));
-                }
-            });
+                await _navigationService.InitializeMainApp();
+
+                // Fire-and-forget these non-critical tasks
+                _ = InAppReviewHelper.OnAppOpenedAsync(_reviewService);
+            }
+            else
+            {
+                await _navigationService.InitializeOnboarding();
+            }
         }
         catch (Exception ex)
         {
-            SentryHelper.Send(() => SentrySdk.CaptureMessage($"App startup failure: {ex}", SentryLevel.Error));
+            SentryHelper.Send(() => SentrySdk.CaptureException(ex));
+            // Fallback navigation so user isn't stuck on a spinner forever
+            await _navigationService.InitializeOnboarding();
         }
     }
 }

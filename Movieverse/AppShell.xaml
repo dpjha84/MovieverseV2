@@ -5,6 +5,7 @@
        Shell.TitleColor="{StaticResource Primary}"
        Shell.UnselectedColor="LightGray"
        Shell.ForegroundColor="White"
+       Shell.FlyoutBehavior="Disabled"
        x:Class="Movieverse.AppShell">
 
     <TabBar x:Name="shelltabbar">
@@ -12,7 +13,7 @@
         <Tab Title="Home"
              Icon="{StaticResource IconHome}"
              x:Name="shelltab_0">
-            <ShellContent Route="MainPage"
+            <ShellContent
                           ContentTemplate="{DataTemplate pages:MainPage}" />
         </Tab>
 
@@ -20,15 +21,12 @@
              Icon="{StaticResource IconWatchlist}"
              x:Name="shelltab_1">
             <ShellContent Title="Watchlist"
-                          Route="WatchlistPage"
                           Icon="{StaticResource IconWatchlist}"
                           ContentTemplate="{DataTemplate pages:WatchlistPage}" />
             <ShellContent Title="History"
-                          Route="HistoryPage"
                           Icon="tv"
                           ContentTemplate="{DataTemplate pages:HistoryPage}" />
             <ShellContent Title="Favorite People"
-                          Route="FavoritePeoplePage"
                           Icon="tv"
                           ContentTemplate="{DataTemplate pages:FavoritePeoplePage}" />
         </Tab>
@@ -36,7 +34,7 @@
         <Tab Title="Profile"
              Icon="{StaticResource IconUser}"
              x:Name="shelltab_2">
-            <ShellContent Route="SettingsPage"
+            <ShellContent 
                           ContentTemplate="{DataTemplate pages:SettingsPage}" />
         </Tab>
 

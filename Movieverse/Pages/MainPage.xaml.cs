@@ -18,33 +18,18 @@ namespace Movieverse.Pages
 
         protected override bool OnBackButtonPressed()
         {
-            Task<bool> answer = DisplayAlert("Exit Movieverse?", "Do you want to exit?", "Yes", "No");
-            answer.ContinueWith(task =>
+            // Fire and forget the async dialog
+            Dispatcher.Dispatch(async () =>
             {
-                if (task.Result)
+                bool answer = await DisplayAlertAsync("Exit Movieverse?", "Do you want to exit?", "Yes", "No");
+                if (answer)
                 {
-                    Application.Current.Quit();
+                    Application.Current?.Quit();
                 }
             });
+
+            // Return true to prevent the OS from closing the app immediately
             return true;
         }
-
-        private async void Button_Clicked(object sender, EventArgs e)
-        {
-            try
-            {
-                var user = await googleService.LoginWithGoogleAsync();
-                if (user != null)
-                {
-                    ((AppShell)App.Current.MainPage).SwitchtoTab(1);
-                }
-            }
-            catch (Exception ex)
-            {
-                await App.Current.MainPage.DisplayAlertAsync("Error", ex.Message, "OK");
-            }
-        }
     }
-
-
 }

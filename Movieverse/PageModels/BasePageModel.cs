@@ -53,7 +53,13 @@ public abstract partial class BasePageModel : ObservableObject
     [RelayCommand]
     public virtual async Task Appearing()
     {
+        // Wait for the animation to finish
         await Task.Delay(300);
+
+        // Guard: If the user navigated away during the delay, stop here.
+        //if (!_isNavigatedTo) return;
+
+        await _settingsService.Initialization;
 
         bool isDataStale = _settingsService.LastLoginTime > _lastLoadTime ||
                           _settingsService.LastDataChangedTime > _lastLoadTime;
@@ -62,6 +68,7 @@ public abstract partial class BasePageModel : ObservableObject
         {
             await ExecuteLoadAsync(isManualRefresh: false);
             _dataLoaded = true;
+            _lastLoadTime = DateTime.Now; // Update the timestamp
         }
     }
 
@@ -124,9 +131,25 @@ public abstract partial class BasePageModel : ObservableObject
     public virtual void NavigatedFrom() => _isNavigatedTo = false;
 
     [RelayCommand]
-    private async Task Back()
+    public async Task Back()
     {
-        await Shell.Current.Navigation.PopAsync();
+        try
+        {
+            if (Shell.Current.Navigation.NavigationStack.Count > 1)
+            {
+                await Shell.Current.Navigation.PopAsync(true);
+            }
+            else
+            {
+                await Shell.Current.GoToAsync("..");
+            }
+        }
+        catch (Exception ex)
+        {
+            // Ultimate fallback - force navigation to root
+            System.Diagnostics.Debug.WriteLine($"Back navigation failed: {ex.Message}");
+            //await Shell.Current.GoToAsync("//DetailsPage");
+        }
     }
 
     [RelayCommand]
@@ -174,7 +197,7 @@ public abstract partial class BasePageModel : ObservableObject
                 case MediaType.Movie:
                     {
                         var media = await _tmdbService.GetMovieAsync(monkey.Id);
-                        await Shell.Current.GoToAsync(nameof(DetailsPage), true, new Dictionary<string, object>
+                        await Shell.Current.GoToAsync("movie-details", true, new Dictionary<string, object>
         {
             { nameof(Media), media }
         });
@@ -185,7 +208,7 @@ public abstract partial class BasePageModel : ObservableObject
                         //var media = await _tmdbService.GetSeriesSummary(monkey.Id);
                         var media = await _tmdbService.GetTvShow(monkey.Id);
 
-                        await Shell.Current.GoToAsync(nameof(SeriesDetailsPage), true, new Dictionary<string, object>
+                        await Shell.Current.GoToAsync("series-details", true, new Dictionary<string, object>
                     {
                         { nameof(Media), media }
                     });

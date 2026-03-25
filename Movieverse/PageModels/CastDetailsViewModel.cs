@@ -111,9 +111,15 @@ public partial class CastDetailsViewModel : BasePageModel
         }
 
         // 4. Update Collections
-        MovieListsToDisplay.AddRange(tempLists);
+        //MovieListsToDisplay.AddRange(tempLists);
         foreach (var list in MovieListsToDisplay)
-            list.Container.AddRange(list.Items);
+        {
+            MovieListsToDisplay.Add(list);
+            if (list.Items != null)
+                list.Container.AddRange(list.Items);
+            await Task.Yield();
+            await Task.Delay(50);
+        }
     }
 
     [RelayCommand]
@@ -134,6 +140,7 @@ public partial class CastDetailsViewModel : BasePageModel
             FavoriteIconSource = "heart";
             ShowSnackBar($"'{Person.Name}' removed from favorites");
         }
+        //await _settingsService.Initialization;
         _settingsService.LastDataChangedTime = DateTime.Now;
         WeakReferenceMessenger.Default.Send(new FavoriteListChangedMessage());
     }

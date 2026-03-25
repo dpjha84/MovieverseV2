@@ -9,8 +9,8 @@ namespace Movieverse
     {
         private const string AppOpenCountKey = "app_open_count";
         private const string LastReviewRequestKey = "last_review_request";
-        private const int MinAppOpensBeforeReview = 2;
-        private const int MinDaysBetweenRequests = 2;
+        private const int MinAppOpensBeforeReview = 5;
+        private const int MinDaysBetweenRequests = 15;
 
         /// <summary>
         /// Call this on app startup (e.g. in LoadingPageModel).
