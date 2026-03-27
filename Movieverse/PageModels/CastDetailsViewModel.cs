@@ -112,7 +112,7 @@ public partial class CastDetailsViewModel : BasePageModel
 
         // 4. Update Collections
         //MovieListsToDisplay.AddRange(tempLists);
-        foreach (var list in MovieListsToDisplay)
+        foreach (var list in tempLists)
         {
             MovieListsToDisplay.Add(list);
             if (list.Items != null)

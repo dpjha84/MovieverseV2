@@ -126,7 +126,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
             Page = nameof(Similar),
             Items = Media.Similar?.ToMediaList()
         });
-        foreach (var list in MovieListsToDisplay)
+        foreach (var list in mediaLists)
         {
             MovieListsToDisplay.Add(list);
             if (list.Items != null)

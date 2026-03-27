@@ -103,7 +103,7 @@ public partial class SeasonDetailsPageModel : DetailViewModel
             Page = nameof(Episodes),
             Items = Media.Episodes.ToMediaList(PageParams.SeriesId, PageParams.SeriesName, Media).ToList()
         });
-        foreach (var list in MovieListsToDisplay)
+        foreach (var list in mediaLists)
         {
             MovieListsToDisplay.Add(list);
             if (list.Items != null)

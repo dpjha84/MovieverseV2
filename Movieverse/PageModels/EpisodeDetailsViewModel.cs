@@ -91,7 +91,7 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
         }
 
         // 4. Update UI
-        foreach (var list in MovieListsToDisplay)
+        foreach (var list in tempLists)
         {
             MovieListsToDisplay.Add(list);
             if (list.Items != null)
