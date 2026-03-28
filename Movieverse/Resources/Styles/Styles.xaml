@@ -2,8 +2,7 @@
 <?xaml-comp compile="true" ?>
 <ResourceDictionary 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:shimmer="clr-namespace:Syncfusion.Maui.Toolkit.Shimmer;assembly=Syncfusion.Maui.Toolkit">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <Style TargetType="ActivityIndicator">
         <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource White}}" />
@@ -442,10 +441,10 @@
         <Setter Property="SelectedTabColor" Value="{StaticResource Primary}" />
     </Style>
 
-    <Style TargetType="shimmer:SfShimmer">
+    <!--<Style TargetType="shimmer:SfShimmer">
         <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource DarkSecondaryBackground}, Dark={StaticResource DarkSecondaryBackground}}" />
         <Setter Property="WaveColor" Value="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}" />
-    </Style>
+    </Style>-->
 
     <Style TargetType="Label"
            x:Key="BaseLabel">

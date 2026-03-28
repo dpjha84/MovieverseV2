@@ -111,7 +111,7 @@
 		<PackageReference Include="Plugin.Firebase.Auth.Google" Version="3.1.2" />
 		<PackageReference Include="Plugin.Firebase.Firestore" Version="4.0.0" />
 		<PackageReference Include="Plugin.MauiMTAdmob" Version="2.0.2" />
-		<PackageReference Include="Syncfusion.Maui.Toolkit" Version="1.0.2" />
+		<!--<PackageReference Include="Syncfusion.Maui.Toolkit" Version="1.0.2" />-->
 		<PackageReference Include="TMDbLib" Version="2.2.0" />
 		<PackageReference Include="Mopups" Version="1.3.2" />
 		<PackageReference Include="OmdbApiNet" Version="1.3.0" />
@@ -121,51 +121,6 @@
 		</PackageReference>
 		<PackageReference Include="Sentry.Maui" Version="5.0.1" />
 		<PackageReference Include="CardsView.Maui" Version="1.1.0" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<Compile Update="CustomControls\BackButton.xaml.cs">
-			<DependentUpon>BackButton.xaml</DependentUpon>
-		</Compile>
-		<Compile Update="CustomControls\LoadingControl.xaml.cs">
-			<DependentUpon>LoadingControl.xaml</DependentUpon>
-		</Compile>
-		<Compile Update="Pages\LoginPage.xaml.cs">
-			<DependentUpon>LoginPage.xaml</DependentUpon>
-		</Compile>
-		<Compile Update="Pages\SearchPage.xaml.cs">
-			<DependentUpon>SearchPage.xaml</DependentUpon>
-		</Compile>
-		<Compile Update="Pages\ProfilePage.xaml.cs">
-			<DependentUpon>ProfilePage.xaml</DependentUpon>
-		</Compile>
-		<Compile Update="Pages\LoadingPage.xaml.cs">
-			<DependentUpon>LoadingPage.xaml</DependentUpon>
-		</Compile>
-	</ItemGroup>
-
-	<ItemGroup>
-		<MauiXaml Update="CustomControls\BackButton.xaml">
-			<Generator>MSBuild:Compile</Generator>
-		</MauiXaml>
-		<MauiXaml Update="CustomControls\LoadingControl.xaml">
-			<Generator>MSBuild:Compile</Generator>
-		</MauiXaml>
-		<MauiXaml Update="Pages\FavoritePeoplePage.xaml">
-			<Generator>MSBuild:Compile</Generator>
-		</MauiXaml>
-		<MauiXaml Update="Pages\LoginPage.xaml">
-			<Generator>MSBuild:Compile</Generator>
-		</MauiXaml>
-		<MauiXaml Update="Pages\ProfilePage.xaml">
-			<Generator>MSBuild:Compile</Generator>
-		</MauiXaml>
-		<MauiXaml Update="Pages\LoadingPage.xaml">
-			<Generator>MSBuild:Compile</Generator>
-		</MauiXaml>
-		<MauiXaml Update="Resources\Styles\Converters.xaml">
-			<Generator>MSBuild:Compile</Generator>
-		</MauiXaml>
 	</ItemGroup>
 
 </Project>

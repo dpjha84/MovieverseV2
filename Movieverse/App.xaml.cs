@@ -25,9 +25,12 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState activationState)
     {
+        // Check if there's already a window
         if (Windows.Count > 0)
             return Windows[0];
 
-        return base.CreateWindow(activationState);
+        // Create a new window with your main page
+        var mainPage = ServiceProvider?.GetService<LoadingPage>();
+        return new Window(mainPage);
     }
 }

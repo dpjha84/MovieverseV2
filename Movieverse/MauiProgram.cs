@@ -4,7 +4,6 @@ using Mopups.Hosting;
 using Mopups.Services;
 using Movieverse.Handlers;
 using PanCardView;
-using Syncfusion.Maui.Toolkit.Hosting;
 using TMDbLib.Client;
 using Microsoft.Maui.LifecycleEvents;
 using Movieverse.Caching;
@@ -62,7 +61,6 @@ namespace Movieverse
                 .UseAdMob()
 #endif
                 .UseMauiCommunityToolkit()
-                .ConfigureSyncfusionToolkit()
                 .UseCardsView()
                 .ConfigureMopups()
                 .UseSentry(options =>
