@@ -192,6 +192,7 @@ public abstract partial class BasePageModel : ObservableObject
         IsBusy = true;
         try
         {
+            SentryHelper.Send(() => SentrySdk.CaptureMessage($"GoToDetails: {monkey.MediaType} : {monkey.Name}"));
             switch (monkey.MediaType)
             {
                 case MediaType.Movie:
@@ -258,7 +259,8 @@ public abstract partial class BasePageModel : ObservableObject
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Navigation error: {ex.Message}");
+            SentryHelper.Send(() => SentrySdk.CaptureException(ex));
+            await Shell.Current.DisplayAlertAsync("Error", "Could not open the page", "OK");
         }
         finally
         {
@@ -269,17 +271,20 @@ public abstract partial class BasePageModel : ObservableObject
     [RelayCommand]
     private async Task ShowVideoById(WatchableVisualMedia video)
     {
-        if (IsBusy || video == null)
-            return;
-
-        //IsBusy = true;
         try
         {
-            //SentryHelper.Send(() => SentrySdk.CaptureMessage($"ShowVideoById: Type:{GetType()} videoId: {video.Id} video name: {video.Name}"));
+            if (IsBusy || video == null)
+                return;
+
             await Shell.Current.GoToAsync(nameof(VideoPage), true, new Dictionary<string, object>
             {
                 { "ImagePath", video.Name }
             });
+        }
+        catch (Exception ex)
+        {
+            SentryHelper.Send(() => SentrySdk.CaptureException(ex));
+            await Shell.Current.DisplayAlertAsync("Error", "Could not open the video", "OK");
         }
         finally
         {
@@ -292,7 +297,6 @@ public abstract partial class BasePageModel : ObservableObject
     {
         if (media?.Name != null || string.IsNullOrWhiteSpace(media?.Image))
             return;
-        //IsBusy = true;
         try
         {
             //SentryHelper.Send(() => SentrySdk.CaptureMessage($"ShowImage: {media.Id} {media.Name}"));
@@ -301,9 +305,10 @@ public abstract partial class BasePageModel : ObservableObject
                 { "Media", Tuple.Create(media, media.Image, MediaType.People) }
             });
         }
-        finally
+        catch (Exception ex)
         {
-            //IsBusy = false;
+            SentryHelper.Send(() => SentrySdk.CaptureException(ex));
+            await Shell.Current.DisplayAlertAsync("Error", "Could not open the image", "OK");
         }
     }
 
@@ -312,7 +317,6 @@ public abstract partial class BasePageModel : ObservableObject
     {
         if (media?.Name != null || string.IsNullOrWhiteSpace(media?.Image))
             return;
-        //IsBusy = true;
         try
         {
             //SentryHelper.Send(() => SentrySdk.CaptureMessage($"ShowImage: {media.Id} {media.Name}"));
@@ -321,9 +325,10 @@ public abstract partial class BasePageModel : ObservableObject
                 { "Media", Tuple.Create(media, media.Image, media.MediaType) }
             });
         }
-        finally
+        catch (Exception ex)
         {
-            //IsBusy = false;
+            SentryHelper.Send(() => SentrySdk.CaptureException(ex));
+            await Shell.Current.DisplayAlertAsync("Error", "Could not open the image", "OK");
         }
     }
 

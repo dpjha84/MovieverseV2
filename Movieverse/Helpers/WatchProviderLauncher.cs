@@ -65,42 +65,50 @@ public static class WatchProviderLauncher
     {
         if (!ProviderMap.TryGetValue(providerId, out var entry))
             return;
-
-#if ANDROID
-        var context = Android.App.Application.Context;
-
-        // Try search URL inside the app first
-        if (!string.IsNullOrWhiteSpace(mediaTitle) && SearchUrlMap.TryGetValue(providerId, out var searchUrl))
-        {
-            try
-            {
-                var encoded = Uri.EscapeDataString(mediaTitle);
-                var url = string.Format(searchUrl, encoded);
-                var viewIntent = new Android.Content.Intent(Android.Content.Intent.ActionView,
-                    Android.Net.Uri.Parse(url));
-                viewIntent.SetPackage(entry.Package);
-                viewIntent.AddFlags(Android.Content.ActivityFlags.NewTask);
-                context.StartActivity(viewIntent);
-                return;
-            }
-            catch { }
-        }
-
-        // Fallback 1: open app home screen
         try
         {
-            var launchIntent = context.PackageManager?.GetLaunchIntentForPackage(entry.Package);
-            if (launchIntent != null)
+#if ANDROID
+            var context = Android.App.Application.Context;
+
+            // Try search URL inside the app first
+            if (!string.IsNullOrWhiteSpace(mediaTitle) && SearchUrlMap.TryGetValue(providerId, out var searchUrl))
             {
-                launchIntent.AddFlags(Android.Content.ActivityFlags.NewTask);
-                context.StartActivity(launchIntent);
-                return;
+                try
+                {
+                    var encoded = Uri.EscapeDataString(mediaTitle);
+                    var url = string.Format(searchUrl, encoded);
+                    var viewIntent = new Android.Content.Intent(Android.Content.Intent.ActionView,
+                        Android.Net.Uri.Parse(url));
+                    viewIntent.SetPackage(entry.Package);
+                    viewIntent.AddFlags(Android.Content.ActivityFlags.NewTask);
+                    context.StartActivity(viewIntent);
+                    return;
+                }
+                catch { }
             }
-        }
-        catch { }
+
+            // Fallback 1: open app home screen
+            try
+            {
+                var launchIntent = context.PackageManager?.GetLaunchIntentForPackage(entry.Package);
+                if (launchIntent != null)
+                {
+                    launchIntent.AddFlags(Android.Content.ActivityFlags.NewTask);
+                    context.StartActivity(launchIntent);
+                    return;
+                }
+            }
+            catch { }
 #endif
 
-        // Fallback 2: app not installed — open Play Store
-        await Browser.Default.OpenAsync(entry.StoreUrl, BrowserLaunchMode.SystemPreferred);
+            // Fallback 2: app not installed — open Play Store
+            await Browser.Default.OpenAsync(entry.StoreUrl, BrowserLaunchMode.SystemPreferred);
+        }
+        catch (Exception ex)
+        {
+            // Log and swallow any exceptions to avoid crashing the app
+            SentryHelper.Send(() => SentrySdk.CaptureException(ex));
+            await Shell.Current.DisplayAlertAsync("Error", "Could not open the streaming app", "OK");
+        }
     }
 }
