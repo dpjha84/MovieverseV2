@@ -7,10 +7,10 @@ namespace Movieverse.Caching;
 
 public enum CacheType
 {
-    HomePage, // key: homePage_IN_he, homePage_US_en
-    SeriesPage, // key: seriesPage_IN_he, homepage_US_en
+    HomePage,
+    SeriesPage,
 
-    MovieIdToMovieDetails, // key: movieId
+    MovieIdToMovieDetails,
     MovieIdToMovieOverview,
     MovieIdToSimilarMovies,
     MovieIdToVideos,
@@ -32,7 +32,6 @@ public class CacheRepo
 {
     private readonly ILocalCache _localCache;
 
-    // 1. Define Lazy fields for all your cache categories
     private readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> _similarMovies;
     private readonly Lazy<Cache<IEnumerable<WatchableVisualMedia>>> _similarSeries;
     private readonly Lazy<Cache<List<WatchableVisualMedia>>> _default;
@@ -57,7 +56,6 @@ public class CacheRepo
     {
         _localCache = localCache;
 
-        // 2. Initialize all Lazy instances with the localCache dependency
         _similarMovies = new(() => new Cache<IEnumerable<WatchableVisualMedia>>(_localCache, CacheType.MovieIdToSimilarMovies.ToString()));
         _similarSeries = new(() => new Cache<IEnumerable<WatchableVisualMedia>>(_localCache, CacheType.SeriesIdToSimilarSeries.ToString()));
         _default = new(() => new Cache<List<WatchableVisualMedia>>(_localCache, "Default"));
@@ -79,7 +77,7 @@ public class CacheRepo
         _personDetails = new(() => new Cache<Person>(_localCache, "PersonDetailsData"));
     }
 
-    // 3. Public Properties to access the Caches
+    // Public accessors
     public Cache<IEnumerable<WatchableVisualMedia>> SimilarMovies => _similarMovies.Value;
     public Cache<IEnumerable<WatchableVisualMedia>> SimilarSeries => _similarSeries.Value;
     public Cache<List<WatchableVisualMedia>> Default => _default.Value;
@@ -99,4 +97,50 @@ public class CacheRepo
     public Cache<SeriesDetailPageMedia> SeriesSummary => _seriesSummary.Value;
     public Cache<SeriesDetailPageMedia> SeriesDetails => _seriesDetails.Value;
     public Cache<Person> PersonDetails => _personDetails.Value;
+
+    /// <summary>
+    /// Clears only the home-page data caches (Default, HomePage, SeriesPage).
+    /// Call this when the user triggers a manual refresh — no need to wipe
+    /// movie/person detail caches which are still valid.
+    /// </summary>
+    public async Task ClearHomePageCachesAsync()
+    {
+        await Task.WhenAll(
+            Default.ClearAsync(),
+            HomePage.ClearAsync(),
+            SeriesPage.ClearAsync()
+        );
+    }
+
+    /// <summary>
+    /// Clears every cache. Use only on logout or settings change (region/language).
+    /// </summary>
+    public async Task ClearAllAsync()
+    {
+        // Only clear Lazy values that have already been created — no point
+        // initializing a cache just to immediately clear it.
+        var tasks = new List<Task>();
+
+        if (_similarMovies.IsValueCreated) tasks.Add(_similarMovies.Value.ClearAsync());
+        if (_similarSeries.IsValueCreated) tasks.Add(_similarSeries.Value.ClearAsync());
+        if (_default.IsValueCreated) tasks.Add(_default.Value.ClearAsync());
+        if (_movieVideos.IsValueCreated) tasks.Add(_movieVideos.Value.ClearAsync());
+        if (_seriesVideos.IsValueCreated) tasks.Add(_seriesVideos.Value.ClearAsync());
+        if (_movieCast.IsValueCreated) tasks.Add(_movieCast.Value.ClearAsync());
+        if (_seriesCast.IsValueCreated) tasks.Add(_seriesCast.Value.ClearAsync());
+        if (_castMovies.IsValueCreated) tasks.Add(_castMovies.Value.ClearAsync());
+        if (_castImages.IsValueCreated) tasks.Add(_castImages.Value.ClearAsync());
+        if (_mediaImdbRating.IsValueCreated) tasks.Add(_mediaImdbRating.Value.ClearAsync());
+        if (_homePage.IsValueCreated) tasks.Add(_homePage.Value.ClearAsync());
+        if (_seriesPage.IsValueCreated) tasks.Add(_seriesPage.Value.ClearAsync());
+        if (_movieDetailsData.IsValueCreated) tasks.Add(_movieDetailsData.Value.ClearAsync());
+        if (_movieSummary.IsValueCreated) tasks.Add(_movieSummary.Value.ClearAsync());
+        if (_seasonSummary.IsValueCreated) tasks.Add(_seasonSummary.Value.ClearAsync());
+        if (_tvShowSummary.IsValueCreated) tasks.Add(_tvShowSummary.Value.ClearAsync());
+        if (_seriesSummary.IsValueCreated) tasks.Add(_seriesSummary.Value.ClearAsync());
+        if (_seriesDetails.IsValueCreated) tasks.Add(_seriesDetails.Value.ClearAsync());
+        if (_personDetails.IsValueCreated) tasks.Add(_personDetails.Value.ClearAsync());
+
+        await Task.WhenAll(tasks);
+    }
 }

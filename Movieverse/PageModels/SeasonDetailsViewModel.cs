@@ -103,14 +103,9 @@ public partial class SeasonDetailsPageModel : DetailViewModel
             Page = nameof(Episodes),
             Items = Media.Episodes.ToMediaList(PageParams.SeriesId, PageParams.SeriesName, Media).ToList()
         });
-        foreach (var list in mediaLists)
-        {
-            MovieListsToDisplay.Add(list);
-            if (list.Items != null)
-                list.Container.AddRange(list.Items);
-            await Task.Yield();
-            await Task.Delay(50);
-        }
+        MovieListsToDisplay.AddRange(mediaLists);
+        foreach (var list in mediaLists.Where(l => l.Items != null))
+            list.Container.AddRange(list.Items);
     }
 
     //   [RelayCommand]

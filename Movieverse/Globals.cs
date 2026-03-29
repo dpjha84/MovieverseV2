@@ -168,7 +168,6 @@ public static class AppConstants
 
     public static string GetImagePrefix(string quality, string type = "poster")
     {
-        quality = "Medium";
         return quality switch
         {
             "High" => type == "poster" ? TmdbImagePosterPrefixHigh : TmdbImageBackdropPrefixHigh,

@@ -98,17 +98,9 @@ public partial class MoviesViewModel : BasePageModel
         internalMediaLists.Add(new MediaList { Title = "Top Rated TV shows", Page = nameof(PageType.TopRated), Container = TopRated, Items = _tmdbService.TopRatedTvShows });
         internalMediaLists.Add(new MediaList { Title = "Popular people", Page = nameof(PageType.PopularPersonsPage), Container = PopularPersons, Items = _tmdbService.PopularPeople });
 
-        // 4. Batch update UI
-        //MovieListsToDisplay.AddRange(internalMediaLists);
-
-        foreach (var list in internalMediaLists)
-        {
-            MovieListsToDisplay.Add(list);
-            if (list.Items != null)
-                list.Container.AddRange(list.Items);
-            await Task.Yield();
-            await Task.Delay(50);
-        }
+        MovieListsToDisplay.AddRange(internalMediaLists);
+        foreach (var list in internalMediaLists.Where(l => l.Items != null))
+            list.Container.AddRange(list.Items);
     }
 
     [RelayCommand]

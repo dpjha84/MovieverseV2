@@ -91,13 +91,8 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
         }
 
         // 4. Update UI
-        foreach (var list in tempLists)
-        {
-            MovieListsToDisplay.Add(list);
-            if (list.Items != null)
-                list.Container.AddRange(list.Items);
-            await Task.Yield();
-            await Task.Delay(50);
-        }
+        MovieListsToDisplay.AddRange(tempLists);
+        foreach (var list in tempLists.Where(l => l.Items != null))
+            list.Container.AddRange(list.Items);
     }
 }

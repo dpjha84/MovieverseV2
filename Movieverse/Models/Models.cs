@@ -315,3 +315,11 @@ public class PersonDetailPageMedia : WatchableVisualMedia
     public IEnumerable<WatchableVisualMedia> Movies { get; set; }
     public IEnumerable<WatchableVisualMedia> TvShows { get; set; }
 }
+
+public class WatchProvider
+{
+    public int ProviderId { get; set; }
+    public string ProviderName { get; set; }
+    public string LogoPath { get; set; }
+    public string LogoUrl { get; set; }
+}

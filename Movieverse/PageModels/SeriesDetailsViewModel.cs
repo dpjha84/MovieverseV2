@@ -126,14 +126,9 @@ public partial class SeriesDetailsViewModel : DetailViewModel
             Page = nameof(Similar),
             Items = Media.Similar?.ToMediaList()
         });
-        foreach (var list in mediaLists)
-        {
-            MovieListsToDisplay.Add(list);
-            if (list.Items != null)
-                list.Container.AddRange(list.Items);
-            await Task.Yield();
-            await Task.Delay(50);
-        }
+        MovieListsToDisplay.AddRange(mediaLists);
+        foreach (var list in mediaLists.Where(l => l.Items != null))
+            list.Container.AddRange(list.Items);
     }
 
     protected override void ResetLists()

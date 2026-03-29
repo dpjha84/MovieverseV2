@@ -22,7 +22,7 @@
             EventName="NavigatedFrom"
             Command="{Binding NavigatedFromCommand}" />
         <toolkit:EventToCommandBehavior
-            EventName="Appearing"                
+            EventName="Appearing"
             Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>
 
@@ -35,20 +35,19 @@
     </ContentPage.Resources>
 
     <Grid>
-        <!-- 1. RefreshView wraps only the CollectionView -->
         <RefreshView Command="{Binding RefreshCommand}"
                      IsRefreshing="{Binding IsRefreshing}"
                      RefreshColor="{StaticResource PrimaryDark}">
 
-            <CollectionView ItemsSource="{Binding MovieListsToDisplay}" 
+            <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
                             ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
                             SelectionMode="None"
                             VerticalScrollBarVisibility="Never">
 
-                <!-- 2. MOVE STATIC CONTENT TO HEADER (Crucial for performance) -->
                 <CollectionView.Header>
                     <VerticalStackLayout Spacing="0">
-                        <customControls:MediaDetailHeader 
+
+                        <customControls:MediaDetailHeader
                             Media="{Binding Media}"
                             MediaId="{Binding Media.Id}"
                             Title="{Binding Media.Title}"
@@ -64,20 +63,12 @@
                             HistoryIconSource="{Binding HistoryIconSource}"
                             TmdbRating="{Binding Media.VoteAverage}"
                             GotoTmdb="{Binding GoToTmdbCommand}"
-                            GotoImdb="{Binding GoToImdbCommand}"/>
-
-                        <Label Text="{Binding Media.Tagline}" 
-                               LineBreakMode="WordWrap" 
-                               Margin="15,10" 
-                               FontAttributes="Bold"
-                               FontSize="16" />
-
-                        <Label Text="{Binding Media.Overview}" 
-                               LineBreakMode="WordWrap" 
-                               Margin="15,0,15,20" 
-                               FontSize="14" />
+                            GotoImdb="{Binding GoToImdbCommand}"
+                            WatchProviders="{Binding WatchProviders}"
+                            OpenProvider="{Binding OpenProviderCommand}" />
 
                         <customControls:AdmobControl Margin="0,10" />
+
                     </VerticalStackLayout>
                 </CollectionView.Header>
 
@@ -87,7 +78,7 @@
             </CollectionView>
         </RefreshView>
 
-        <!-- 3. Loading Overlay remains on top -->
+        <!-- Loading Overlay -->
         <Border Background="White"
                 HeightRequest="45"
                 WidthRequest="45"
