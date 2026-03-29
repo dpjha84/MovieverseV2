@@ -63,8 +63,12 @@ public static class WatchProviderLauncher
     /// </summary>
     public static async Task LaunchAsync(int providerId, string mediaTitle = null)
     {
+        SentryHelper.Send(() => SentrySdk.CaptureMessage($"Attempting to launch provider {providerId} for '{mediaTitle}'"));
         if (!ProviderMap.TryGetValue(providerId, out var entry))
+        {
+            SentryHelper.Send(() => SentrySdk.CaptureMessage($"provider {providerId} not found for '{mediaTitle}'"));
             return;
+        }
         try
         {
 #if ANDROID
@@ -95,6 +99,7 @@ public static class WatchProviderLauncher
                 {
                     launchIntent.AddFlags(Android.Content.ActivityFlags.NewTask);
                     context.StartActivity(launchIntent);
+                    SentryHelper.Send(() => SentrySdk.CaptureMessage($"Starting provider {providerId} for '{mediaTitle}'"));
                     return;
                 }
             }
@@ -102,6 +107,7 @@ public static class WatchProviderLauncher
 #endif
 
             // Fallback 2: app not installed — open Play Store
+            SentryHelper.Send(() => SentrySdk.CaptureMessage($"Starting provider from fallback {providerId} for '{mediaTitle}'"));
             await Browser.Default.OpenAsync(entry.StoreUrl, BrowserLaunchMode.SystemPreferred);
         }
         catch (Exception ex)
