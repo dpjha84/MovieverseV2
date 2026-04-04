@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Messaging;
 using Movieverse.Caching;
 using Country = Movieverse.Pages.Country;
 using Language = Movieverse.Pages.Language;
-//using TraktNet;
 
 namespace Movieverse.PageModels;
 

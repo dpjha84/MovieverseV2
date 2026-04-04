@@ -6,7 +6,7 @@ public partial class AdmobControl : ContentView
     {
         InitializeComponent();
 
-#if !NET10_0 // Only runs when NOT building for unit tests
+#if ANDROID
         var bannerAd = new Plugin.AdMob.BannerAd
         {
             AdUnitId = "ca-app-pub-9351754143985661/7910003742"

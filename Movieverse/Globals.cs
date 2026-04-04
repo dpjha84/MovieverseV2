@@ -264,17 +264,20 @@ public class SettingsService : ISettingsService
     private string GetDefaultRegion()
     {
 #if ANDROID
-    var androidLocale = Java.Util.Locale.Default;
-    var country = androidLocale.Country; // e.g. "IN", "US", "GB"
-    
-    // Map ISO code back to your CountryMap key
-    var match = AppConstants.CountryMap
-        .FirstOrDefault(x => x.Value == country);
-    
-    if (match.Key != null) return match.Key;
-#endif
+        // SIM country is the most reliable region indicator, independent of language
+        var tel = Android.App.Application.Context
+            .GetSystemService(Android.Content.Context.TelephonyService)
+            as Android.Telephony.TelephonyManager;
 
-        // Fallback for other platforms
+        var simCountry = tel?.SimCountryIso?.ToUpper(); // "IN", "GB", "US"
+        if (!string.IsNullOrWhiteSpace(simCountry))
+        {
+            var match = AppConstants.CountryMap
+                .FirstOrDefault(x => x.Value.Equals(simCountry, StringComparison.OrdinalIgnoreCase));
+            if (match.Key != null) return match.Key;
+        }
+#endif
+        // Fallback for other platforms / no SIM
         var deviceRegion = RegionInfo.CurrentRegion.EnglishName;
         if (deviceRegion == "United States of America") return "United States";
         return deviceRegion;

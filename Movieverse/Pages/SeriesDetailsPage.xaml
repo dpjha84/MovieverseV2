@@ -49,6 +49,7 @@
                                   GenreText="{Binding GenreText}"
                                   Year="{Binding ReleaseYear}"
                                     TmdbRating="{Binding Media.VoteAverage}"
+                                              ImdbRating="{Binding ImdbRating}"
                                               ReleaseDate="{Binding ReleaseDate}"
                                               AddToWatchlist="{Binding AddToWatchlistCommand}"
                                                            AddToHistory="{Binding AddToHistoryCommand}"

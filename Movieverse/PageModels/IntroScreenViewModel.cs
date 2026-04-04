@@ -1,10 +1,8 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
-using AsyncAwaitBestPractices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Movieverse.Caching;
 using Movieverse.Models;
-using Movieverse.Pages;
 
 namespace Movieverse.PageModels;
 
@@ -24,16 +22,6 @@ public class IntroScreenViewModel : ObservableObject
             await Shell.Current.GoToAsync(nameof(MainPage), true);
             return;
         }
-
-        //Task.Factory.StartNew(async () =>
-        //{
-        //    await __tmdbService.GetNowPlayingMoviesAsync();
-        //    await __tmdbService.GetUpcomingMoviesAsync();
-        //    await __tmdbService.GetPopularMoviesAsync();
-        //    await __tmdbService.GetTopRatedMoviesAsync();
-        //    await __tmdbService.GetPopularPeopleAsync();
-        //    await __tmdbService.GetTrendingAsync();
-        //});
         IntroScreens.Add(new IntroScreenModel
         {
             IntroTitle = "Explore movies and TV shows",

@@ -19,6 +19,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
     [ObservableProperty] private string _releaseYear;
     [ObservableProperty] private int _watchProvidersCount;
     [ObservableProperty] private string _releaseDate;
+    [ObservableProperty] private string _imdbRating;
 
     public SeriesDetailsViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
         StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService) : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService)
@@ -131,11 +132,13 @@ public partial class SeriesDetailsViewModel : DetailViewModel
         var watchlistTask = _storageService.InCollection(GetWatchlistCollection(MediaType.Tv), Media.Id);
         var historyTask = _storageService.InCollection(GetHistoryCollection(MediaType.Tv), Media.Id);
         var providersTask = _tmdbService.GetWatchProvidersAsync(Media.Id, isTvShow: true);
+        var imdbRatingTask = _tmdbService.GetImdbRating(Media.ExternalIds?.ImdbId);
 
-        await Task.WhenAll(watchlistTask, historyTask, providersTask);
+        await Task.WhenAll(watchlistTask, historyTask, providersTask, imdbRatingTask);
 
         WatchlistIconSource = watchlistTask.Result ? "bookmark_filled" : "bookmark";
         HistoryIconSource = historyTask.Result ? "history_filled" : "history";
+        ImdbRating = imdbRatingTask.Result;
 
         var providers = providersTask.Result.Where(p => WatchProviderLauncher.IsSupported(p.ProviderId)).ToList();
         if (providers?.Any() == true)
@@ -162,6 +165,23 @@ public partial class SeriesDetailsViewModel : DetailViewModel
         Videos.Clear();
         Recommended.Clear();
         Similar.Clear();
+    }
+
+    [RelayCommand]
+    private async Task GoToTmdb()
+    {
+        await Browser.Default.OpenAsync(
+            $"https://www.themoviedb.org/tv/{Media.Id}",
+            BrowserLaunchMode.SystemPreferred);
+    }
+
+    [RelayCommand]
+    private async Task GoToImdb()
+    {
+        if (!string.IsNullOrWhiteSpace(Media.ExternalIds?.ImdbId))
+            await Browser.Default.OpenAsync(
+                $"https://www.imdb.com/title/{Media.ExternalIds?.ImdbId}",
+                BrowserLaunchMode.SystemPreferred);
     }
 
     //private int GetWatchProvidersCount()

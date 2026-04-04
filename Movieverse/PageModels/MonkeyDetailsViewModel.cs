@@ -4,7 +4,6 @@ using Movieverse.Helpers;
 using Movieverse.Models;
 using System.Diagnostics;
 using System.Globalization;
-using TMDbLib.Objects.General;
 using TMDbLib.Objects.Movies;
 using MediaType = Movieverse.Models.MediaType;
 
@@ -133,14 +132,14 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
                 Items = Media.Credits.Cast.ToMediaList()
             });
 
-        if (Media.Credits?.Crew?.Any() == true)
-            tempLists.Add(new MediaList
-            {
-                Title = "Crew",
-                Container = Crew,
-                Page = "CrewPage",
-                Items = Media.Credits.Crew.ToMediaList()
-            });
+        //if (Media.Credits?.Crew?.Any() == true)
+        //    tempLists.Add(new MediaList
+        //    {
+        //        Title = "Crew",
+        //        Container = Crew,
+        //        Page = "CrewPage",
+        //        Items = Media.Credits.Crew.ToMediaList()
+        //    });
 
         if (Media.Images?.Posters?.Any() == true)
             tempLists.Add(new MediaList
@@ -199,11 +198,13 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
         var watchlistTask = _storageService.InCollection(GetWatchlistCollection(MediaType.Movie), Media.Id);
         var historyTask = _storageService.InCollection(GetHistoryCollection(MediaType.Movie), Media.Id);
         var providersTask = _tmdbService.GetWatchProvidersAsync(Media.Id, isTvShow: false);
+        var imdbRatingTask = _tmdbService.GetImdbRating(Media.ImdbId);
 
-        await Task.WhenAll(watchlistTask, historyTask, providersTask);
+        await Task.WhenAll(watchlistTask, historyTask, providersTask, imdbRatingTask);
 
         WatchlistIconSource = watchlistTask.Result ? "bookmark_filled" : "bookmark";
         HistoryIconSource = historyTask.Result ? "history_filled" : "history";
+        ImdbRating = imdbRatingTask.Result;
 
         var providers = providersTask.Result;
         if (providers?.Any() == true)
@@ -244,24 +245,4 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
                 $"https://www.imdb.com/title/{Media.ImdbId}",
                 BrowserLaunchMode.SystemPreferred);
     }
-
-    // -------------------------------------------------------------------------
-    // Helpers
-    // -------------------------------------------------------------------------
-    //private IEnumerable<WatchProviderItem> GetWatchProviders()
-    //{
-    //    if (Media.WatchProviders?.Results == null)
-    //        return Enumerable.Empty<WatchProviderItem>();
-
-    //    Media.WatchProviders.Results.TryGetValue(_settingsService.RegionCode, out var wp);
-    //    if (wp == null)
-    //        return Enumerable.Empty<WatchProviderItem>();
-
-    //    return (wp.FlatRate ?? Enumerable.Empty<WatchProviderItem>())
-    //        .Concat(wp.Free ?? Enumerable.Empty<WatchProviderItem>())
-    //        .Concat(wp.Buy ?? Enumerable.Empty<WatchProviderItem>())
-    //        .Concat(wp.Rent ?? Enumerable.Empty<WatchProviderItem>())
-    //        .Concat(wp.Ads ?? Enumerable.Empty<WatchProviderItem>())
-    //        .DistinctBy(x => x.ProviderName);
-    //}
 }

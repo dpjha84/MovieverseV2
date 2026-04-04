@@ -73,7 +73,7 @@
         <VerticalStackLayout Grid.Row="1"
                              Padding="10"
                              Spacing="10"
-                             HorizontalOptions="Center">
+                             HorizontalOptions="Start">
 
             <Label Style="{StaticResource MediumLabel}"
                    IsVisible="{Binding Source={x:Reference root}, Path=HasGenreText}"
@@ -93,14 +93,14 @@
 
             <!-- Action buttons -->
             <Grid ColumnDefinitions="*,*,*,*"
-                  ColumnSpacing="30"
+                  ColumnSpacing="25"
                   Margin="0,10">
 
                 <VerticalStackLayout Grid.Column="0"
                                      IsVisible="{Binding Source={x:Reference root}, Path=HasWatchlistIcon}">
                     <Border Style="{StaticResource RoundBorderWithImageIcon}">
                         <ImageButton HeightRequest="22"
-                                     Padding="5"
+                                     Padding="8"
                                      Source="{Binding Source={x:Reference root}, Path=WatchlistIconSource}"
                                      Command="{Binding Source={x:Reference root}, Path=AddToWatchlist}" />
                     </Border>
@@ -116,7 +116,7 @@
                                      IsVisible="{Binding Source={x:Reference root}, Path=HasHistoryIcon}">
                     <Border Style="{StaticResource RoundBorderWithImageIcon}">
                         <ImageButton HeightRequest="22"
-                                     Padding="5"
+                                     Padding="8"
                                      Source="{Binding Source={x:Reference root}, Path=HistoryIconSource}"
                                      Command="{Binding Source={x:Reference root}, Path=AddToHistory}" />
                     </Border>
@@ -131,7 +131,7 @@
                 <VerticalStackLayout Grid.Column="2"
                                      IsVisible="{Binding Source={x:Reference root}, Path=HasTmdbRating}">
                     <Border Style="{StaticResource RoundBorderWithImageIcon}">
-                        <ImageButton Padding="5"
+                        <ImageButton Padding="8"
                                      HeightRequest="22"
                                      Source="tmdb"
                                      Command="{Binding Source={x:Reference root}, Path=GotoTmdb}" />
@@ -146,12 +146,11 @@
 
                 <VerticalStackLayout Grid.Column="3"
                                      IsVisible="{Binding Source={x:Reference root}, Path=HasImdbRating}">
-                    <Border IsVisible="{Binding Source={x:Reference root}, Path=HasImdbId}"
-                            Style="{StaticResource RoundBorderWithImageIcon}">
-                        <ImageButton Padding="2"
-                                     HeightRequest="22"
-                                     Source="imdb"
-                                     Command="{Binding Source={x:Reference root}, Path=GotoImdb}" />
+                    <Border Style="{StaticResource RoundBorderWithImageIcon}">
+                    <ImageButton Padding="2"
+             HeightRequest="22"
+             Source="imdb"
+             Command="{Binding Source={x:Reference root}, Path=GotoImdb}" />
                     </Border>
                     <Label Margin="0,5"
                            HorizontalOptions="Center"
@@ -205,7 +204,7 @@
                        HorizontalTextAlignment="Center"
                        LineBreakMode="TailTruncation"
                        MaxLines="1"
-                       TextColor="{AppThemeBinding Light=#555555, Dark=#AAAAAA}" />
+                       TextColor="{StaticResource LabelTextDark}" />
                             </Grid>
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
