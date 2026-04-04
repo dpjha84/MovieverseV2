@@ -1,6 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Movieverse.Helpers;
 using Movieverse.Models;
+using System.Diagnostics;
 using System.Globalization;
 using TMDbLib.Objects.General;
 using TMDbLib.Objects.TvShows;
@@ -38,8 +40,8 @@ public partial class SeriesDetailsViewModel : DetailViewModel
             Id = Media.Id,
             Name = Media.Name,
             MediaType = MediaType.Tv,
-            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), Media.PosterPath),
-            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), Media.BackdropPath)
+            Image = MediaMapper.Img(ImageType.Poster, Media.PosterPath),
+            Backdrop = MediaMapper.Backdrop(Media.BackdropPath, highRes: true)  // original
         };
     }
 
@@ -53,6 +55,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
     //public ObservableCollection<ReviewResult> Reviews { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> Seasons { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> GenreItems { get; } = new();
+    public ObservableRangeCollection<WatchProvider> WatchProviders { get; } = new();
 
     protected override async Task LoadData()
     {
@@ -60,14 +63,9 @@ public partial class SeriesDetailsViewModel : DetailViewModel
             ? Media.OriginalLanguage
             : new CultureInfo(Media.OriginalLanguage).DisplayName;
         //ImdbRating = await _tmdbService.GetImdbRating(Media.ImdbId);
-        var watchListexists = await _storageService.InCollection(GetWatchlistCollection(MediaType.Tv), Media.Id);
-        WatchlistIconSource = watchListexists//.GetAwaiter().GetResult()
-            ? "bookmark_filled"
-            : "bookmark";
-        var historyexists = await _storageService.InCollection(GetHistoryCollection(MediaType.Tv), Media.Id);
-        HistoryIconSource = historyexists//.GetAwaiter().GetResult()
-            ? "history_filled"
-            : "history";
+        
+        //Image = MediaMapper.Img(ImageType.Poster, Media.PosterPath);
+        //Backdrop = MediaMapper.Backdrop(Media.BackdropPath, highRes: true);  // original
 
         //TvShowId = Media.Id;
         //Series = Transformer.Instance.ToWatchableVisualMedia(Media);
@@ -76,7 +74,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
         ReleaseDate = Media.FirstAirDate.HasValue ? Media.FirstAirDate.Value.ToString("dd-MMM-yyyy") : "";
 
         GenreText = string.Join(", ", Media.Genres.Select(x => x.Name).Take(2));
-        WatchProvidersCount = GetWatchProvidersCount();
+        //WatchProvidersCount = GetWatchProvidersCount();
         ResetLists();
         var mediaLists = new List<MediaList>();
         mediaLists.Add(new MediaList
@@ -129,6 +127,30 @@ public partial class SeriesDetailsViewModel : DetailViewModel
         MovieListsToDisplay.AddRange(mediaLists);
         foreach (var list in mediaLists.Where(l => l.Items != null))
             list.Container.AddRange(list.Items);
+
+        var watchlistTask = _storageService.InCollection(GetWatchlistCollection(MediaType.Tv), Media.Id);
+        var historyTask = _storageService.InCollection(GetHistoryCollection(MediaType.Tv), Media.Id);
+        var providersTask = _tmdbService.GetWatchProvidersAsync(Media.Id, isTvShow: true);
+
+        await Task.WhenAll(watchlistTask, historyTask, providersTask);
+
+        WatchlistIconSource = watchlistTask.Result ? "bookmark_filled" : "bookmark";
+        HistoryIconSource = historyTask.Result ? "history_filled" : "history";
+
+        var providers = providersTask.Result.Where(p => WatchProviderLauncher.IsSupported(p.ProviderId)).ToList();
+        if (providers?.Any() == true)
+        {
+            Debug.WriteLine($"First provider: {providers[0].ProviderName} - {providers[0].LogoUrl}");
+            WatchProviders.AddRange(providers);
+            WatchProvidersCount = providers.Count;
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenProvider(WatchProvider provider)
+    {
+        if (provider == null) return;
+        await WatchProviderLauncher.LaunchAsync(provider.ProviderId, Media?.Name);
     }
 
     protected override void ResetLists()
@@ -142,124 +164,24 @@ public partial class SeriesDetailsViewModel : DetailViewModel
         Similar.Clear();
     }
 
-    private int GetWatchProvidersCount()
-    {
-        WatchProviders? wp = null;
-        Media.WatchProviders?.Results?.TryGetValue(_settingsService.RegionCode, out wp);
-        if (wp == null) return 0;
-
-        wp.FlatRate ??= [];
-        wp.Ads ??= [];
-        wp.Buy ??= [];
-        wp.Rent ??= [];
-        wp.Free ??= [];
-
-        var list = wp.FlatRate
-            .Concat(wp.Free)
-            .Concat(wp.Buy)
-            .Concat(wp.Rent)
-            .Concat(wp.Ads);
-
-        return list.Select(x => x.ProviderName).Distinct().Count();
-    }
-    //[RelayCommand]
-    //private async Task LoadMoreSimilar()
+    //private int GetWatchProvidersCount()
     //{
-    //    //IsBusy = true;
-    //    //foreach (var monkey in await _tmdbService.GetSimilarAsync(Media.Id, ++_similarPage))
-    //    //	Similar.Add(monkey);
-    //    //IsBusy = false;
+    //    WatchProviders? wp = null;
+    //    Media.WatchProviders?.Results?.TryGetValue(_settingsService.RegionCode, out wp);
+    //    if (wp == null) return 0;
+
+    //    wp.FlatRate ??= [];
+    //    wp.Ads ??= [];
+    //    wp.Buy ??= [];
+    //    wp.Rent ??= [];
+    //    wp.Free ??= [];
+
+    //    var list = wp.FlatRate
+    //        .Concat(wp.Free)
+    //        .Concat(wp.Buy)
+    //        .Concat(wp.Rent)
+    //        .Concat(wp.Ads);
+
+    //    return list.Select(x => x.ProviderName).Distinct().Count();
     //}
-
-    //  [RelayCommand]
-    //  private void AddToWatchlist()
-    //  {
-    //      if (!_storageService.IsWatchlist(Media.Id, MediaType.Tv))
-    //      {
-    //          _storageService.AddToWatchList(Transformer.Instance.ToWatchableVisualMedia(Media));
-    //          WatchlistIconSource = Application.Current.RequestedTheme == AppTheme.Light
-    //              ? "bookmark_filled_light"
-    //              : "bookmark_filled_dark";
-    //          ShowSnackBar($"'{Media.Name}' added to watchlist");
-    //      }
-    //      else
-    //      {
-    //          _storageService.RemoveFromWatchList(Transformer.Instance.ToWatchableVisualMedia(Media));
-    //          WatchlistIconSource = "bookmark";
-    //          //BtnBookmark.Source = "bookmark";
-    //          ShowSnackBar($"'{Media.Name}' removed from watchlist");
-    //      }
-
-    //      Globals.WatchlistReloadRequired = true;
-    //  }
-
-    //  private void ShowSnackBar(string message)
-    //  {
-    //      var cancellationTokenSource = new CancellationTokenSource();
-
-    //      var snackbarOptions = new SnackbarOptions
-    //      {
-    //          BackgroundColor = Application.Current.RequestedTheme == AppTheme.Light
-    //              ? GetResource("LightThemeShade") as Color
-    //              : GetResource("DarkThemeShade") as Color,
-
-    //          TextColor = Application.Current.RequestedTheme == AppTheme.Light
-    //              ? GetResource("LabelText") as Color
-    //              : GetResource("LabelTextDark") as Color,
-
-    //          ActionButtonTextColor = Application.Current.RequestedTheme == AppTheme.Light
-    //              ? GetResource("Primary") as Color
-    //              : GetResource("PrimaryDark") as Color,
-    //          CornerRadius = new CornerRadius(30)
-    //      };
-
-    //var snackBar = Snackbar.Make(message,
-    //	//actionButtonText: "See List",
-    //	//   action: () => { ((AppShell)App.Current.MainPage).SwitchtoTab((int)Tabs.Watchlist); },
-    //	visualOptions: snackbarOptions);
-
-    //snackBar.Show(cancellationTokenSource.Token);
-    //  }
-
-    //  protected object GetResource(string v)
-    //  {
-    //      var hasValue = Application.Current.Resources.TryGetValue(v, out var primaryColor);
-    //      return primaryColor;
-    //  }
-
-    //  [RelayCommand]
-    //  private void AddToHistory()
-    //  {
-    //      if (!_storageService.IsHistory(Media.Id, MediaType.Tv))
-    //      {
-    //          _storageService.AddToHistory(Transformer.Instance.ToWatchableVisualMedia(Media));
-    //          HistoryIconSource = Application.Current.RequestedTheme == AppTheme.Light
-    //              ? "history_filled_light"
-    //              : "history_filled_dark";
-    //          ShowSnackBar($"'{Media.Name}' added to history");
-    //      }
-    //      else
-    //      {
-    //          _storageService.RemoveFromHistory(Transformer.Instance.ToWatchableVisualMedia(Media));
-    //          HistoryIconSource = "history";
-    //          //BtnBookmark.Source = "bookmark";
-    //          ShowSnackBar($"'{Media.Name}' removed from history");
-    //      }
-
-    //      Globals.WatchlistReloadRequired = true;
-    //  }
-
-    //  [RelayCommand]
-    //  private void GoToTmdb()
-    //  {
-    //      Browser.Default.OpenAsync($"https://www.themoviedb.org/tv/{Media.Id}", BrowserLaunchMode.SystemPreferred)
-    //          .SafeFireAndForget();
-    //  }
-
-    //  [RelayCommand]
-    //  private void GoToImdb()
-    //  {
-    //      //if (!string.IsNullOrWhiteSpace(Media.ImdbId))
-    //      //	Browser.Default.OpenAsync($"https://www.imdb.com/title/{Media.ImdbId}", BrowserLaunchMode.SystemPreferred).SafeFireAndForget();
-    //  }
 }

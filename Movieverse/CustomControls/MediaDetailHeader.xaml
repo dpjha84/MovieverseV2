@@ -12,16 +12,17 @@
 
         <!-- Backdrop Header -->
         <Grid HeightRequest="250">
-            <Grid.Background>
-                <LinearGradientBrush EndPoint="0,1">
-                    <GradientStop Color="Transparent" Offset="0.2" />
-                    <GradientStop Color="{StaticResource DarkBackground}" Offset="1.0" />
-                </LinearGradientBrush>
-            </Grid.Background>
-
             <Image Aspect="AspectFill"
                    HeightRequest="250"
                    Source="{Binding Source={x:Reference root}, Path=Backdrop}" />
+            <BoxView>
+                <BoxView.Background>
+                    <LinearGradientBrush EndPoint="0,1">
+                        <GradientStop Color="Transparent" Offset="0.2" />
+                        <GradientStop Color="{StaticResource DarkBackground}" Offset="0.9" />
+                    </LinearGradientBrush>
+                </BoxView.Background>
+            </BoxView>
 
             <Border Padding="0"
                     Margin="10"
@@ -32,6 +33,7 @@
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="10" />
                 </Border.StrokeShape>
+
                 <Image Source="{Binding Source={x:Reference root}, Path=Image}"
                        HeightRequest="150"
                        WidthRequest="100"
@@ -91,7 +93,7 @@
 
             <!-- Action buttons -->
             <Grid ColumnDefinitions="*,*,*,*"
-                  ColumnSpacing="12"
+                  ColumnSpacing="30"
                   Margin="0,10">
 
                 <VerticalStackLayout Grid.Column="0"

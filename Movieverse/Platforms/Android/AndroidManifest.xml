@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          android:versionCode="414"
-          android:versionName="4.1.4"
+          android:versionCode="415"
+          android:versionName="4.1.5"
           package="com.dpjha.moviebuddy"
           android:installLocation="auto">
 	<uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36"/>
 	<application android:hardwareAccelerated="true"
-                 android:debuggable="false"
+                 android:debuggable="true"
                  android:largeHeap="true"
                  android:allowBackup="false"
                  android:usesCleartextTraffic="true"
@@ -37,7 +37,7 @@
 		<package android:name="com.paramountplus.app" />
 		<package android:name="com.crunchyroll.crunchyroid" />
 		<package android:name="com.jiocinema" />
-		<package android:name="com.hotstar.android" />
+		<package android:name="in.startv.hotstar" />
 		<package android:name="com.zee5.android" />
 		<package android:name="com.sonyliv" />
 		<package android:name="com.mubi" />
@@ -45,5 +45,69 @@
 		<package android:name="com.google.android.videos" />
 		<package android:name="com.apple.atve.androidtv.appletv" />
 		<package android:name="com.peacocktv.peacockandroid" />
+		<package android:name="com.starz.starzplay" />
+		<package android:name="com.fubo.fuboTV" />
+
+		<!-- Allow https intent routing to specific app domains -->
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="www.hotstar.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="www.jiocinema.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="www.netflix.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="www.primevideo.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="www.disneyplus.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="www.sonyliv.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="www.zee5.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="www.youtube.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="www.crunchyroll.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="mubi.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="www.peacocktv.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="www.hulu.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="www.max.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" android:host="tv.apple.com" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="aiv" />
+		</intent>
 	</queries>
 </manifest>

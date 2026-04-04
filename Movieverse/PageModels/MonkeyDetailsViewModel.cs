@@ -13,8 +13,8 @@ namespace Movieverse.PageModels;
 [QueryProperty(nameof(Media), nameof(Media))]
 public partial class MonkeyDetailsViewModel : DetailViewModel
 {
-    [ObservableProperty] private string _backdrop;
-    [ObservableProperty] private string _image;
+    //[ObservableProperty] private string _backdrop;
+    //[ObservableProperty] private string _image;
     [ObservableProperty] private Movie _media;
     [ObservableProperty] private string _originalLanguage;
     [ObservableProperty] private string _duration;
@@ -92,8 +92,8 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
         // PHASE 1 — all synchronous, no awaits.
         // Page is visible to the user after this block completes.
         // ------------------------------------------------------------------
-        Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), Media.PosterPath);
-        Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), Media.BackdropPath);
+        Image = MediaMapper.Img(ImageType.Poster, Media.PosterPath);
+        Backdrop = MediaMapper.Backdrop(Media.BackdropPath, highRes: true);  // original
 
         try
         {
@@ -248,20 +248,20 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
-    private IEnumerable<WatchProviderItem> GetWatchProviders()
-    {
-        if (Media.WatchProviders?.Results == null)
-            return Enumerable.Empty<WatchProviderItem>();
+    //private IEnumerable<WatchProviderItem> GetWatchProviders()
+    //{
+    //    if (Media.WatchProviders?.Results == null)
+    //        return Enumerable.Empty<WatchProviderItem>();
 
-        Media.WatchProviders.Results.TryGetValue(_settingsService.RegionCode, out var wp);
-        if (wp == null)
-            return Enumerable.Empty<WatchProviderItem>();
+    //    Media.WatchProviders.Results.TryGetValue(_settingsService.RegionCode, out var wp);
+    //    if (wp == null)
+    //        return Enumerable.Empty<WatchProviderItem>();
 
-        return (wp.FlatRate ?? Enumerable.Empty<WatchProviderItem>())
-            .Concat(wp.Free ?? Enumerable.Empty<WatchProviderItem>())
-            .Concat(wp.Buy ?? Enumerable.Empty<WatchProviderItem>())
-            .Concat(wp.Rent ?? Enumerable.Empty<WatchProviderItem>())
-            .Concat(wp.Ads ?? Enumerable.Empty<WatchProviderItem>())
-            .DistinctBy(x => x.ProviderName);
-    }
+    //    return (wp.FlatRate ?? Enumerable.Empty<WatchProviderItem>())
+    //        .Concat(wp.Free ?? Enumerable.Empty<WatchProviderItem>())
+    //        .Concat(wp.Buy ?? Enumerable.Empty<WatchProviderItem>())
+    //        .Concat(wp.Rent ?? Enumerable.Empty<WatchProviderItem>())
+    //        .Concat(wp.Ads ?? Enumerable.Empty<WatchProviderItem>())
+    //        .DistinctBy(x => x.ProviderName);
+    //}
 }

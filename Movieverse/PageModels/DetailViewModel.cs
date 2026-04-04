@@ -15,6 +15,9 @@ public abstract partial class DetailViewModel : BasePageModel
     [ObservableProperty] string _watchlistIconSource = "bookmark";
     [ObservableProperty] private string _releaseDate;
     [ObservableProperty] private string _releaseYear;
+    [ObservableProperty] private string _backdrop;
+    [ObservableProperty] private string _image;
+
 
     protected DetailViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService)
         : base(tmdbService, connectivity, oClient, storageService, settingsService)

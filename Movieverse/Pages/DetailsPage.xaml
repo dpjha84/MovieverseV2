@@ -67,7 +67,7 @@
                             WatchProviders="{Binding WatchProviders}"
                             OpenProvider="{Binding OpenProviderCommand}" />
 
-                        <customControls:AdmobControl Margin="0,10" />
+                        <customControls:AdmobControl BackgroundColor="Red" Margin="0,10" HeightRequest="60" />
 
                     </VerticalStackLayout>
                 </CollectionView.Header>

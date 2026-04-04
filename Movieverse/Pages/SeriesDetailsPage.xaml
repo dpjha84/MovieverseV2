@@ -55,7 +55,9 @@
                                                            WatchlistIconSource="{Binding WatchlistIconSource}"
                                                            HistoryIconSource="{Binding HistoryIconSource}"
                                                            GotoTmdb="{Binding GoToTmdbCommand}"
-                                                           GotoImdb="{Binding GoToImdbCommand}"/>
+                                                           GotoImdb="{Binding GoToImdbCommand}"
+                                              WatchProviders="{Binding WatchProviders}"
+                                                OpenProvider="{Binding OpenProviderCommand}"/>
 
             <Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
             <Label Text="{Binding Media.Overview}" LineBreakMode="WordWrap" Margin="10"/>

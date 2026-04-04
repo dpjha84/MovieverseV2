@@ -451,8 +451,8 @@ public class TmdbService
                 | TvShowMethods.ExternalIds
             ).ConfigureAwait(false);
 
-            tv.PosterPath = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), tv.PosterPath);
-            tv.BackdropPath = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), tv.BackdropPath);
+            tv.PosterPath = MediaMapper.Img(ImageType.Poster, tv.PosterPath);
+            tv.BackdropPath = MediaMapper.Backdrop(tv.BackdropPath, highRes: true);
             return tv;
         }).ConfigureAwait(false);
     }

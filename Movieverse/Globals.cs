@@ -263,6 +263,18 @@ public class SettingsService : ISettingsService
 
     private string GetDefaultRegion()
     {
+#if ANDROID
+    var androidLocale = Java.Util.Locale.Default;
+    var country = androidLocale.Country; // e.g. "IN", "US", "GB"
+    
+    // Map ISO code back to your CountryMap key
+    var match = AppConstants.CountryMap
+        .FirstOrDefault(x => x.Value == country);
+    
+    if (match.Key != null) return match.Key;
+#endif
+
+        // Fallback for other platforms
         var deviceRegion = RegionInfo.CurrentRegion.EnglishName;
         if (deviceRegion == "United States of America") return "United States";
         return deviceRegion;

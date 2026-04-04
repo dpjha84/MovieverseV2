@@ -1,12 +1,5 @@
-﻿using CommunityToolkit.Maui.Alerts;
-using CommunityToolkit.Maui.Core;
-using Movieverse.Pages;
-using System.Security.Cryptography;
-using AsyncAwaitBestPractices;
-using TMDbLib.Objects.TvShows;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using Movieverse.Models;
-using CommunityToolkit.Mvvm.Input;
 
 namespace Movieverse.PageModels;
 
@@ -57,11 +50,13 @@ public partial class SeasonDetailsPageModel : DetailViewModel
         {
             Id = PageParams.SeriesId,
             SeriesName = PageParams.SeriesName,
-            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), PageParams.SeriesBackdrop),
+            //Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), PageParams.SeriesBackdrop),
             Name = PageParams.Season.Name,
             SeasonNumber = PageParams.Season.SeasonNumber,
             MediaType = MediaType.Season,
-            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), PageParams.Season.PosterPath)
+            //Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), PageParams.Season.PosterPath)
+            Image = MediaMapper.Img(ImageType.Poster, PageParams.Season.PosterPath),
+            Backdrop = MediaMapper.Backdrop(PageParams.SeriesBackdrop, highRes: true)  // original
         };
     }
 
@@ -71,8 +66,11 @@ public partial class SeasonDetailsPageModel : DetailViewModel
         ReleaseYear = Media.AirDate.HasValue ? Media.AirDate.Value.Year.ToString() : "";
         ReleaseDate = Media.AirDate.HasValue ? Media.AirDate.Value.ToString("dd-MMM-yyyy") : "";
 
-        Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), Media.PosterPath);
-        Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), PageParams.SeriesBackdrop);
+        Image = MediaMapper.Img(ImageType.Poster, Media.PosterPath);
+        Backdrop = MediaMapper.Backdrop(PageParams.SeriesBackdrop, highRes: true);  // original
+
+        //Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), Media.PosterPath);
+        //Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), PageParams.SeriesBackdrop);
         //WatchlistIconSource = _storageService.InCollection(GetWatchlistCollection(MediaType.Season), Media.Id).GetAwaiter().GetResult()
         //    ? "bookmark_filled"
         //    : "bookmark";

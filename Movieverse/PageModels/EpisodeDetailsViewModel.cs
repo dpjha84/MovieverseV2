@@ -1,6 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Movieverse.Helpers;
 using Movieverse.Models;
+using System.Diagnostics;
+using TMDbLib.Objects.General;
 using MediaType = Movieverse.Models.MediaType;
 
 namespace Movieverse.PageModels;
@@ -13,6 +16,7 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
     [ObservableProperty] private string _image;
     [ObservableProperty] private string _duration;
     [ObservableProperty] private string _overview;
+    [ObservableProperty] private int _watchProvidersCount;
 
     public EpisodeDetailsPageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
         StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService) : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService)
@@ -28,6 +32,7 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
     public ObservableRangeCollection<WatchableVisualMedia> Casts { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> Videos { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> Episodes { get; } = new();
+    public ObservableRangeCollection<WatchProvider> WatchProviders { get; } = new();
 
     protected override void ResetLists()
     {
@@ -45,8 +50,8 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
             Id = ep.Id,
             Name = ep.Name,
             MediaType = MediaType.Episode,
-            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), ep.StillPath),
-            Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), ep.StillPath),
+            Image = MediaMapper.Img(ImageType.Poster, ep.StillPath),
+            Backdrop = MediaMapper.Backdrop(ep.StillPath, highRes: true),
             EpisodeNumber = ep.EpisodeNumber,
             SeasonNumber = ep.SeasonNumber,
             SeriesId = EpPageParams.SeriesId,
@@ -65,8 +70,11 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
         Duration = $"{ep.Runtime} min";
         Overview = ep.Overview;
 
-        Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), EpPageParams.SeasonPosterPath);
-        Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), ep.StillPath);
+        Image = MediaMapper.Img(ImageType.Poster, EpPageParams.SeasonPosterPath);
+        Backdrop = MediaMapper.Backdrop(ep.StillPath, highRes: true);  // original
+
+        //Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), EpPageParams.SeasonPosterPath);
+        //Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), ep.StillPath);
 
         // 2. Async Storage Check (Fixes UI Freezing)
         var watchlistExists = await _storageService.InCollection(GetWatchlistCollection(MediaType.Episode), ep.Id);
@@ -94,5 +102,29 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
         MovieListsToDisplay.AddRange(tempLists);
         foreach (var list in tempLists.Where(l => l.Items != null))
             list.Container.AddRange(list.Items);
+
+        var watchlistTask = _storageService.InCollection(GetWatchlistCollection(MediaType.Episode), EpPageParams.SeriesId);
+        var historyTask = _storageService.InCollection(GetHistoryCollection(MediaType.Tv), EpPageParams.SeriesId);
+        var providersTask = _tmdbService.GetWatchProvidersAsync(EpPageParams.SeriesId, isTvShow: true);
+
+        await Task.WhenAll(watchlistTask, historyTask, providersTask);
+
+        WatchlistIconSource = watchlistTask.Result ? "bookmark_filled" : "bookmark";
+        HistoryIconSource = historyTask.Result ? "history_filled" : "history";
+
+        var providers = providersTask.Result;
+        if (providers?.Any() == true)
+        {
+            Debug.WriteLine($"First provider: {providers[0].ProviderName} - {providers[0].LogoUrl}");
+            WatchProviders.AddRange(providers);
+            WatchProvidersCount = providers.Count;
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenProvider(WatchProvider provider)
+    {
+        if (provider == null) return;
+        await WatchProviderLauncher.LaunchAsync(provider.ProviderId, EpPageParams?.SeriesName);
     }
 }

@@ -55,7 +55,9 @@ IsRefreshing="{Binding IsRefreshing}"
                                                            HistoryIconSource="{Binding HistoryIconSource}"
                                                            TmdbRating="{Binding EpPageParams.Episode.VoteAverage}"
                                                            GotoTmdb="{Binding GoToTmdbCommand}"
-                                                           GotoImdb="{Binding GoToImdbCommand}"/>
+                                                           GotoImdb="{Binding GoToImdbCommand}"
+                                              WatchProviders="{Binding WatchProviders}"
+                                                OpenProvider="{Binding OpenProviderCommand}"/>
 
             <Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
             <Label Text="{Binding Media.Title}" LineBreakMode="WordWrap" Margin="10"/>

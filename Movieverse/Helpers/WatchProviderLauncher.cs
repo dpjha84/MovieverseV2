@@ -7,6 +7,8 @@
 /// </summary>
 public static class WatchProviderLauncher
 {
+    public static bool IsSupported(int providerId) => ProviderMap.ContainsKey(providerId);
+
     // TMDB provider ID → (Android package name, Play Store URL)
     private static readonly Dictionary<int, (string Package, string StoreUrl)> ProviderMap = new()
     {
@@ -22,11 +24,11 @@ public static class WatchProviderLauncher
         { 257,  ("com.fubo.fuboTV",                   "https://play.google.com/store/apps/details?id=com.fubo.fuboTV") },
         { 283,  ("com.crunchyroll.crunchyroid",       "https://play.google.com/store/apps/details?id=com.crunchyroll.crunchyroid") },
         { 190,  ("com.sonyliv",                       "https://play.google.com/store/apps/details?id=com.sonyliv") },
-        { 122,  ("com.hotstar.android",               "https://play.google.com/store/apps/details?id=com.hotstar.android") },
-        { 110,  ("com.hotstar.android",               "https://play.google.com/store/apps/details?id=com.hotstar.android") },
+        { 122, ("in.startv.hotstar", "https://play.google.com/store/apps/details?id=in.startv.hotstar") },
+        { 110, ("in.startv.hotstar", "https://play.google.com/store/apps/details?id=in.startv.hotstar") },
         { 220,  ("com.zee5.android",                  "https://play.google.com/store/apps/details?id=com.zee5.android") },
-        { 237,  ("com.jiocinema",                     "https://play.google.com/store/apps/details?id=com.jiocinema") },
-        { 2336,  ("com.jiocinema",                     "https://play.google.com/store/apps/details?id=com.jiocinema") },
+        { 237, ("in.startv.hotstar", "https://play.google.com/store/apps/details?id=in.startv.hotstar") },
+        { 2336, ("in.startv.hotstar", "https://play.google.com/store/apps/details?id=in.startv.hotstar") },
         { 11,   ("com.mubi",                          "https://play.google.com/store/apps/details?id=com.mubi") },
         { 350,  ("com.apple.atve.androidtv.appletv",  "https://play.google.com/store/apps/details?id=com.apple.atve.androidtv.appletv") },
         { 386,  ("com.peacocktv.peacockandroid",      "https://play.google.com/store/apps/details?id=com.peacocktv.peacockandroid") },
@@ -41,21 +43,29 @@ public static class WatchProviderLauncher
 
     private static readonly Dictionary<int, string> SearchUrlMap = new()
     {
+        // These reliably handle their web URLs via App Links
         { 8,    "https://www.netflix.com/search?q={0}" },
-        { 9,    "https://www.amazon.com/s?k={0}&i=instant-video" },
-        { 10,   "https://www.amazon.com/s?k={0}&i=instant-video" },
+        { 9,    "https://www.primevideo.com/search/ref=atv_nb_sug?ie=UTF8&phrase={0}" },
+        { 10,   "https://www.primevideo.com/search/ref=atv_nb_sug?ie=UTF8&phrase={0}" },
+        { 119,  "https://www.primevideo.com/search/ref=atv_nb_sug?ie=UTF8&phrase={0}" },
+        { 192,  "https://www.youtube.com/results?search_query={0}" },
         { 337,  "https://www.disneyplus.com/search/{0}" },
-        { 122,  "https://www.hotstar.com/in/search?q={0}" },
-        { 110,  "https://www.hotstar.com/in/search?q={0}" },
+        { 1899, "https://www.max.com/search?q={0}" },
+        { 384,  "https://www.max.com/search?q={0}" },
+
+        // These are best-effort — may open home screen instead of search
+        { 122,  "https://www.hotstar.com/in/search?search_query={0}" },
+        { 110,  "https://www.hotstar.com/in/search?search_query={0}" },
         { 237,  "https://www.jiocinema.com/search/{0}" },
+        { 2336, "https://www.jiocinema.com/search/{0}" },
         { 190,  "https://www.sonyliv.com/search/{0}" },
         { 220,  "https://www.zee5.com/search?q={0}" },
-        { 192,  "https://www.youtube.com/results?search_query={0}" },
         { 283,  "https://www.crunchyroll.com/search?q={0}" },
-        { 11,   "https://mubi.com/search/{0}" },
         { 386,  "https://www.peacocktv.com/search?q={0}" },
         { 15,   "https://www.hulu.com/search?q={0}" },
-        { 1899, "https://www.max.com/search?q={0}" },
+        { 11,   "https://mubi.com/search/{0}" },
+        { 350,  "https://tv.apple.com/search?term={0}" },
+        { 188,  "https://play.google.com/store/search?q={0}&c=movies" },
     };
 
     /// <summary>
@@ -63,35 +73,48 @@ public static class WatchProviderLauncher
     /// </summary>
     public static async Task LaunchAsync(int providerId, string mediaTitle = null)
     {
-        SentryHelper.Send(() => SentrySdk.CaptureMessage($"Attempting to launch provider {providerId} for '{mediaTitle}'"));
+        SentryHelper.Send(() => SentrySdk.CaptureMessage(
+            $"Attempting to launch provider {providerId} for '{mediaTitle}'"));
+
         if (!ProviderMap.TryGetValue(providerId, out var entry))
         {
-            SentryHelper.Send(() => SentrySdk.CaptureMessage($"provider {providerId} not found for '{mediaTitle}'"));
+            SentryHelper.Send(() => SentrySdk.CaptureMessage(
+                $"Provider {providerId} not found for '{mediaTitle}'"));
             return;
         }
+
         try
         {
 #if ANDROID
             var context = Android.App.Application.Context;
 
-            // Try search URL inside the app first
-            if (!string.IsNullOrWhiteSpace(mediaTitle) && SearchUrlMap.TryGetValue(providerId, out var searchUrl))
+            // 1. Try search URL inside the app
+            if (!string.IsNullOrWhiteSpace(mediaTitle)
+                && SearchUrlMap.TryGetValue(providerId, out var searchUrl))
             {
                 try
                 {
                     var encoded = Uri.EscapeDataString(mediaTitle);
                     var url = string.Format(searchUrl, encoded);
-                    var viewIntent = new Android.Content.Intent(Android.Content.Intent.ActionView,
+                    var intent = new Android.Content.Intent(
+                        Android.Content.Intent.ActionView,
                         Android.Net.Uri.Parse(url));
-                    viewIntent.SetPackage(entry.Package);
-                    viewIntent.AddFlags(Android.Content.ActivityFlags.NewTask);
-                    context.StartActivity(viewIntent);
+                    intent.SetPackage(entry.Package);
+                    intent.AddFlags(Android.Content.ActivityFlags.NewTask);
+                    context.StartActivity(intent);
                     return;
                 }
-                catch { }
+                catch (Android.Content.ActivityNotFoundException)
+                {
+                    // App installed but doesn't handle this URL — fall through to home screen
+                }
+                catch
+                {
+                    // Any other error — fall through
+                }
             }
 
-            // Fallback 1: open app home screen
+            // 2. Open app home screen
             try
             {
                 var launchIntent = context.PackageManager?.GetLaunchIntentForPackage(entry.Package);
@@ -99,20 +122,20 @@ public static class WatchProviderLauncher
                 {
                     launchIntent.AddFlags(Android.Content.ActivityFlags.NewTask);
                     context.StartActivity(launchIntent);
-                    SentryHelper.Send(() => SentrySdk.CaptureMessage($"Starting provider {providerId} for '{mediaTitle}'"));
+                    SentryHelper.Send(() => SentrySdk.CaptureMessage(
+                        $"Launched provider home {providerId} for '{mediaTitle}'"));
                     return;
                 }
             }
             catch { }
 #endif
-
-            // Fallback 2: app not installed — open Play Store
-            SentryHelper.Send(() => SentrySdk.CaptureMessage($"Starting provider from fallback {providerId} for '{mediaTitle}'"));
+            // 3. App not installed — open Play Store
+            SentryHelper.Send(() => SentrySdk.CaptureMessage(
+                $"Falling back to store for provider {providerId} for '{mediaTitle}'"));
             await Browser.Default.OpenAsync(entry.StoreUrl, BrowserLaunchMode.SystemPreferred);
         }
         catch (Exception ex)
         {
-            // Log and swallow any exceptions to avoid crashing the app
             SentryHelper.Send(() => SentrySdk.CaptureException(ex));
             await Shell.Current.DisplayAlertAsync("Error", "Could not open the streaming app", "OK");
         }
