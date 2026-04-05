@@ -1,4 +1,4 @@
-using AsyncAwaitBestPractices;
+using Movieverse.Helpers;
 
 namespace Movieverse.Pages;
 
@@ -15,6 +15,6 @@ public partial class FullScreenImagePage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        vm.InitAsync1().SafeFireAndForget();
+        vm.InitAsync1().FireAndForget();
     }
 }

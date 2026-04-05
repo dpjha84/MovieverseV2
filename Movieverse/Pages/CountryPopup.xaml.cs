@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.Messaging;
 using Mopups.Services;
-using Movieverse.PageModels;
 using RadioButton = Microsoft.Maui.Controls.RadioButton;
 
 namespace Movieverse.Pages;

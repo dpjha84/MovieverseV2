@@ -1,7 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Movieverse.Models;
-using System.Diagnostics;
 
 namespace Movieverse.PageModels;
 

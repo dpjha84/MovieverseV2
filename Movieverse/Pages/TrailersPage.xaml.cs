@@ -1,7 +1,3 @@
-using AsyncAwaitBestPractices;
-using CommunityToolkit.Maui.Alerts;
-using CommunityToolkit.Maui.Core;
-
 namespace Movieverse.Pages;
 
 public partial class TrailersPage

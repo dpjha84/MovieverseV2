@@ -53,36 +53,16 @@ public class SentryHelper
     {
 #if DEBUG
         return;
+
 #endif
-        Task.Run(() =>
-        {
-            try
-            {
-                action();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-            }
-        });
     }
 
     public static void SendException(Exception exception)
     {
 #if DEBUG
         return;
+
 #endif
-        Task.Run(() =>
-        {
-            try
-            {
-                SentrySdk.CaptureException(exception);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-            }
-        });
     }
 }
 

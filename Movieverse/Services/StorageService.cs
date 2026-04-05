@@ -192,23 +192,13 @@ public class StorageService
 
     public IEnumerable<WatchableVisualMedia> GetWatchlist(MediaType mediaType = MediaType.Movie)
     {
-        switch (mediaType)
+        return mediaType switch
         {
-            case MediaType.Movie:
-                return _movieWatchList;
-                break;
-            case MediaType.Tv:
-                return _tvShowWatchList;
-                break;
-                //case MediaType.Season:
-                //	return _seasonWatchList;
-                break;
-            case MediaType.Episode:
-                return _episodeWatchList;
-                break;
-            default:
-                return new List<WatchableVisualMedia>();
-        }
+            MediaType.Movie => _movieWatchList,
+            MediaType.Tv => _tvShowWatchList,
+            MediaType.Episode => _episodeWatchList,
+            _ => new List<WatchableVisualMedia>(),
+        };
     }
 
     public IEnumerable<WatchableVisualMedia> GetHistorylist(MediaType mediaType = MediaType.Movie)

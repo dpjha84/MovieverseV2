@@ -1,5 +1,3 @@
-using AsyncAwaitBestPractices;
-
 namespace Movieverse.Pages;
 
 public partial class ProfilePage

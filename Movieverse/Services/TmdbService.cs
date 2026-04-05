@@ -628,7 +628,8 @@ public class TmdbService
         if (string.IsNullOrWhiteSpace(imdbId)) return "";
         return await _cacheRepo.MediaImdbRating.GetOrCreateAsync($"{imdbId}_imdbRating", async () =>
         {
-            var item = _oClient.GetItem(imdbId);
+            // Offload blocking call to background thread
+            var item = await Task.Run(() => _oClient.GetItem(imdbId));
             if (item != null && item.Ratings.Count > 0)
                 return item.Ratings[0].Value.Replace("/10", "");
             return "";

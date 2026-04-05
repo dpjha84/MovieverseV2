@@ -118,16 +118,4 @@ public partial class MediaDetailOptions : ContentView
         get => (RelayCommand)GetValue(GotoTmdbProperty);
         set => SetValue(GotoTmdbProperty, value);
     }
-
-    //[RelayCommand]
-    //private void GoToTmdb()
-    //{
-    //	Browser.Default.OpenAsync($"https://www.themoviedb.org/movie/{MediaId}", BrowserLaunchMode.SystemPreferred).SafeFireAndForget();
-    //}
-    //[RelayCommand]
-    //private void GoToImdb()
-    //{
-    //	if(!string.IsNullOrWhiteSpace(ImdbId))
-    //		Browser.Default.OpenAsync($"https://www.imdb.com/title/{ImdbId}", BrowserLaunchMode.SystemPreferred).SafeFireAndForget();
-    //}
 }

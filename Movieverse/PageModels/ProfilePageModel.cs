@@ -1,10 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Mopups.Services;
-using Plugin.Firebase.Auth;
-using System.Collections.ObjectModel;
-using Country = Movieverse.Pages.Country;
-using Language = Movieverse.Pages.Language;
 //using TraktNet;
 
 namespace Movieverse.PageModels;

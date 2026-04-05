@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Mopups.Services;
 using Movieverse.Caching;
-using Plugin.Firebase.Auth;
 using System.Collections.ObjectModel;
 using Country = Movieverse.Pages.Country;
 using Language = Movieverse.Pages.Language;

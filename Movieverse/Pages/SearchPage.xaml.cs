@@ -1,5 +1,4 @@
 using Microsoft.Maui.Platform;
-using Movieverse.PageModels;
 
 namespace Movieverse.Pages;
 

@@ -2,7 +2,6 @@
 using Microsoft.Maui.Platform;
 using Mopups.Hosting;
 using Mopups.Services;
-using Movieverse.Handlers;
 using PanCardView;
 using TMDbLib.Client;
 using Microsoft.Maui.LifecycleEvents;
@@ -90,7 +89,6 @@ namespace Movieverse
                 })
                 .ConfigureFonts(fonts =>
                 {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("FluentSystemIcons-Regular.ttf", FluentUI.FontFamily);
                     fonts.AddFont("ProductSans-Regular.ttf", "ProductSans");
                 });

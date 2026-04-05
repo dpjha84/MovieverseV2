@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using Movieverse.Helpers;
 using Movieverse.Models;
 using System.Diagnostics;
-using TMDbLib.Objects.General;
 using MediaType = Movieverse.Models.MediaType;
 
 namespace Movieverse.PageModels;

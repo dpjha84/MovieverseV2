@@ -1,0 +1,5 @@
+﻿<linker>
+	<assembly fullname="Movieverse">
+		<type fullname="Fonts.FluentUI" preserve="all" />
+	</assembly>
+</linker>

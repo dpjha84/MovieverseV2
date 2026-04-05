@@ -1,6 +1,5 @@
-using AsyncAwaitBestPractices;
+using Movieverse.Helpers;
 using Movieverse.Models;
-using System.Collections.ObjectModel;
 using System.Windows.Input;
 using TMDbLib.Objects.Movies;
 using TMDbLib.Objects.TvShows;
@@ -266,12 +265,12 @@ public partial class MediaDetailHeader : ContentView
         {
             Uri = $"https://www.themoviedb.org/{type}",
             Title = "Share Media"
-        }).SafeFireAndForget();
+        }).FireAndForget();
     }
 
     private void BtnHome_OnClicked(object? sender, EventArgs e)
     {
-        Shell.Current.Navigation.PopToRootAsync(true).SafeFireAndForget();
+        Shell.Current.Navigation.PopToRootAsync(true).FireAndForget();
         (Application.Current.MainPage as AppShell).SwitchtoTab(0);
     }
 

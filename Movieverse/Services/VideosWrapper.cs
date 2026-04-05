@@ -1,8 +1,4 @@
 ﻿namespace Movieverse.Services;
-
-using Movieverse.Models;
-using Plugin.Firebase.Auth;
-
 //public interface IAuthService
 //{
 //    Task<IFirebaseUser> LoginWithGoogleAsync();
@@ -17,7 +13,6 @@ using Plugin.Firebase.Auth;
 //    Task RemoveFromCollection(string collectionName, int id);
 //    Task<List<WatchableVisualMedia>> GetDocuments(string collectionName);
 //}
-
 
 public class VideosWrapper
 {

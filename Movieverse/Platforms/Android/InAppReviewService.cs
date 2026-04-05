@@ -1,4 +1,3 @@
-using Android.App;
 using Xamarin.Google.Android.Play.Core.Review;
 using Task = System.Threading.Tasks.Task;
 

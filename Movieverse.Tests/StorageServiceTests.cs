@@ -3,8 +3,6 @@ using Movieverse.Caching;
 using Movieverse.Models;
 using Movieverse.Services;
 using System.Text.Json;
-using System.Timers;
-using Xunit;
 
 namespace Movieverse.Tests;
 

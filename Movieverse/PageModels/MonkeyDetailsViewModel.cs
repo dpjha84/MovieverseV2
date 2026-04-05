@@ -198,21 +198,31 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
         var watchlistTask = _storageService.InCollection(GetWatchlistCollection(MediaType.Movie), Media.Id);
         var historyTask = _storageService.InCollection(GetHistoryCollection(MediaType.Movie), Media.Id);
         var providersTask = _tmdbService.GetWatchProvidersAsync(Media.Id, isTvShow: false);
-        var imdbRatingTask = _tmdbService.GetImdbRating(Media.ImdbId);
 
-        await Task.WhenAll(watchlistTask, historyTask, providersTask, imdbRatingTask);
+        await Task.WhenAll(watchlistTask, historyTask, providersTask);
 
         WatchlistIconSource = watchlistTask.Result ? "bookmark_filled" : "bookmark";
         HistoryIconSource = historyTask.Result ? "history_filled" : "history";
-        ImdbRating = imdbRatingTask.Result;
 
-        var providers = providersTask.Result;
+        var providers = providersTask.Result.Where(p => WatchProviderLauncher.IsSupported(p.ProviderId)).ToList();
         if (providers?.Any() == true)
         {
-            Debug.WriteLine($"First provider: {providers[0].ProviderName} - {providers[0].LogoUrl}");
             WatchProviders.AddRange(providers);
             WatchProvidersCount = providers.Count;
         }
+
+        // IMDb loads separately — doesn't block the rest of Phase 2
+        _ = LoadImdbRatingAsync();
+    }
+
+    private async Task LoadImdbRatingAsync()
+    {
+        try
+        {
+            var rating = await _tmdbService.GetImdbRating(Media.ImdbId).ConfigureAwait(false);
+            MainThread.BeginInvokeOnMainThread(() => ImdbRating = rating);
+        }
+        catch { }
     }
 
     // -------------------------------------------------------------------------

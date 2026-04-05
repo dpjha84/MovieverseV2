@@ -1,4 +1,4 @@
-using AsyncAwaitBestPractices;
+using Movieverse.Helpers;
 
 namespace Movieverse.Pages;
 
@@ -10,25 +10,11 @@ public partial class FullScreenImagesPage : ContentPage
     {
         BindingContext = vm = viewModel;
         InitializeComponent();
-        //CarouselView.Position = 1;
-        //CarouselView.Position = 0;
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        //if(CarouselView != null)
-        //	CarouselView.Position = vm.StartIndex;
-        vm.InitAsync1().SafeFireAndForget();
-        //if (viewModel.CastImages.Count == 0)
-        //{
-        //	viewModel.LoadDataCommand.Execute(null);
-        //}
+        vm.InitAsync1().FireAndForget();
     }
-
-    //private void CarouselView_OnPositionChanged(object sender, PositionChangedEventArgs e)
-    //{
-    //	if (CarouselView != null)
-    //		CarouselView.Position = e.CurrentPosition;
-    //}
 }

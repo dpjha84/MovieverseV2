@@ -1,5 +1,4 @@
 ﻿using Movieverse.Models;
-using TMDbLib.Objects.Movies;
 using TMDbLib.Objects.People;
 using TMDbLib.Objects.Search;
 using TMDbLib.Objects.TvShows;

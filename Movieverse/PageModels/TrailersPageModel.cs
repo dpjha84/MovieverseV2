@@ -1,5 +1,4 @@
-﻿using CommunityToolkit.Mvvm.Input;
-using Movieverse.Models;
+﻿using Movieverse.Models;
 
 namespace Movieverse.PageModels;
 

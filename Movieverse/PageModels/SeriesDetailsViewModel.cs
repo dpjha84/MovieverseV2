@@ -4,7 +4,6 @@ using Movieverse.Helpers;
 using Movieverse.Models;
 using System.Diagnostics;
 using System.Globalization;
-using TMDbLib.Objects.General;
 using TMDbLib.Objects.TvShows;
 using MediaType = Movieverse.Models.MediaType;
 
@@ -132,13 +131,13 @@ public partial class SeriesDetailsViewModel : DetailViewModel
         var watchlistTask = _storageService.InCollection(GetWatchlistCollection(MediaType.Tv), Media.Id);
         var historyTask = _storageService.InCollection(GetHistoryCollection(MediaType.Tv), Media.Id);
         var providersTask = _tmdbService.GetWatchProvidersAsync(Media.Id, isTvShow: true);
-        var imdbRatingTask = _tmdbService.GetImdbRating(Media.ExternalIds?.ImdbId);
+        //var imdbRatingTask = _tmdbService.GetImdbRating(Media.ExternalIds?.ImdbId);
 
-        await Task.WhenAll(watchlistTask, historyTask, providersTask, imdbRatingTask);
+        await Task.WhenAll(watchlistTask, historyTask, providersTask);
 
         WatchlistIconSource = watchlistTask.Result ? "bookmark_filled" : "bookmark";
         HistoryIconSource = historyTask.Result ? "history_filled" : "history";
-        ImdbRating = imdbRatingTask.Result;
+        //ImdbRating = imdbRatingTask.Result;
 
         var providers = providersTask.Result.Where(p => WatchProviderLauncher.IsSupported(p.ProviderId)).ToList();
         if (providers?.Any() == true)
@@ -147,6 +146,19 @@ public partial class SeriesDetailsViewModel : DetailViewModel
             WatchProviders.AddRange(providers);
             WatchProvidersCount = providers.Count;
         }
+
+        // IMDb loads separately — doesn't block the rest of Phase 2
+        _ = LoadImdbRatingAsync();
+    }
+
+    private async Task LoadImdbRatingAsync()
+    {
+        try
+        {
+            var rating = await _tmdbService.GetImdbRating(Media.ExternalIds?.ImdbId).ConfigureAwait(false);
+            MainThread.BeginInvokeOnMainThread(() => ImdbRating = rating);
+        }
+        catch { }
     }
 
     [RelayCommand]
