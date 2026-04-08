@@ -5,7 +5,6 @@ public partial class HistoryPage
     public HistoryPage(HistoryPageModel viewModel)
     {
         InitializeComponent();
-
         BindingContext = viewModel;
     }
 

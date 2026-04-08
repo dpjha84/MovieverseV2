@@ -1,6 +1,7 @@
 ﻿using Movieverse.Caching;
 using Movieverse.Models;
 using System.Net.Http.Json;
+using System.Text.RegularExpressions;
 using TMDbLib.Client;
 using TMDbLib.Objects.Discover;
 using TMDbLib.Objects.General;
@@ -680,5 +681,34 @@ public class TmdbService
             try { SentryHelper.SendException(ex); } catch { }
             return new();
         }
+    }
+
+    public async Task<string> GetDeepLinkUrl(int mediaId, string provider, MediaType type)
+    {
+        string bridgeLink;
+        if(type == MediaType.Movie)
+        {
+            bridgeLink = $"https://www.themoviedb.org/movie/{mediaId}/watch?locale={_settingsService.RegionCode}";
+        }
+        else
+        {
+            bridgeLink = $"https://www.themoviedb.org/tv/{mediaId}/watch?locale={_settingsService.RegionCode}";
+        }
+        var htmlContent = await _httpClient.GetStringAsync(bridgeLink);
+        var deepLink = ExtractDeepLink(htmlContent, provider);
+        return deepLink;
+    }
+
+    public string ExtractDeepLink(string html, string providerKeyword)
+    {
+        if (string.IsNullOrWhiteSpace(html)) return null;
+
+        // Pattern looks for 'href="...", 'src="..."', or 'url(...)' containing your keyword
+        // It handles both double and single quotes
+        string pattern = $@"href=[""']([^""']*(?:{Regex.Escape(providerKeyword)})[^""']*)[""']";
+
+        var match = Regex.Match(html, pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        return match.Success ? match.Groups[1].Value : null;
     }
 }

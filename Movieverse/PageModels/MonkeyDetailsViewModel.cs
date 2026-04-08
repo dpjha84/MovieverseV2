@@ -232,12 +232,12 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
     /// <summary>
     /// Launches the streaming app if installed, otherwise opens Play Store.
     /// </summary>
-    [RelayCommand]
-    private async Task OpenProvider(WatchProvider provider)
-    {
-        if (provider == null) return;
-        await WatchProviderLauncher.LaunchAsync(provider.ProviderId, Media?.Title);
-    }
+    //[RelayCommand]
+    //private async Task OpenProvider(WatchProvider provider)
+    //{
+    //    if (provider == null) return;
+    //    await WatchProviderLauncher.LaunchAsync(_tmdbService, Media.Id, provider.ProviderId, Media?.Title);
+    //}
 
     [RelayCommand]
     private async Task GoToTmdb()

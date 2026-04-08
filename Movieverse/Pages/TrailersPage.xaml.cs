@@ -10,6 +10,12 @@ public partial class TrailersPage
         BindingContext = _viewModel = viewModel;
     }
 
+    protected override bool OnBackButtonPressed()
+    {
+        ((AppShell)App.Current.MainPage).SwitchtoTab(0);
+        return true;
+    }
+
     // protected override async void OnAppearing()
     // {
     //     try

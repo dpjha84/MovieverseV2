@@ -27,9 +27,9 @@
     Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>
 
-    <Grid Margin="5,40,0,0" BackgroundColor="{StaticResource DarkBackground}" RowDefinitions="50, *">
+    <Grid Margin="5,0,0,0" BackgroundColor="{StaticResource DarkBackground}" RowDefinitions="50, *">
         <HorizontalStackLayout>
-            <customControls:BackButton/>
+            <!--<customControls:BackButton/>-->
             <Label Margin="10,0,0,10"
                VerticalTextAlignment="Center"
                Text="Trailers"

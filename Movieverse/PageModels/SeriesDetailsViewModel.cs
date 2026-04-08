@@ -18,7 +18,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
     [ObservableProperty] private string _releaseYear;
     [ObservableProperty] private int _watchProvidersCount;
     [ObservableProperty] private string _releaseDate;
-    [ObservableProperty] private string _imdbRating;
+    //[ObservableProperty] private string _imdbRating;
 
     public SeriesDetailsViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
         StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService) : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService)
@@ -148,25 +148,33 @@ public partial class SeriesDetailsViewModel : DetailViewModel
         }
 
         // IMDb loads separately — doesn't block the rest of Phase 2
-        _ = LoadImdbRatingAsync();
+        _ = LoadImdbRatingAsync(Media.ExternalIds?.ImdbId);
     }
 
-    private async Task LoadImdbRatingAsync()
-    {
-        try
-        {
-            var rating = await _tmdbService.GetImdbRating(Media.ExternalIds?.ImdbId).ConfigureAwait(false);
-            MainThread.BeginInvokeOnMainThread(() => ImdbRating = rating);
-        }
-        catch { }
-    }
+    //private async Task LoadImdbRatingAsync()
+    //{
+    //    try
+    //    {
+    //        var rating = await _tmdbService.GetImdbRating(Media.ExternalIds?.ImdbId).ConfigureAwait(false);
+    //        MainThread.BeginInvokeOnMainThread(() => ImdbRating = rating);
+    //    }
+    //    catch { }
+    //}
 
-    [RelayCommand]
-    private async Task OpenProvider(WatchProvider provider)
-    {
-        if (provider == null) return;
-        await WatchProviderLauncher.LaunchAsync(provider.ProviderId, Media?.Name);
-    }
+    //[RelayCommand]
+    //private async Task OpenProvider(WatchProvider provider)
+    //{
+    //    if (provider == null) return;
+    //    IsBusy = true;
+    //    try
+    //    {
+    //        await WatchProviderLauncher.LaunchAsync(_tmdbService, provider.ProviderId, Media.Id, Media?.Name);
+    //    }
+    //    finally
+    //    {
+    //        IsBusy = false;
+    //    }
+    //}
 
     protected override void ResetLists()
     {

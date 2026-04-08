@@ -3,6 +3,7 @@ using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using Movieverse.Helpers;
 using Movieverse.Models;
 
 namespace Movieverse.PageModels;
@@ -17,7 +18,7 @@ public abstract partial class DetailViewModel : BasePageModel
     [ObservableProperty] private string _releaseYear;
     [ObservableProperty] private string _backdrop;
     [ObservableProperty] private string _image;
-
+    [ObservableProperty] private string _imdbRating;
 
     protected DetailViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService)
         : base(tmdbService, connectivity, oClient, storageService, settingsService)
@@ -126,7 +127,7 @@ public abstract partial class DetailViewModel : BasePageModel
             var snackBar = Snackbar.Make(
                 message,
                 actionButtonText: "VIEW",
-                action: () => { ((AppShell)App.Current.MainPage).SwitchtoTab(1); },
+                action: () => { ((AppShell)App.Current.MainPage).SwitchtoTab(2); },
                 duration: TimeSpan.FromSeconds(3),
                 visualOptions: snackbarOptions);
 
@@ -134,10 +135,29 @@ public abstract partial class DetailViewModel : BasePageModel
         });
     }
 
-    protected object GetResource(string key)
+    [RelayCommand]
+    protected async Task OpenProvider(WatchProvider provider)
     {
-        if (Application.Current.Resources.TryGetValue(key, out var value))
-            return value;
-        return null;
+        if (provider == null) return;
+        IsBusy = true;
+        try
+        {
+            var media = CreateWatchableMedia();
+            await WatchProviderLauncher.LaunchAsync(_tmdbService, provider.ProviderId, media.Id, media?.Name, media.MediaType);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    protected async Task LoadImdbRatingAsync(string imdbId)
+    {
+        try
+        {
+            var rating = await _tmdbService.GetImdbRating(imdbId).ConfigureAwait(false);
+            MainThread.BeginInvokeOnMainThread(() => ImdbRating = rating);
+        }
+        catch { }
     }
 }

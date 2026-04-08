@@ -120,10 +120,10 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
         }
     }
 
-    [RelayCommand]
-    private async Task OpenProvider(WatchProvider provider)
-    {
-        if (provider == null) return;
-        await WatchProviderLauncher.LaunchAsync(provider.ProviderId, EpPageParams?.SeriesName);
-    }
+    //[RelayCommand]
+    //private async Task OpenProvider(WatchProvider provider)
+    //{
+    //    if (provider == null) return;
+    //    await WatchProviderLauncher.LaunchAsync(_tmdbService, provider.ProviderId, 0, "");
+    //}
 }

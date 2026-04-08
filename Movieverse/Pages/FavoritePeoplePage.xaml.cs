@@ -5,7 +5,6 @@ public partial class FavoritePeoplePage
     public FavoritePeoplePage(FavoritePeoplePageModel viewModel)
     {
         InitializeComponent();
-
         BindingContext = viewModel;
     }
 

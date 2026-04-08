@@ -56,8 +56,8 @@ public static class WatchProviderLauncher
         // These are best-effort — may open home screen instead of search
         { 122,  "https://www.hotstar.com/in/search?search_query={0}" },
         { 110,  "https://www.hotstar.com/in/search?search_query={0}" },
-        { 237,  "https://www.jiocinema.com/search/{0}" },
-        { 2336, "https://www.jiocinema.com/search/{0}" },
+        { 237,  "https://www.hotstar.com/search/{0}" },
+        { 2336, "https://www.hotstar.com/search/{0}" },
         { 190,  "https://www.sonyliv.com/search/{0}" },
         { 220,  "https://www.zee5.com/search?q={0}" },
         { 283,  "https://www.crunchyroll.com/search?q={0}" },
@@ -71,7 +71,7 @@ public static class WatchProviderLauncher
     /// <summary>
     /// Launches the streaming app if installed, otherwise opens the Play Store listing.
     /// </summary>
-    public static async Task LaunchAsync(int providerId, string mediaTitle = null)
+    public static async Task LaunchAsync(TmdbService tmdbService, int providerId, int mediaId, string mediaTitle, Models.MediaType type)
     {
         SentryHelper.Send(() => SentrySdk.CaptureMessage(
             $"Attempting to launch provider {providerId} for '{mediaTitle}'"));
@@ -80,6 +80,17 @@ public static class WatchProviderLauncher
         {
             SentryHelper.Send(() => SentrySdk.CaptureMessage(
                 $"Provider {providerId} not found for '{mediaTitle}'"));
+            return;
+        }
+
+        var providerDomain = SearchUrlMap.TryGetValue(providerId, out string value) ? new Uri(value.Replace("{0}", "")).Host : null;
+        if(string.IsNullOrWhiteSpace(providerDomain))
+            return;
+
+        var deepLink = await tmdbService.GetDeepLinkUrl(mediaId, providerDomain, type);
+        if (!string.IsNullOrWhiteSpace(deepLink))
+        {
+            await Launcher.Default.OpenAsync(new Uri(deepLink));
             return;
         }
 
