@@ -75,15 +75,15 @@ public partial class MoviesViewModel : BasePageModel
         // 2. Clear UI Collections
         ResetLists();
 
-        var discoverList = new List<WatchableVisualMedia> { new WatchableVisualMedia { Name = "Trailers" } };
-        if (_tmdbService.Genres != null)
-            discoverList.AddRange(_tmdbService.Genres);
+        //var discoverList = new List<WatchableVisualMedia>();
+        //if (_tmdbService.Genres != null)
+        //    discoverList.AddRange(_tmdbService.Genres);
 
         // 3. Use a local list to prevent multiple UI notifications
         var internalMediaLists = new List<MediaList>();
 
         internalMediaLists.Add(new MediaList { Title = "Trending movies", Page = nameof(PageType.TrendingMoviesPage), Container = TrendingMovies, Items = _tmdbService.TrendingMovies });
-        internalMediaLists.Add(new MediaList { Title = "discover", Container = DiscoverItems, Items = discoverList });
+        internalMediaLists.Add(new MediaList { Title = "discover", Container = DiscoverItems, Items = _tmdbService.Genres });
         internalMediaLists.Add(new MediaList { Title = "Now playing movies", Page = nameof(PageType.NowPlayingMoviesPage), Container = NowPlayingMovies, Items = _tmdbService.NowPlayingMovies, ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang });
         internalMediaLists.Add(new MediaList { Title = "Upcoming movies", Page = nameof(PageType.UpcomingMoviesPage), Container = UpcomingMovies, Items = _tmdbService.UpcomingMovies, ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang });
         internalMediaLists.Add(new MediaList { Title = "Popular movies", Page = nameof(PageType.PopularMoviesPage), Container = PopularMovies, Items = _tmdbService.PopularMovies });

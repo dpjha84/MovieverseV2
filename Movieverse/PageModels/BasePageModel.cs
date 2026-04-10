@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Movieverse.Models;
+using System.Diagnostics;
 
 namespace Movieverse.PageModels;
 
@@ -105,13 +106,12 @@ public abstract partial class BasePageModel : ObservableObject
     {
         try
         {
-
-            if (item.Name == "Trailers")
-            {
-                IsBusy = true;
-                await Shell.Current.GoToAsync(nameof(TrailersPage));
-                return;
-            }
+            //if (item.Name == "Trailers")
+            //{
+            //    IsBusy = true;
+            //    await Shell.Current.GoToAsync(nameof(TrailersPage));
+            //    return;
+            //}
             var data = await _tmdbService.DiscoverMoviesAsync(genreId: item.Id);
             // convert data to ObservableRangeCollection
             var container = new ObservableRangeCollection<WatchableVisualMedia>(data);

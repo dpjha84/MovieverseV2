@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net10.0;net10.0-android</TargetFrameworks>
+		<TargetFrameworks>net10.0-android;net10.0</TargetFrameworks>
 		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
 
 		<OutputType Condition="'$(TargetFramework)' != 'net10.0'">Exe</OutputType>
@@ -51,24 +51,35 @@
 		<StripDebugSymbols>true</StripDebugSymbols>
 	</PropertyGroup>
 	-->
+	<ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
+		<AppxManifest Remove="Platforms\Windows\Package.appxmanifest" />
+	</ItemGroup>
 
 	<ItemGroup Condition="$(TargetFramework.Contains('-android'))">
-		<!-- Required explicitly since .NET 8 - UseMaui no longer auto-includes this -->
-		<PackageReference Include="Plugin.AdMob" Version="2.3.1" />
+		<PackageReference Include="Plugin.AdMob" Version="3.0.2" />
 
-		<!-- AdMob dependency version pins -->
-		<PackageReference Include="Xamarin.GooglePlayServices.Measurement.Base" Version="122.4.0.1" />
-		<PackageReference Include="Xamarin.GooglePlayServices.Measurement" Version="122.4.0.1" />
-		<PackageReference Include="Xamarin.GooglePlayServices.Measurement.Api" Version="122.4.0.1" />
-		<PackageReference Include="Xamarin.GooglePlayServices.Measurement.Sdk" Version="122.4.0.1" />
+		<PackageReference Include="Xamarin.GooglePlayServices.Measurement.Base" Version="123.0.0.2" />
+		<PackageReference Include="Xamarin.GooglePlayServices.Measurement" Version="123.0.0.1" />
+		<PackageReference Include="Xamarin.GooglePlayServices.Measurement.Api" Version="123.0.0.1" />
+		<PackageReference Include="Xamarin.GooglePlayServices.Measurement.Sdk" Version="123.0.0.1" />
+		<PackageReference Include="Xamarin.GooglePlayServices.Measurement.Sdk.Api" Version="123.0.0.2" />
 
-		<!-- AndroidX conflict resolution - fixes duplicate class build error -->
-		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing" Version="1.3.0.1" />
-		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing.Ktx" Version="1.3.0.1" />
-		<PackageReference Include="Xamarin.AndroidX.Concurrent.Futures" Version="1.3.0.1" />
-		<PackageReference Include="Xamarin.AndroidX.Concurrent.Futures.Ktx" Version="1.3.0.1" />
-		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime" Version="2.9.2.1" />
-		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Service" Version="2.9.2.1" />
+		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing" Version="1.3.0.2" />
+		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing.Ktx" Version="1.3.0.2" />
+		<PackageReference Include="Xamarin.AndroidX.Concurrent.Futures" Version="1.3.0.2" />
+		<PackageReference Include="Xamarin.AndroidX.Concurrent.Futures.Ktx" Version="1.3.0.2" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime" Version="2.10.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Service" Version="2.10.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Common" Version="2.10.0.1" />
+
+		<!-- Fix: duplicate DoNotRetain/FrequentlyChangingValue class between .android and .jvm -->
+		<PackageReference Include="Xamarin.AndroidX.Compose.Runtime.Annotation" Version="1.10.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.Compose.Runtime.Annotation.Android" Version="1.10.0.1">
+			<ExcludeAssets>all</ExcludeAssets>
+		</PackageReference>
+		<PackageReference Include="Xamarin.AndroidX.Compose.Runtime.Annotation.Jvm" Version="1.10.0.1">
+			<ExcludeAssets>all</ExcludeAssets>
+		</PackageReference>
 	</ItemGroup>
 
 	<ItemGroup>
@@ -101,7 +112,7 @@
 
 	<ItemGroup>
 		<!-- Required explicitly since .NET 8 -->
-		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.51" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
 		<PackageReference Include="CommunityToolkit.Maui" Version="9.1.0" />
 		<PackageReference Include="Plugin.Firebase" Version="4.1.0" />

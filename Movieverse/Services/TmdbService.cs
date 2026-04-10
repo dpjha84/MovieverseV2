@@ -206,6 +206,15 @@ public class TmdbService
             if (t != null)
                 trailers.Add(t);
         }
+        //foreach (var movie in movies)
+        //{
+        //    var movieDetails = await GetMovieAsync(movie.Id);
+        //    if (movieDetails?.Videos?.Results != null && movieDetails.Videos.Results.Any())
+        //    {
+        //        var t = Transformer.Instance.ToMediaList(movieDetails.Videos.Results).FirstOrDefault();
+        //        if (t != null) trailers.Add(t);
+        //    }
+        //}
         return trailers;
     }
 

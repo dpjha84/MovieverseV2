@@ -13,6 +13,7 @@ public partial class TrailersPageModel : BasePageModel
     protected override void ResetLists()
     {
         base.ResetLists();
+        DataToDisplay.Clear();
     }
 
     public ObservableRangeCollection<WatchableVisualMedia> DataToDisplay { get; } = new();

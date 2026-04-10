@@ -79,9 +79,7 @@ public class Transformer
 
     public List<WatchableVisualMedia> ToMediaList(List<Video> media, bool showDescription = false)
         => media
-            .Where(m => m.Site.Equals("YouTube", StringComparison.OrdinalIgnoreCase)
-                     && (m.Type.Equals("Teaser", StringComparison.OrdinalIgnoreCase)
-                      || m.Type.Equals("Trailer", StringComparison.OrdinalIgnoreCase)))
+            .Where(v => v.Site == "YouTube" && v.Type == "Trailer")
             .Select(x => new WatchableVisualMedia
             {
                 ExtraInfo = x.Name,

@@ -9,11 +9,9 @@
              xmlns:selectors="clr-namespace:Movieverse.Selectors"
              xmlns:customControls="clr-namespace:Movieverse.CustomControls"
              x:DataType="viewmodels:TrailersPageModel"
-             Shell.TabBarIsVisible="False"
-             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="True"
              Shell.BackgroundColor="{StaticResource DarkBackground}"
-             Shell.ForegroundColor="{StaticResource LabelTextDark}"
-             NavigationPage.HasBackButton="True">
+             Shell.ForegroundColor="{StaticResource LabelTextDark}">
 
     <ContentPage.Behaviors>
         <toolkit:EventToCommandBehavior
@@ -35,7 +33,7 @@
                Text="Trailers"
                Style="{StaticResource BoldLargeLabel}" />
         </HorizontalStackLayout>
-        <customControls:MediaGridView Grid.Row="1" ItemsSource="{Binding DataToDisplay}">
+        <customControls:MediaGridView Grid.Row="1" ItemsSource="{Binding DataToDisplay}" SelectionMode="None" VerticalScrollBarVisibility="Never">
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
             </CollectionView.ItemsLayout>

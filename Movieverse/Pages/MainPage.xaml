@@ -46,7 +46,7 @@
                             HorizontalScrollBarVisibility="Never">
                 <CollectionView.ItemsLayout>
                     <LinearItemsLayout Orientation="Vertical" 
-                                       ItemSpacing="0" />
+                                       ItemSpacing="10" />
                 </CollectionView.ItemsLayout>
             </CollectionView>
         </RefreshView>

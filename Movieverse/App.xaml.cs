@@ -1,4 +1,7 @@
 ﻿using System.Diagnostics;
+#if ANDROID
+using Plugin.AdMob.Services;
+#endif
 
 namespace Movieverse;
 
@@ -13,6 +16,12 @@ public partial class App : Application
         {
             InitializeComponent();
             ServiceProvider = serviceProvider;
+
+#if ANDROID
+            // Resolve the service only when on Android
+            var adService = ServiceProvider.GetService<IInterstitialAdService>();
+            adService.PrepareAd(); // Prepare the ad for later use
+#endif
 
             var settings = ServiceProvider.GetRequiredService<ISettingsService>();
             _ = Task.Run(async () => await settings.InitializeAsync());

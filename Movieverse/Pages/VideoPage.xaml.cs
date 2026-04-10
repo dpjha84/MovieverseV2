@@ -3,22 +3,34 @@ namespace Movieverse.Pages;
 public partial class VideoPage
 {
     private readonly FullScreenImagePageModel _vm;
+    private readonly TrailerAdService _trailerAdService;
     private bool _fallbackTriggered = false;
+    private bool _videoLoaded = false;
 
-    public VideoPage(FullScreenImagePageModel viewModel)
+    public VideoPage(FullScreenImagePageModel viewModel, TrailerAdService trailerAdService)
     {
         BindingContext = viewModel;
         _vm = viewModel;
+        _trailerAdService = trailerAdService;
         InitializeComponent();
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        if (_videoLoaded) return; // prevent double load on re-appearing
+        _videoLoaded = true;
 
         // Request silently — don't block or check the result
         // Video plays either way, audio just may not work if denied
         //_ = Permissions.RequestAsync<Permissions.Microphone>();
+        bool adShown = _trailerAdService.OnTrailerStarting();
+        if (adShown)
+        {
+            // Wait max 30 seconds for ad dismissal — safety net against hanging
+            var adTask = _trailerAdService.WaitForAdDismissedAsync();
+            await Task.WhenAny(adTask, Task.Delay(TimeSpan.FromSeconds(30)));
+        }
 
         LoadVideo(_vm.ImagePath);
     }

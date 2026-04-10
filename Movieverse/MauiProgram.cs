@@ -11,9 +11,6 @@ using Microsoft.Maui.Handlers;
 #if ANDROID
 using Movieverse.Platforms.Android;
 using AWebView = Android.Webkit.WebView;
-#endif
-
-#if ANDROID
 using Plugin.AdMob;
 using Android.Views;
 using Plugin.Firebase.Auth.Google;
@@ -57,36 +54,40 @@ namespace Movieverse
                         FirebaseAuthGoogleImplementation.Initialize(googleId);
                     }));
                 })
-                .UseAdMob()
+                .UseAdMob(
+                androidDefaultBannerAdUnitId : "ca-app-pub-9351754143985661/7910003742",
+                androidDefaultInterstitialAdUnitId : "ca-app-pub-9351754143985661/8006168632"
+                )
+                    // Test ID: "ca-app-pub-3940256099942544/1033173712"
 #endif
                 .UseMauiCommunityToolkit()
                 .UseCardsView()
                 .ConfigureMopups()
-                .UseSentry(options =>
-                {
-                    options.Dsn =
-                        "https://40a8d8b804934ad18423f1115600179d@o4505365364998144.ingest.sentry.io/4505443665969152";
-                    options.MaxBreadcrumbs = 25;
+//                .UseSentry(options =>
+//                {
+//                    options.Dsn =
+//                        "https://40a8d8b804934ad18423f1115600179d@o4505365364998144.ingest.sentry.io/4505443665969152";
+//                    options.MaxBreadcrumbs = 25;
 
-                    // 2. Disable heavy automatic tracking that might cause jank
-                    // These options are often culprits for large breadcrumb objects
-                    // options.IncludeTextInBreadcrumbs = false; // Default is false, keep it that way
+//                    // 2. Disable heavy automatic tracking that might cause jank
+//                    // These options are often culprits for large breadcrumb objects
+//                    // options.IncludeTextInBreadcrumbs = false; // Default is false, keep it that way
 
-                    // 3. (Optional) Filter breadcrumbs before they are saved
-                    options.SetBeforeBreadcrumb(breadcrumb =>
-                    {
-                        // Drop noisy or large breadcrumbs if needed
-                        if (breadcrumb.Category == "ui.lifecycle") return null;
-                        return breadcrumb;
-                    });
-#if DEBUG
-                    options.Debug = true;
-                    options.TracesSampleRate = 1.0;
-#else
-                    options.Debug = false;
-                    options.TracesSampleRate = 0.1;
-#endif
-                })
+//                    // 3. (Optional) Filter breadcrumbs before they are saved
+//                    options.SetBeforeBreadcrumb(breadcrumb =>
+//                    {
+//                        // Drop noisy or large breadcrumbs if needed
+//                        if (breadcrumb.Category == "ui.lifecycle") return null;
+//                        return breadcrumb;
+//                    });
+//#if DEBUG
+//                    options.Debug = true;
+//                    options.TracesSampleRate = 1.0;
+//#else
+//                    options.Debug = false;
+//                    options.TracesSampleRate = 0.1;
+//#endif
+//                })
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("FluentSystemIcons-Regular.ttf", FluentUI.FontFamily);
@@ -121,6 +122,9 @@ namespace Movieverse
             builder.Services.AddSingleton<ILocalCache, MauiLocalCache>();
             builder.Services.AddSingleton<ISettingsService, SettingsService>();
             builder.Services.AddSingleton<CacheRepo>();
+#if ANDROID
+            builder.Services.AddSingleton<TrailerAdService>();
+#endif
 
             // Named HttpClient for TMDB with timeout, headers and Polly retry
             builder.Services.AddHttpClient("tmdb", client =>
@@ -172,6 +176,14 @@ namespace Movieverse
 #endif
 
             ConfigureWebView();
+
+//            Microsoft.Maui.Handlers.ButtonHandler.Mapper.AppendToMapping("NoPadding", (handler, view) =>
+//            {
+//#if ANDROID
+//                handler.PlatformView.InsetTop = 0;
+//                handler.PlatformView.InsetBottom = 0;
+//#endif
+//            });
 
             return builder.Build();
         }
