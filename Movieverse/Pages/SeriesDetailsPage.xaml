@@ -46,6 +46,8 @@
                                   Title="{Binding Media.Name}"
                                   Image="{Binding Media.PosterPath}"
                                   Backdrop="{Binding Media.BackdropPath}"
+                                              Tagline="{Binding Media.Tagline}"
+                                              Overview="{Binding Media.Overview}"
                                   GenreText="{Binding GenreText}"
                                   Year="{Binding ReleaseYear}"
                                     TmdbRating="{Binding Media.VoteAverage}"
@@ -60,8 +62,8 @@
                                               WatchProviders="{Binding WatchProviders}"
                                                 OpenProvider="{Binding OpenProviderCommand}"/>
 
-            <Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
-            <Label Text="{Binding Media.Overview}" LineBreakMode="WordWrap" Margin="10"/>
+            <!--<Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
+            <Label Text="{Binding Media.Overview}" LineBreakMode="WordWrap" Margin="10"/>-->
 
             <customControls:AdmobControl/>
             <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />

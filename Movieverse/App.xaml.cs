@@ -19,8 +19,8 @@ public partial class App : Application
 
 #if ANDROID
             // Resolve the service only when on Android
-            var adService = ServiceProvider.GetService<IInterstitialAdService>();
-            adService.PrepareAd(); // Prepare the ad for later use
+            //var adService = ServiceProvider.GetService<IInterstitialAdService>();
+            //adService.PrepareAd(); // Prepare the ad for later use
 #endif
 
             var settings = ServiceProvider.GetRequiredService<ISettingsService>();

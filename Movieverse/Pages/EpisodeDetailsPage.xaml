@@ -40,7 +40,7 @@ IsRefreshing="{Binding IsRefreshing}"
    RefreshColor="{StaticResource PrimaryDark}">
             <ScrollView VerticalScrollBarVisibility="Never">
         <VerticalStackLayout>
-            <customControls:MediaDetailHeader MediaId="{Binding EpPageParams.Episode.Id}"
+                    <customControls:MediaDetailHeader MediaId="{Binding EpPageParams.Episode.Id}"
                                   Media="{Binding EpPageParams.Episode}"
                                   Title="{Binding EpPageParams.Episode.Name}"
                                   Year="{Binding ReleaseYear}"
@@ -55,12 +55,10 @@ IsRefreshing="{Binding IsRefreshing}"
                                                            HistoryIconSource="{Binding HistoryIconSource}"
                                                            TmdbRating="{Binding EpPageParams.Episode.VoteAverage}"
                                                            GotoTmdb="{Binding GoToTmdbCommand}"
-                                                           GotoImdb="{Binding GoToImdbCommand}"
-                                              WatchProviders="{Binding WatchProviders}"
-                                                OpenProvider="{Binding OpenProviderCommand}"/>
+                                                           GotoImdb="{Binding GoToImdbCommand}"/>
 
-            <Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
-            <Label Text="{Binding Media.Title}" LineBreakMode="WordWrap" Margin="10"/>
+            <!--<Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
+            <Label Text="{Binding Media.Title}" LineBreakMode="WordWrap" Margin="10"/>-->
 
             <customControls:AdmobControl/>
             <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />

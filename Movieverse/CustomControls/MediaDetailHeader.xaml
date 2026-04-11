@@ -215,7 +215,7 @@
             <!-- Tagline -->
             <Label Style="{StaticResource MediumLabel}"
                    IsVisible="{Binding Source={x:Reference root}, Path=HasTagline}"
-                   Text="{Binding Source={x:Reference root}, Path=Tagline}"
+                   Text="{Binding Source={x:Reference root}, Path=Tagline}" FontAttributes="Bold"
                    LineBreakMode="WordWrap" />
 
             <!-- Overview -->

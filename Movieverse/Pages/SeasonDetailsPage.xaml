@@ -42,17 +42,18 @@ IsRefreshing="{Binding IsRefreshing}"
    RefreshColor="{StaticResource PrimaryDark}">
             <ScrollView VerticalScrollBarVisibility="Never">
         <VerticalStackLayout>
-            <customControls:MediaDetailHeader MediaId="{Binding PageParams.Season.Id}"
+                    <customControls:MediaDetailHeader MediaId="{Binding PageParams.Season.Id}"
                                   Media="{Binding PageParams.Season}"
                                   Title="{Binding PageParams.Season.Name}"
                                   Image="{Binding Image}"
+                                  Tagline="{Binding Media.Tagline}"
                                   Backdrop="{Binding PageParams.SeriesBackdrop}"
                                   Year="{Binding ReleaseYear}"
-                                              ReleaseDate="{Binding ReleaseDate}"
-                                              Overview="{Binding PageParams.Season.Overview}"/>
+                                    ReleaseDate="{Binding ReleaseDate}"
+                                    Overview="{Binding PageParams.Season.Overview}"/>
 
-            <Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
-            <Label Text="{Binding Media.Overview}" LineBreakMode="WordWrap" Margin="10"/>
+                    <!--<Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
+            <Label Text="{Binding Media.Overview}" LineBreakMode="WordWrap" Margin="10"/>-->
 
             <customControls:AdmobControl/>
             <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
