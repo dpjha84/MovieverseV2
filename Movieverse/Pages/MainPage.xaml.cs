@@ -5,7 +5,7 @@ using Plugin.Firebase.Auth.Platforms.Android;
 
 namespace Movieverse.Pages
 {
-    public partial class MainPage : ContentPage
+    public partial class MainPage : BasePage
     {
         private readonly IAuthService googleService;
 
@@ -30,6 +30,21 @@ namespace Movieverse.Pages
 
             // Return true to prevent the OS from closing the app immediately
             return true;
+        }
+    }
+
+    public class BasePage : ContentPage
+    {
+        protected override void OnNavigatedTo(NavigatedToEventArgs args)
+        {
+            try
+            {
+                base.OnNavigatedTo(args);
+            }
+            catch (ObjectDisposedException)
+            {
+                // Suppress MAUI Shell DI scope disposal race condition
+            }
         }
     }
 }

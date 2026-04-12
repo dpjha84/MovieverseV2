@@ -8,36 +8,37 @@ namespace Movieverse.PageModels;
 
 public partial class PreferencesViewModel : SettingsPageModel
 {
-    public PreferencesViewModel(StorageService storageService, TmdbService tmdbService, IInAppReviewService reviewService, ILocalCache localCache, ISettingsService settingsService) : base(storageService, tmdbService, null, reviewService, localCache, settingsService)
-    {
+    private readonly ISettingsService _settingsService;
 
+    public PreferencesViewModel(TmdbService tmdbService, IInAppReviewService reviewService, ISettingsService settingsService) : base(tmdbService, null, reviewService, settingsService)
+    {
+        _settingsService = settingsService;
     }
 
     [RelayCommand]
     private async Task RefreshAsync()
     {
-        var SettingsService = App.ServiceProvider.GetRequiredService<ISettingsService>();
-        await SettingsService?.Initialization;
+        await _settingsService.Initialization;
         Settings.Clear();
         Countries.Clear();
         Languages.Clear();
         ImageQualities.Clear();
 
-        Settings.Add(new SettingsItem { Name = "Movie Language Preference", Value = SettingsService.Language });
-        Settings.Add(new SettingsItem { Name = "Region", Value = SettingsService.Region });
-        Settings.Add(new SettingsItem { Name = "Image Quality", Value = SettingsService.ImageQuality });
+        Settings.Add(new SettingsItem { Name = "Movie Language Preference", Value = _settingsService.Language });
+        Settings.Add(new SettingsItem { Name = "Region", Value = _settingsService.Region });
+        Settings.Add(new SettingsItem { Name = "Image Quality", Value = _settingsService.ImageQuality });
 
         foreach (var language in AppConstants.LanguageMap.Keys.OrderBy(x => x))
             Languages.Add(new Language
             {
                 Name = language,
-                Selected = SettingsService.Language == language
+                Selected = _settingsService.Language == language
             });
         foreach (var region in AppConstants.CountryMap.Keys.OrderBy(x => x))
             Countries.Add(new Country
             {
                 Name = region,
-                Selected = SettingsService.Region == region
+                Selected = _settingsService.Region == region
             });
 
         var qualities = new[] { "High", "Medium", "Low" };
@@ -45,7 +46,7 @@ public partial class PreferencesViewModel : SettingsPageModel
             ImageQualities.Add(new ImageQuality
             {
                 Name = q,
-                Selected = SettingsService.ImageQuality == q
+                Selected = _settingsService.ImageQuality == q
             });
 
         WeakReferenceMessenger.Default.SafeRegister<ChangeLanguageMessage>(this, (_, m) => ChangeLanguage(m.Value));

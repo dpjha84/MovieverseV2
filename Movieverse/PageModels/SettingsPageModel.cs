@@ -2,7 +2,6 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Mopups.Services;
-using Movieverse.Caching;
 using System.Collections.ObjectModel;
 using Country = Movieverse.Pages.Country;
 using Language = Movieverse.Pages.Language;
@@ -21,10 +20,9 @@ public partial class SettingsPageModel : ObservableObject
 {
     private readonly IAuthService _authService;
     private readonly IInAppReviewService _reviewService;
-    private readonly ILocalCache _localCache;
     private readonly ISettingsService _settingsService;
+    private readonly TmdbService _tmdbService;
     private bool _isSigningIn = false;
-    protected readonly ISettingsService SettingsService;
 
     [ObservableProperty] private string _userName = "Guest";
     [ObservableProperty] private string _userImageUrl = "user.jpg";
@@ -32,26 +30,18 @@ public partial class SettingsPageModel : ObservableObject
     [ObservableProperty] private string _loginDescription = "Log in to synchronize your data";
     [ObservableProperty] private string _appName = AppInfo.Current.Name;
     [ObservableProperty] private string _appVersion = AppInfo.Current.VersionString;
-    [ObservableProperty] private string authorizationUrl;
-    [ObservableProperty] private string authPin;
-    [ObservableProperty] private bool traktConnected;
-    [ObservableProperty] private string traktUserImage;
-    [ObservableProperty] private string traktUserName;
 
     public ObservableCollection<SettingsItem> Settings { get; set; } = new();
     public ObservableCollection<Country> Countries { get; set; } = new();
     public ObservableCollection<Language> Languages { get; set; } = new();
     public ObservableRangeCollection<ImageQuality> ImageQualities { get; set; } = new();
 
-    public SettingsPageModel(StorageService storageService, TmdbService tmdbService, IAuthService authService, IInAppReviewService reviewService, ILocalCache localCache, ISettingsService settingsService)
+    public SettingsPageModel(TmdbService tmdbService, IAuthService authService, IInAppReviewService reviewService, ISettingsService settingsService)
     {
-        //TraktUserName = LocalCache.Instance.Get("traktUserName");
-        //TraktUserImage = LocalCache.Instance.Get("traktUserImage");
-        //TraktConnected = !string.IsNullOrWhiteSpace(TraktUserName);
+        _tmdbService = tmdbService;
         _authService = authService;
         _reviewService = reviewService;
-        _localCache = localCache;
-        _settingsService = App.ServiceProvider.GetRequiredService<ISettingsService>();
+        _settingsService = settingsService;
 
         // Register once in constructor — not on every LoadData() call to avoid duplicate handlers
         WeakReferenceMessenger.Default.SafeRegister<ChangeLanguageMessage>(this, (_, m) => ChangeLanguage(m.Value));
@@ -118,7 +108,7 @@ public partial class SettingsPageModel : ObservableObject
         MainThread.BeginInvokeOnMainThread(() =>
         {
             Settings[0] = new SettingsItem { Name = "Movie Language Preference", Value = message };
-            App.ServiceProvider.GetRequiredService<TmdbService>()?.ResetInitialization();
+            _tmdbService?.ResetInitialization();
         });
     }
 
@@ -130,7 +120,7 @@ public partial class SettingsPageModel : ObservableObject
         MainThread.BeginInvokeOnMainThread(() =>
         {
             Settings[1] = new SettingsItem { Name = "Region", Value = message };
-            App.ServiceProvider.GetRequiredService<TmdbService>()?.ResetInitialization();
+            _tmdbService?.ResetInitialization();
         });
     }
 
@@ -142,7 +132,7 @@ public partial class SettingsPageModel : ObservableObject
         MainThread.BeginInvokeOnMainThread(() =>
         {
             Settings[2] = new SettingsItem { Name = "Image Quality", Value = message };
-            App.ServiceProvider.GetRequiredService<TmdbService>()?.ResetInitialization();
+            _tmdbService?.ResetInitialization();
         });
     }
 
@@ -216,7 +206,7 @@ public partial class SettingsPageModel : ObservableObject
             case "Share the App":
                 await Share.Default.RequestAsync(new ShareTextRequest
                 {
-                    Uri = $"https://play.google.com{AppInfo.PackageName}",
+                    Uri = $"https://play.google.com/store/apps/details?id={AppInfo.PackageName}",
                     Title = "Check out Movieverse!",
                     Text = "Hey! I'm using Movieverse to track my movies and series. Check it out on the Play Store:"
                 });

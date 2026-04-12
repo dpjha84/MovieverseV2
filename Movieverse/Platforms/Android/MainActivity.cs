@@ -2,6 +2,7 @@
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
+using Android.Views;
 using Plugin.Firebase.Auth.Google;
 
 namespace Movieverse
@@ -15,15 +16,28 @@ namespace Movieverse
         {
             base.OnCreate(savedInstanceState);
 
-            // Force white status bar icons globally for dark app theme
-            // This overrides Android's default which switches to black icons
-            // when Theme.Material3 is applied
-            var insetsController = AndroidX.Core.View.WindowCompat
-                .GetInsetsController(Window, Window.DecorView);
-            if (insetsController != null)
+            SetStatusBarColor();
+        }
+
+        private void SetStatusBarColor()
+        {
+            if (!OperatingSystem.IsAndroidVersionAtLeast(23)) return;
+
+            Window.SetStatusBarColor(Android.Graphics.Color.ParseColor("#17171a"));
+
+            if (OperatingSystem.IsAndroidVersionAtLeast(30))
             {
-                insetsController.AppearanceLightStatusBars = false;
-                insetsController.AppearanceLightNavigationBars = false;
+                // Android 11+ — use InsetsController
+                Window.InsetsController?.SetSystemBarsAppearance(
+                    0,                                          // 0 = light icons (white) for dark background
+                    (int)WindowInsetsControllerAppearance.LightStatusBars);
+            }
+            else
+            {
+                // Android 6-10 — use legacy SystemUiVisibility
+#pragma warning disable CA1422
+                Window.DecorView.SystemUiVisibility = 0;        // 0 = light icons
+#pragma warning restore CA1422
             }
         }
 
