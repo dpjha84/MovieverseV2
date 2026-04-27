@@ -36,10 +36,12 @@ public class StorageService
 
     public const string WatchlistMovie = "watchlist-movie";
     public const string WatchlistSeries = "watchlist-series";
+    public const string WatchlistSeason = "watchlist-season";
     public const string WatchlistEpisode = "watchlist-episode";
 
     public const string HistoryMovie = "history-movie";
     public const string HistorySeries = "history-series";
+    public const string HistorySeason = "history-season";
     public const string HistoryEpisode = "history-episode";
 
     public const string FavoritePeople = "favorite-people";
@@ -80,9 +82,11 @@ public class StorageService
         await Task.WhenAll(
              LoadFromStorage(WatchlistMovie, _movieWatchList),
              LoadFromStorage(WatchlistSeries, _tvShowWatchList),
+             LoadFromStorage(WatchlistSeason, _seasonWatchList),
              LoadFromStorage(WatchlistEpisode, _episodeWatchList),
              LoadFromStorage(HistoryMovie, _movieHistory),
              LoadFromStorage(HistorySeries, _tvShowHistory),
+             LoadFromStorage(HistorySeason, _seasonHistory),
              LoadFromStorage(HistoryEpisode, _episodeHistory),
              LoadFromStorage(FavoritePeople, _favPeople)
         );

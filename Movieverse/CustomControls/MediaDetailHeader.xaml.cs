@@ -203,7 +203,7 @@ public partial class MediaDetailHeader : ContentView
 
     public string ImdbRating { get => (string)GetValue(ImdbRatingProperty); set => SetValue(ImdbRatingProperty, value); }
     public bool HasImdbRating { get => (bool)GetValue(HasImdbRatingProperty); set => SetValue(HasImdbRatingProperty, value); }
-
+    //public double ImdbRatingOpacity => string.IsNullOrWhiteSpace(ImdbRating) ? 0.0 : 1.0;
     public string ImdbId { get => (string)GetValue(ImdbIdProperty); set => SetValue(ImdbIdProperty, value); }
     public bool HasImdbId { get => (bool)GetValue(HasImdbIdProperty); set => SetValue(HasImdbIdProperty, value); }
 

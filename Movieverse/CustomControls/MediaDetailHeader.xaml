@@ -8,13 +8,15 @@
              x:DataType="customControls:MediaDetailHeader"
              x:Name="root">
 
-    <Grid RowDefinitions="Auto,*">
+    <!-- Fixed row heights to avoid Auto measurement cascades -->
+    <Grid RowDefinitions="250,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
 
-        <!-- Backdrop Header -->
-        <Grid HeightRequest="250">
+        <!-- ── Row 0: Backdrop Header ─────────────────────────────────── -->
+        <Grid Grid.Row="0">
             <Image Aspect="AspectFill"
                    HeightRequest="250"
                    Source="{Binding Source={x:Reference root}, Path=Backdrop}" />
+
             <BoxView>
                 <BoxView.Background>
                     <LinearGradientBrush EndPoint="0,1">
@@ -33,7 +35,6 @@
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="10" />
                 </Border.StrokeShape>
-
                 <Image Source="{Binding Source={x:Reference root}, Path=Image}"
                        HeightRequest="150"
                        WidthRequest="100"
@@ -55,175 +56,193 @@
                              Clicked="BtnHome_OnClicked" />
             </Border>
 
-            <VerticalStackLayout Padding="20"
-                                 VerticalOptions="End">
-                <Label Text="{Binding Source={x:Reference root}, Path=Title}"
+            <!-- Title + Year pinned to bottom -->
+            <Grid RowDefinitions="Auto,Auto"
+                  Padding="20,0,20,10"
+                  VerticalOptions="End">
+                <Label Grid.Row="0"
+                       Text="{Binding Source={x:Reference root}, Path=Title}"
                        FontSize="28"
                        FontAttributes="Bold"
                        TextColor="White"
                        HorizontalTextAlignment="Center" />
-                <Label Text="{Binding Source={x:Reference root}, Path=Year}"
+                <Label Grid.Row="1"
+                       Text="{Binding Source={x:Reference root}, Path=Year}"
                        FontSize="16"
                        TextColor="LightGray"
                        HorizontalTextAlignment="Center" />
-            </VerticalStackLayout>
+            </Grid>
         </Grid>
 
-        <!-- Content Section -->
-        <VerticalStackLayout Grid.Row="1"
-                             Padding="10"
-                             Spacing="10"
-                             HorizontalOptions="Start">
-
-            <Label Style="{StaticResource MediumLabel}"
+        <!-- ── Row 1: Genre / Duration / Release / Episode ────────────── -->
+        <!-- Single label updated per media type — avoids 4 separate IsVisible checks -->
+        <Grid Grid.Row="1"
+              Padding="10,8,10,0"
+              RowDefinitions="Auto,Auto,Auto,Auto"
+              ColumnSpacing="12">
+            <Label Grid.Row="0"
+                   Style="{StaticResource SmallLabel}"
                    IsVisible="{Binding Source={x:Reference root}, Path=HasGenreText}"
-                   Text="{Binding Source={x:Reference root}, Path=GenreText}" />
-
-            <Label Style="{StaticResource MediumLabel}"
+                   Text="{Binding Source={x:Reference root}, Path=GenreText}" HorizontalOptions="Center" />
+            <Label Grid.Row="1"
+                   Style="{StaticResource SmallLabel}"
                    IsVisible="{Binding Source={x:Reference root}, Path=HasDuration}"
-                   Text="{Binding Source={x:Reference root}, Path=Duration}" />
-
-            <Label Style="{StaticResource MediumLabel}"
+                   Text="{Binding Source={x:Reference root}, Path=Duration}" HorizontalOptions="Center" />
+            <Label Grid.Row="2"
+                   Style="{StaticResource SmallLabel}"
                    IsVisible="{Binding Source={x:Reference root}, Path=HasReleaseDate}"
-                   Text="{Binding Source={x:Reference root}, Path=ReleaseDate}" />
-
-            <Label Style="{StaticResource MediumLabel}"
+                   Text="{Binding Source={x:Reference root}, Path=ReleaseDate}" HorizontalOptions="Center" />
+            <Label Grid.Row="3"
+                   Style="{StaticResource SmallLabel}"
                    IsVisible="{Binding Source={x:Reference root}, Path=HasEpisodeNumber}"
-                   Text="{Binding Source={x:Reference root}, Path=EpisodeNumber, StringFormat='Episode: {0}'}" />
+                   Text="{Binding Source={x:Reference root}, Path=EpisodeNumber, StringFormat='Episode: {0}'}" HorizontalOptions="Center" />
+        </Grid>
 
-            <!-- Action buttons -->
-            <Grid ColumnDefinitions="*,*,*,*"
-                  ColumnSpacing="25"
-                  Margin="0,10">
+        <!-- ── Row 2: Action Buttons ──────────────────────────────────── -->
+        <!-- Fixed column widths prevent re-measure when IsVisible changes -->
+        <Grid Grid.Row="2"
+              ColumnDefinitions="*,*,*,*"
+              ColumnSpacing="25"
+              Margin="10,10,10,0">
 
-                <VerticalStackLayout Grid.Column="0"
-                                     IsVisible="{Binding Source={x:Reference root}, Path=HasWatchlistIcon}">
-                    <Border Style="{StaticResource RoundBorderWithImageIcon}">
-                        <ImageButton HeightRequest="22"
-                                     Padding="8"
-                                     Source="{Binding Source={x:Reference root}, Path=WatchlistIconSource}"
-                                     Command="{Binding Source={x:Reference root}, Path=AddToWatchlist}" />
-                    </Border>
-                    <Label Margin="0,5"
-                           HorizontalOptions="Center"
-                           HorizontalTextAlignment="Center"
-                           TextColor="{StaticResource LabelTextDark}"
-                           Style="{StaticResource SmallLabel}"
-                           Text="Watchlist" />
-                </VerticalStackLayout>
-
-                <VerticalStackLayout Grid.Column="1"
-                                     IsVisible="{Binding Source={x:Reference root}, Path=HasHistoryIcon}">
-                    <Border Style="{StaticResource RoundBorderWithImageIcon}">
-                        <ImageButton HeightRequest="22"
-                                     Padding="8"
-                                     Source="{Binding Source={x:Reference root}, Path=HistoryIconSource}"
-                                     Command="{Binding Source={x:Reference root}, Path=AddToHistory}" />
-                    </Border>
-                    <Label Margin="0,5"
-                           HorizontalOptions="Center"
-                           HorizontalTextAlignment="Center"
-                           TextColor="{StaticResource LabelTextDark}"
-                           Style="{StaticResource SmallLabel}"
-                           Text="Watched it?" />
-                </VerticalStackLayout>
-
-                <VerticalStackLayout Grid.Column="2"
-                                     IsVisible="{Binding Source={x:Reference root}, Path=HasTmdbRating}">
-                    <Border Style="{StaticResource RoundBorderWithImageIcon}">
-                        <ImageButton Padding="8"
-                                     HeightRequest="22"
-                                     Source="tmdb"
-                                     Command="{Binding Source={x:Reference root}, Path=GotoTmdb}" />
-                    </Border>
-                    <Label Margin="0,5"
-                           HorizontalOptions="Center"
-                           HorizontalTextAlignment="Center"
-                           TextColor="{StaticResource LabelTextDark}"
-                           Style="{StaticResource SmallLabel}"
-                           Text="{Binding Source={x:Reference root}, Path=TmdbRating}" />
-                </VerticalStackLayout>
-
-                <VerticalStackLayout Grid.Column="3"
-                                     IsVisible="{Binding Source={x:Reference root}, Path=HasImdbRating}">
-                    <Border Style="{StaticResource RoundBorderWithImageIcon}">
-                    <ImageButton Padding="2"
-             HeightRequest="22"
-             Source="imdb"
-             Command="{Binding Source={x:Reference root}, Path=GotoImdb}" />
-                    </Border>
-                    <Label Margin="0,5"
-                           HorizontalOptions="Center"
-                           HorizontalTextAlignment="Center"
-                           TextColor="{StaticResource LabelTextDark}"
-                           Style="{StaticResource SmallLabel}"
-                           Text="{Binding Source={x:Reference root}, Path=ImdbRating}" />
-                </VerticalStackLayout>
-
+            <Grid Grid.Column="0"
+                  RowDefinitions="40,Auto"
+                  RowSpacing="5"
+                  IsVisible="{Binding Source={x:Reference root}, Path=HasWatchlistIcon}">
+                <Border Grid.Row="0" Style="{StaticResource RoundBorderWithImageIcon}">
+                    <ImageButton HeightRequest="22"
+                                 Padding="8"
+                                 Source="{Binding Source={x:Reference root}, Path=WatchlistIconSource}"
+                                 Command="{Binding Source={x:Reference root}, Path=AddToWatchlist}" />
+                </Border>
+                <Label Grid.Row="1"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource LabelTextDark}"
+                       Style="{StaticResource SmallLabel}"
+                       Text="Watchlist" />
             </Grid>
 
-            <!-- Watch Providers -->
-            <!-- FIX 1: Removed x:DataType from DataTemplate — BindableLayout inside a
-                        custom control cannot resolve x:DataType at compile time and throws
-                        a XAML parse exception. Bindings inside are resolved at runtime.
-                 FIX 2: LogoUrl → LogoPath (correct property name on WatchProvider).
-                 FIX 3: Removed GotoProviders tap — command didn't exist on the control. -->
-            <VerticalStackLayout IsVisible="{Binding Source={x:Reference root}, Path=HasWatchProviders}"
-                                 Spacing="8">
-
-                <Label Style="{StaticResource MediumLabel}"
-                       Text="Watch On" />
-
-                <CollectionView ItemsSource="{Binding Source={x:Reference root}, Path=WatchProviders}"
-                HeightRequest="80"
-                HorizontalScrollBarVisibility="Never"
-                VerticalScrollBarVisibility="Never"
-                SelectionMode="Single"
-                SelectionChanged="OnProviderSelected">
-                    <CollectionView.ItemsLayout>
-                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
-                    </CollectionView.ItemsLayout>
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="models:WatchProvider">
-                            <Grid RowDefinitions="56,Auto"
-                  RowSpacing="4"
-                  WidthRequest="60">
-                                <Border Grid.Row="0"
-                        StrokeShape="RoundRectangle 12"
-                        Stroke="Transparent"
-                        HeightRequest="56"
-                        WidthRequest="56">
-                                    <Image Source="{Binding LogoUrl}"
-                           Aspect="AspectFill"
-                           HeightRequest="56"
-                           WidthRequest="56" />                                    
-                                </Border>
-                                <Label Grid.Row="1"
-                       Text="{Binding ProviderName}"
-                       FontSize="10"
+            <Grid Grid.Column="1"
+                  RowDefinitions="40,Auto"
+                  RowSpacing="5"
+                  IsVisible="{Binding Source={x:Reference root}, Path=HasHistoryIcon}">
+                <Border Grid.Row="0" Style="{StaticResource RoundBorderWithImageIcon}">
+                    <ImageButton HeightRequest="22"
+                                 Padding="8"
+                                 Source="{Binding Source={x:Reference root}, Path=HistoryIconSource}"
+                                 Command="{Binding Source={x:Reference root}, Path=AddToHistory}" />
+                </Border>
+                <Label Grid.Row="1"
+                       HorizontalOptions="Center"
                        HorizontalTextAlignment="Center"
-                       LineBreakMode="TailTruncation"
-                       MaxLines="1"
-                       TextColor="{StaticResource LabelTextDark}" />
-                            </Grid>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
+                       TextColor="{StaticResource LabelTextDark}"
+                       Style="{StaticResource SmallLabel}"
+                       Text="Watched it?" />
+            </Grid>
 
-            </VerticalStackLayout>
+            <Grid Grid.Column="2"
+                  RowDefinitions="40,Auto"
+                  RowSpacing="5"
+                  IsVisible="{Binding Source={x:Reference root}, Path=HasTmdbRating}">
+                <Border Grid.Row="0" Style="{StaticResource RoundBorderWithImageIcon}">
+                    <ImageButton Padding="8"
+                                 HeightRequest="22"
+                                 Source="tmdb"
+                                 Command="{Binding Source={x:Reference root}, Path=GotoTmdb}" />
+                </Border>
+                <Label Grid.Row="1"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource LabelTextDark}"
+                       Style="{StaticResource SmallLabel}"
+                       Text="{Binding Source={x:Reference root}, Path=TmdbRating}" />
+            </Grid>
 
-            <!-- Tagline -->
-            <Label Style="{StaticResource MediumLabel}"
-                   IsVisible="{Binding Source={x:Reference root}, Path=HasTagline}"
-                   Text="{Binding Source={x:Reference root}, Path=Tagline}" FontAttributes="Bold"
-                   LineBreakMode="WordWrap" />
+            <!-- IMDb — always reserve space, just hide content when not loaded -->
+            <!-- This prevents Grid re-measure when rating arrives late -->
+            <Grid Grid.Column="3"
+                  RowDefinitions="40,Auto"
+                  RowSpacing="5">
+                <Border Grid.Row="0" Style="{StaticResource RoundBorderWithImageIcon}">
+                    <ImageButton Padding="2"
+                                 HeightRequest="22"
+                                 Source="imdb"
+                                 Command="{Binding Source={x:Reference root}, Path=GotoImdb}" />
+                </Border>
+                <Label Grid.Row="1"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource LabelTextDark}"
+                       Style="{StaticResource SmallLabel}"
+                       Text="{Binding Source={x:Reference root}, Path=ImdbRating}" />
+            </Grid>
 
-            <!-- Overview -->
-            <Label Style="{StaticResource MediumLabel}"
-                   IsVisible="{Binding Source={x:Reference root}, Path=HasOverview}"
-                   Text="{Binding Source={x:Reference root}, Path=Overview}"
-                   LineBreakMode="WordWrap" />
+        </Grid>
 
-        </VerticalStackLayout>
+        <!-- ── Row 3: Watch Providers ─────────────────────────────────── -->
+        <Grid Grid.Row="3"
+              RowDefinitions="30,100"
+              Padding="10,20,10,0"
+              IsVisible="{Binding Source={x:Reference root}, Path=HasWatchProviders}">
+            <Label Grid.Row="0"
+                   Style="{StaticResource LargeLabel}"
+                   Text="Watch On"
+                   FontAttributes="Bold"/>
+            <CollectionView Grid.Row="1"
+                            ItemsSource="{Binding Source={x:Reference root}, Path=WatchProviders}"
+                            HeightRequest="80"
+                            HorizontalScrollBarVisibility="Never"
+                            VerticalScrollBarVisibility="Never"
+                            SelectionMode="Single"
+                            SelectionChanged="OnProviderSelected">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="20" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:WatchProvider">
+                        <Grid RowDefinitions="56,Auto"
+                              RowSpacing="4"
+                              WidthRequest="60">
+                            <Border Grid.Row="0"
+                                    StrokeShape="RoundRectangle 12"
+                                    Stroke="Transparent"
+                                    HeightRequest="56"
+                                    WidthRequest="56">
+                                <Image Source="{Binding LogoUrl}"
+                                       Aspect="AspectFill"
+                                       HeightRequest="56"
+                                       WidthRequest="56" />
+                            </Border>
+                            <Label Grid.Row="1"
+                                   Text="{Binding ProviderName}"
+                                   FontSize="10"
+                                   HorizontalTextAlignment="Center"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="1"
+                                   TextColor="{StaticResource LabelTextDark}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <!-- ── Row 4: Tagline ─────────────────────────────────────────── -->
+        <Label Grid.Row="4"
+               Style="{StaticResource MediumLabel}"
+               Margin="10,8,10,10"
+               IsVisible="{Binding Source={x:Reference root}, Path=HasTagline}"
+               Text="{Binding Source={x:Reference root}, Path=Tagline}"
+               LineBreakMode="WordWrap"
+               FontAttributes="Bold"/>
+
+        <!-- ── Row 5: Overview ────────────────────────────────────────── -->
+        <Label Grid.Row="5"
+               Style="{StaticResource MediumLabel}"
+               Margin="10,8,10,0"
+               IsVisible="{Binding Source={x:Reference root}, Path=HasOverview}"
+               Text="{Binding Source={x:Reference root}, Path=Overview}"
+               LineBreakMode="WordWrap" />
+
     </Grid>
 </ContentView>

@@ -59,71 +59,82 @@ public partial class SeriesDetailsViewModel : DetailViewModel
 
     protected override async Task LoadData()
     {
+        // ── Phase 1 — instant, synchronous, no network ─────────────────
         OriginalLanguage = string.IsNullOrWhiteSpace(Media.OriginalLanguage)
             ? Media.OriginalLanguage
             : new CultureInfo(Media.OriginalLanguage).DisplayName;
-        //ImdbRating = await _tmdbService.GetImdbRating(Media.ImdbId);
-        
-        //Image = MediaMapper.Img(ImageType.Poster, Media.PosterPath);
-        //Backdrop = MediaMapper.Backdrop(Media.BackdropPath, highRes: true);  // original
 
-        //TvShowId = Media.Id;
-        //Series = Transformer.Instance.ToWatchableVisualMedia(Media);
-        //Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop), Media.BackdropPath);
-        ReleaseYear = Media.FirstAirDate.HasValue ? Media.FirstAirDate.Value.Year.ToString() : "";
-        ReleaseDate = Media.FirstAirDate.HasValue ? Media.FirstAirDate.Value.ToString("dd-MMM-yyyy") : "";
-
+        ReleaseYear = Media.FirstAirDate.HasValue
+            ? Media.FirstAirDate.Value.Year.ToString() : "";
+        ReleaseDate = Media.FirstAirDate.HasValue
+            ? Media.FirstAirDate.Value.ToString("dd-MMM-yyyy") : "";
         GenreText = string.Join(", ", Media.Genres.Select(x => x.Name).Take(2));
-        //WatchProvidersCount = GetWatchProvidersCount();
+
         ResetLists();
-        var mediaLists = new List<MediaList>();
-        mediaLists.Add(new MediaList
+
+        // ── Phase 2 — heavy mapping offloaded to background ────────────
+        var mediaLists = await Task.Run(() =>
         {
-            Title = "discover",
-            Container = GenreItems,
-            Items = Media.Genres.Select(x => new WatchableVisualMedia { Id = x.Id, Name = x.Name }).ToList()
+            var lists = new List<MediaList>();
+
+            lists.Add(new MediaList
+            {
+                Title = "discover",
+                Container = GenreItems,
+                Items = Media.Genres
+                    .Select(x => new WatchableVisualMedia { Id = x.Id, Name = x.Name })
+                    .ToList()
+            });
+
+            if (Media.Credits?.Cast?.Count > 0)
+                lists.Add(new MediaList
+                {
+                    Title = "Cast",
+                    Page = nameof(Casts),
+                    Container = Casts,
+                    Items = Media.Credits.Cast.ToMediaList().ToList()
+                });
+
+            if (Media.Seasons?.Count > 0)
+                lists.Add(new MediaList
+                {
+                    Title = "Seasons",
+                    Container = Seasons,
+                    Page = nameof(Seasons),
+                    Items = Media.Seasons.ToMediaList(Media.Id, Media.BackdropPath).ToList()
+                });
+
+            if (Media.Videos?.Results?.Count > 0)
+                lists.Add(new MediaList
+                {
+                    Title = "Videos",
+                    Container = Videos,
+                    Page = nameof(Videos),
+                    Items = Transformer.Instance.ToMediaList(Media.Videos.Results)
+                });
+
+            if (Media.Recommendations?.Results?.Count > 0)
+                lists.Add(new MediaList
+                {
+                    Title = "Recommended",
+                    Container = Recommended,
+                    Page = nameof(Recommended),
+                    Items = Media.Recommendations.Results.ToMediaList()
+                });
+
+            if (Media.Similar.Results?.Count > 0)
+                lists.Add(new MediaList
+                {
+                    Title = "Similar",
+                    Container = Similar,
+                    Page = nameof(Similar),
+                    Items = Media.Similar.ToMediaList()
+                });
+
+            return lists;
         });
-        mediaLists.Add(new MediaList
-        {
-            Title = "Cast",
-            Page = nameof(Casts),
-            Container = Casts,
-            Items = Media.Credits != null ? Media.Credits.Cast.ToMediaList().ToList() : new List<WatchableVisualMedia>()
-        });
-        mediaLists.Add(new MediaList
-        {
-            Title = "Seasons",
-            Container = Seasons,
-            Page = nameof(Seasons),
-            Items = Media.Seasons != null
-                ? Media.Seasons.ToMediaList(Media.Id, Media.BackdropPath).ToList()
-                : new List<WatchableVisualMedia>()
-        });
-        mediaLists.Add(new MediaList
-        {
-            Title = "Videos",
-            Container = Videos,
-            Page = nameof(Videos),
-            Items = Media.Videos != null
-                ? Transformer.Instance.ToMediaList(Media.Videos.Results)
-                : new List<WatchableVisualMedia>()
-        });
-        mediaLists.Add(new MediaList
-        {
-            Title = "Recommended",
-            Container = Recommended,
-            Page = nameof(Recommended),
-            Items = Media.Recommendations != null
-                ? Media.Recommendations.Results.ToMediaList()
-                : new List<WatchableVisualMedia>()
-        });
-        mediaLists.Add(new MediaList
-        {
-            Title = "Similar",
-            Container = Similar,
-            Page = nameof(Similar),
-            Items = Media.Similar?.ToMediaList()
-        });
+
+        // ── Phase 3 — UI update on main thread ─────────────────────────
         MovieListsToDisplay.AddRange(mediaLists);
         foreach (var list in mediaLists.Where(l => l.Items != null))
             list.Container.AddRange(list.Items);
@@ -150,31 +161,6 @@ public partial class SeriesDetailsViewModel : DetailViewModel
         // IMDb loads separately — doesn't block the rest of Phase 2
         _ = LoadImdbRatingAsync(Media.ExternalIds?.ImdbId);
     }
-
-    //private async Task LoadImdbRatingAsync()
-    //{
-    //    try
-    //    {
-    //        var rating = await _tmdbService.GetImdbRating(Media.ExternalIds?.ImdbId).ConfigureAwait(false);
-    //        MainThread.BeginInvokeOnMainThread(() => ImdbRating = rating);
-    //    }
-    //    catch { }
-    //}
-
-    //[RelayCommand]
-    //private async Task OpenProvider(WatchProvider provider)
-    //{
-    //    if (provider == null) return;
-    //    IsBusy = true;
-    //    try
-    //    {
-    //        await WatchProviderLauncher.LaunchAsync(_tmdbService, provider.ProviderId, Media.Id, Media?.Name);
-    //    }
-    //    finally
-    //    {
-    //        IsBusy = false;
-    //    }
-    //}
 
     protected override void ResetLists()
     {
@@ -203,25 +189,4 @@ public partial class SeriesDetailsViewModel : DetailViewModel
                 $"https://www.imdb.com/title/{Media.ExternalIds?.ImdbId}",
                 BrowserLaunchMode.SystemPreferred);
     }
-
-    //private int GetWatchProvidersCount()
-    //{
-    //    WatchProviders? wp = null;
-    //    Media.WatchProviders?.Results?.TryGetValue(_settingsService.RegionCode, out wp);
-    //    if (wp == null) return 0;
-
-    //    wp.FlatRate ??= [];
-    //    wp.Ads ??= [];
-    //    wp.Buy ??= [];
-    //    wp.Rent ??= [];
-    //    wp.Free ??= [];
-
-    //    var list = wp.FlatRate
-    //        .Concat(wp.Free)
-    //        .Concat(wp.Buy)
-    //        .Concat(wp.Rent)
-    //        .Concat(wp.Ads);
-
-    //    return list.Select(x => x.ProviderName).Distinct().Count();
-    //}
 }

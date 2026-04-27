@@ -30,21 +30,16 @@
         <!-- RefreshView should wrap the CollectionView directly for better touch handling -->
         <RefreshView Command="{Binding RefreshCommand}"
                      IsRefreshing="{Binding IsRefreshing}"
-                     RefreshColor="{StaticResource PrimaryDark}">
-
-            <!-- 
-                CollectionView Performance Fixes:
-                1. Removed ContentView wrapper (reduces visual tree depth)
-                2. Added LinearItemsLayout with ItemSpacing
-                3. SelectionMode="None" reduces overhead per item
-            -->
+                     RefreshColor="{StaticResource PrimaryDark}">            
             <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
                             ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
                             SelectionMode="None"
                             CanReorderItems="False"
                             IsGrouped="False"                            
                             VerticalScrollBarVisibility="Never"
-                            HorizontalScrollBarVisibility="Never">
+                            HorizontalScrollBarVisibility="Never"
+                            RemainingItemsThreshold="2"
+                            RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}">
                 <CollectionView.ItemsLayout>
                     <LinearItemsLayout Orientation="Vertical" 
                                        ItemSpacing="10" />

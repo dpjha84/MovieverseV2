@@ -62,16 +62,24 @@ public class TmdbService
     public List<WatchableVisualMedia> UpcomingMoviesTrailers { get; private set; } = new();
 
     // -------------------------------------------------------------------------
-    // Init — double-checked, force-refresh safe
+    // Init — double-checked, force-refresh safe, two-phase loading
     // -------------------------------------------------------------------------
     private Task? _initTask;
     private bool _isInitialized;
     private readonly SemaphoreSlim _initLock = new(1, 1);
+    private TaskCompletionSource _phase1Tcs = new();
+
+    /// <summary>
+    /// Awaiting this means only Trending + Genres are ready — enough to show
+    /// the first section of the main page immediately.
+    /// </summary>
+    public Task Phase1Complete => _phase1Tcs.Task;
 
     public void ResetInitialization()
     {
         _isInitialized = false;
         _initTask = null;
+        _phase1Tcs = new TaskCompletionSource();
     }
 
     public async Task Init(bool forceRefresh = false)
@@ -79,24 +87,17 @@ public class TmdbService
         if (_isInitialized && !forceRefresh)
             return;
 
-        // FIX: Use a lock so concurrent callers share the same in-flight task
-        // instead of potentially starting two parallel initializations.
         await _initLock.WaitAsync().ConfigureAwait(false);
         try
         {
-            // Re-check inside the lock — another caller may have finished init
-            // while we were waiting.
             if (_isInitialized && !forceRefresh)
                 return;
 
             if (forceRefresh)
             {
-                // FIX: Previously the old _initTask was never cleared on forceRefresh,
-                // allowing stale task references to be awaited by concurrent callers.
                 _isInitialized = false;
                 _initTask = null;
-
-                // Clear only home-page caches, not movie/person detail caches
+                _phase1Tcs = new TaskCompletionSource();
                 await _cacheRepo.ClearHomePageCachesAsync().ConfigureAwait(false);
             }
 
@@ -113,9 +114,6 @@ public class TmdbService
 
     private async Task InternalInitAsync()
     {
-        // FIX: Removed Task.Run() wrapper from Safe(). These methods are all async
-        // I/O — wrapping them in Task.Run spins a thread pool thread for no gain.
-        // The correct pattern for async I/O error handling is a plain async helper.
         async Task<List<WatchableVisualMedia>> Safe(Func<Task<List<WatchableVisualMedia>>> f)
         {
             try { return await f().ConfigureAwait(false) ?? new(); }
@@ -124,40 +122,45 @@ public class TmdbService
 
         await _settingsService.Initialization.ConfigureAwait(false);
 
-        // All 12 data sources fire in parallel — this part was already correct.
+        // ── Phase 1 — Trending + Genres only, fires first ─────────────
+        // These two are enough to render the first visible sections.
         var trendingTask = Safe(() => GetTrendingAsync());
+        var genresTask = Safe(() => GetMovieGenresAsync());
+
+        await Task.WhenAll(trendingTask, genresTask).ConfigureAwait(false);
+
+        TrendingMovies = await trendingTask;
+        Genres = await genresTask;
+
+        // Signal ViewModel that Phase 1 is ready — it can start rendering
+        _phase1Tcs.TrySetResult();
+
+        // ── Phase 2 — remaining sources in parallel ────────────────────
         var nowPlayingTask = Safe(() => GetNowPlayingMoviesAsync());
         var upcomingTask = Safe(() => GetUpcomingMoviesAsync());
         var topRatedTask = Safe(() => GetTopRatedMoviesAsync());
         var popularMoviesTask = Safe(() => GetPopularMoviesAsync());
         var popularPeopleTask = Safe(() => GetPopularPeopleAsync());
-        var onAirTask = Safe(() => GetTvShowsOnTheAirAsync());
-        var airingTodayTask = Safe(() => GetTvShowsAiringTodayAsync()); // FIX: was missing — AiringToday was just a copy of onAirTask
         var netflixTask = Safe(() => GetNetflixOriginalsAsync());
         var primeTask = Safe(() => GetAmazonOriginalsAsync());
         var popularTvTask = Safe(() => GetTvShowsPopularAsync());
         var topRatedTvTask = Safe(() => GetTvShowsTopRatedAsync());
-        var genresTask = Safe(() => GetMovieGenresAsync());
 
         await Task.WhenAll(
-            trendingTask, nowPlayingTask, upcomingTask, topRatedTask, popularMoviesTask,
-            popularPeopleTask, onAirTask, airingTodayTask, netflixTask, primeTask,
-            popularTvTask, topRatedTvTask, genresTask
+            nowPlayingTask, upcomingTask, topRatedTask, popularMoviesTask,
+            popularPeopleTask, netflixTask, primeTask,
+            popularTvTask, topRatedTvTask
         ).ConfigureAwait(false);
 
-        TrendingMovies = await trendingTask;
         NowPlayingMovies = await nowPlayingTask;
         UpcomingMovies = await upcomingTask;
         TopRatedMovies = await topRatedTask;
         PopularMovies = await popularMoviesTask;
         PopularPeople = await popularPeopleTask;
-        TvShowsOnTheAir = await onAirTask;
-        TvShowsAiringToday = await airingTodayTask; // FIX: now uses the correct task
         NetflixOriginals = await netflixTask;
         AmazonOriginals = await primeTask;
         PopularTvShows = await popularTvTask;
         TopRatedTvShows = await topRatedTvTask;
-        Genres = await genresTask;
 
         _isInitialized = true;
     }
