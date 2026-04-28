@@ -55,7 +55,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
     //public ObservableCollection<ReviewResult> Reviews { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> Seasons { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> GenreItems { get; } = new();
-    public ObservableRangeCollection<WatchProvider> WatchProviders { get; } = new();
+    public ObservableRangeCollection<WatchProvider1> WatchProviders { get; } = new();
 
     protected override async Task LoadData()
     {
@@ -79,7 +79,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
 
             lists.Add(new MediaList
             {
-                Title = "discover",
+                Title = "Genres",
                 Container = GenreItems,
                 Items = Media.Genres
                     .Select(x => new WatchableVisualMedia { Id = x.Id, Name = x.Name })

@@ -54,7 +54,7 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
 
     // Replaces WatchProvidersCount-only approach with a full bindable collection
     // so the header can show logos + names and handle tap-to-launch
-    public ObservableRangeCollection<WatchProvider> WatchProviders { get; } = new();
+    public ObservableRangeCollection<WatchProvider1> WatchProviders { get; } = new();
 
     // -------------------------------------------------------------------------
     // Overrides
@@ -116,7 +116,7 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
             if (Media.Genres?.Count > 0)
                 lists.Add(new MediaList
                 {
-                    Title = "Discover",
+                    Title = "Genres",
                     Container = GenreItems,
                     Items = Media.Genres
                         .Select(x => new WatchableVisualMedia { Id = x.Id, Name = x.Name })

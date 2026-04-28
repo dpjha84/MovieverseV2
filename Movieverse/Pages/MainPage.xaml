@@ -21,6 +21,7 @@
         <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
                                                PeopleListTemplate="{StaticResource PeopleListRow}"
                                                MovieListTemplate="{StaticResource MovieListRow}"
+                                               TopRatedListTemplate="{StaticResource TopRatedListRow}"
                                                TrendingMoviesTemplate="{StaticResource TrendingListRow}"
                                                VideoTemplate="{StaticResource VideoListRow}"
                                                DiscoverTemplate="{StaticResource DiscoverIemsRow}" />

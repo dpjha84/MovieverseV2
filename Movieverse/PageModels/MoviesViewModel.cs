@@ -85,18 +85,23 @@ public partial class MoviesViewModel : BasePageModel
         {
             // ── Phase 1 — available immediately ───────────────────────────
             new() { Title = "Trending movies", Page = nameof(PageType.TrendingMoviesPage), Container = TrendingMovies, Items = _tmdbService.TrendingMovies },
-            new() { Title = "discover",                                                      Container = DiscoverItems,  Items = _tmdbService.Genres         },
+            new() { Title = "Now playing movies", Page = nameof(PageType.NowPlayingMoviesPage),     Container = NowPlayingMovies,     Items = _tmdbService.NowPlayingMovies, ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang },
 
             // ── Phase 2 — items populated after initTask completes ────────
-            new() { Title = "Now playing movies", Page = nameof(PageType.NowPlayingMoviesPage),     Container = NowPlayingMovies,     Items = null, ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang },
             new() { Title = "Upcoming movies",    Page = nameof(PageType.UpcomingMoviesPage),        Container = UpcomingMovies,       Items = null, ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang },
-            new() { Title = "Popular movies",     Page = nameof(PageType.PopularMoviesPage),         Container = PopularMovies,        Items = null },
-            new() { Title = "Top rated movies",   Page = nameof(PageType.TopRatedMoviesPage),        Container = TopRatedMovies,       Items = null },
+            
+            new() { Title = "Discover by Genre",                                                      Container = DiscoverItems,  Items = null         },
+
             new() { Title = "Netflix originals",  Page = nameof(PageType.NetflixOriginalsPage),      Container = NetflixOriginals,     Items = null, ExtraInfo1 = lang },
             new() { Title = "Prime Originals",    Page = nameof(PageType.AmazonPrimeOriginalsPage),  Container = AmazonPrimeOriginals, Items = null, ExtraInfo1 = lang },
-            new() { Title = "Popular TV shows",   Page = nameof(PageType.Popular),                   Container = Popular,              Items = null, ExtraInfo1 = lang },
-            new() { Title = "Top Rated TV shows", Page = nameof(PageType.TopRated),                  Container = TopRated,             Items = null },
+            
+            new() { Title = "Top rated movies",   Page = nameof(PageType.TopRatedMoviesPage),        Container = TopRatedMovies,       Items = null },
+            new() { Title = "Top rated TV shows", Page = nameof(PageType.TopRated),                  Container = TopRated,             Items = null },
+            
             new() { Title = "Popular people",     Page = nameof(PageType.PopularPersonsPage),        Container = PopularPersons,       Items = null },
+
+            new() { Title = "Popular movies",     Page = nameof(PageType.PopularMoviesPage),         Container = PopularMovies,        Items = null },
+            new() { Title = "Popular TV shows",   Page = nameof(PageType.Popular),                   Container = Popular,              Items = null, ExtraInfo1 = lang },
         };
 
         // Render Phase 1 sections immediately on main thread
@@ -115,15 +120,19 @@ public partial class MoviesViewModel : BasePageModel
         await initTask;
 
         // Populate Phase 2 Items now that all data is available
-        _allMediaLists[2].Items = _tmdbService.NowPlayingMovies;
-        _allMediaLists[3].Items = _tmdbService.UpcomingMovies;
-        _allMediaLists[4].Items = _tmdbService.PopularMovies;
-        _allMediaLists[5].Items = _tmdbService.TopRatedMovies;
-        _allMediaLists[6].Items = _tmdbService.NetflixOriginals;
-        _allMediaLists[7].Items = _tmdbService.AmazonOriginals;
-        _allMediaLists[8].Items = _tmdbService.PopularTvShows;
-        _allMediaLists[9].Items = _tmdbService.TopRatedTvShows;
-        _allMediaLists[10].Items = _tmdbService.PopularPeople;
+        _allMediaLists[2].Items = _tmdbService.UpcomingMovies;
+        _allMediaLists[3].Items = _tmdbService.Genres;
+
+        _allMediaLists[4].Items = _tmdbService.NetflixOriginals;
+        _allMediaLists[5].Items = _tmdbService.AmazonOriginals;
+
+        _allMediaLists[6].Items = _tmdbService.TopRatedMovies;
+        _allMediaLists[7].Items = _tmdbService.TopRatedTvShows;
+
+        _allMediaLists[8].Items = _tmdbService.PopularPeople;
+
+        _allMediaLists[9].Items = _tmdbService.PopularMovies;
+        _allMediaLists[10].Items = _tmdbService.PopularTvShows;
 
         // Load remaining sections in batches — 3 at a time with 32ms breathing room
         var remaining = _allMediaLists.Skip(_loadedSectionCount).ToList();

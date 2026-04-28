@@ -149,7 +149,7 @@ public static class Extensions
             Id = x.Id,
             MediaType = MediaType.Episode,
             Name = $"Episode {x.EpisodeNumber}",
-            EpisodeNumber = x.EpisodeNumber,
+            EpisodeNumber = (int)x.EpisodeNumber,
             SeasonNumber = x.SeasonNumber,
             Image = Img(ImageType.Backdrop, x.StillPath),
             SeriesId = seriesId,

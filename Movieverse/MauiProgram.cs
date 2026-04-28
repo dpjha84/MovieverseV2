@@ -90,8 +90,8 @@ namespace Movieverse
                 })
                 .ConfigureFonts(fonts =>
                 {
-                    fonts.AddFont("FluentSystemIcons-Regular.ttf", FluentUI.FontFamily);
-                    fonts.AddFont("ProductSans-Regular.ttf", "ProductSans");
+                    fonts.AddFont("fluentsystemicons.ttf", "FluentUI");
+                    fonts.AddFont("productsans.ttf", "ProductSans");
                 });
 
             // Remove MAUI's default Entry underline and set cursor color on Android
@@ -136,9 +136,11 @@ namespace Movieverse
                     new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
             })
             .AddHttpMessageHandler<TmdbRetryHandler>();
+            //.AddHttpMessageHandler<TmdbDateFixHandler>();
 
             // TMDb — lazy singleton to avoid eager construction at startup
-            builder.Services.AddSingleton<TMDbClient>(_ => new TMDbClient(TmdbService.ApiKey));
+            builder.Services.AddSingleton(_ => new TMDbClient(TmdbService.ApiKey));
+            //builder.Services.AddTransient<TmdbDateFixHandler>();
             builder.Services.AddSingleton<TmdbService>();
             builder.Services.AddTransient<TmdbRetryHandler>();
 
@@ -177,14 +179,20 @@ namespace Movieverse
 
             ConfigureWebView();
 
-//            Microsoft.Maui.Handlers.ButtonHandler.Mapper.AppendToMapping("NoPadding", (handler, view) =>
-//            {
-//#if ANDROID
-//                handler.PlatformView.InsetTop = 0;
-//                handler.PlatformView.InsetBottom = 0;
-//#endif
-//            });
-
+            //            Microsoft.Maui.Handlers.ButtonHandler.Mapper.AppendToMapping("NoPadding", (handler, view) =>
+            //            {
+            //#if ANDROID
+            //                handler.PlatformView.InsetTop = 0;
+            //                handler.PlatformView.InsetBottom = 0;
+            //#endif
+            //            });
+    //        Newtonsoft.Json.JsonConvert.DefaultSettings = () => new Newtonsoft.Json.JsonSerializerSettings
+    //        {
+    //            Converters = new List<Newtonsoft.Json.JsonConverter>
+    //{
+    //    new Newtonsoft.Json.Converters.IsoDateTimeConverter { DateTimeFormat = "yyyy-MM-dd HH:mm:ss 'UTC'" }
+    //}
+    //        };
             return builder.Build();
         }
 

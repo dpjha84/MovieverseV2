@@ -200,7 +200,7 @@
                     <LinearItemsLayout Orientation="Horizontal" ItemSpacing="20" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:WatchProvider">
+                    <DataTemplate x:DataType="models:WatchProvider1">
                         <Grid RowDefinitions="56,Auto"
                               RowSpacing="4"
                               WidthRequest="60">

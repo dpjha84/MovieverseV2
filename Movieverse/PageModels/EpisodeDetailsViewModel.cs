@@ -31,7 +31,7 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
     public ObservableRangeCollection<WatchableVisualMedia> Casts { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> Videos { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> Episodes { get; } = new();
-    public ObservableRangeCollection<WatchProvider> WatchProviders { get; } = new();
+    public ObservableRangeCollection<WatchProvider1> WatchProviders { get; } = new();
 
     protected override void ResetLists()
     {
@@ -51,7 +51,7 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
             MediaType = MediaType.Episode,
             Image = MediaMapper.Img(ImageType.Poster, ep.StillPath),
             Backdrop = MediaMapper.Backdrop(ep.StillPath, highRes: true),
-            EpisodeNumber = ep.EpisodeNumber,
+            EpisodeNumber = (int)ep.EpisodeNumber,
             SeasonNumber = ep.SeasonNumber,
             SeriesId = EpPageParams.SeriesId,
             SeriesName = EpPageParams.SeriesName,

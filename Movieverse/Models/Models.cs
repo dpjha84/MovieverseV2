@@ -141,7 +141,7 @@ public enum MediaType
     Episode,
     Genre
 }
-public enum MediaListType { Default, Video, Episode, Review, Discover, FullScreen, People, Trending }
+public enum MediaListType { Default, Video, Episode, Review, Discover, FullScreen, People, TopRated, Trending }
 
 public class MediaList
 {
@@ -168,11 +168,12 @@ public class MediaList
         if (titleLower.Contains("video") || titleLower.Contains("trailer")) return MediaListType.Video;
         if (titleLower.Contains("episode")) return MediaListType.Episode;
         if (titleLower.Contains("review")) return MediaListType.Review;
-        if (titleLower.Contains("discover")) return MediaListType.Discover;
+        if (titleLower.Contains("discover") || titleLower.Contains("genre")) return MediaListType.Discover;
         if (titleLower.Contains("full screen")) return MediaListType.FullScreen;
         if (titleLower.Contains("people") || titleLower.Contains("cast") || Tag == "People" ||
             titleLower.Contains("stars") || titleLower.Contains("crew")) return MediaListType.People;
         if (titleLower.Contains("trending")) return MediaListType.Trending;
+        if (titleLower.Contains("top rated")) return MediaListType.TopRated;
 
         return MediaListType.Default;
     }
@@ -316,7 +317,7 @@ public class PersonDetailPageMedia : WatchableVisualMedia
     public IEnumerable<WatchableVisualMedia> TvShows { get; set; }
 }
 
-public class WatchProvider
+public class WatchProvider1
 {
     public int ProviderId { get; set; }
     public string ProviderName { get; set; }

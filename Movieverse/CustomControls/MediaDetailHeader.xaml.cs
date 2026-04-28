@@ -136,7 +136,7 @@ public partial class MediaDetailHeader : ContentView
     /// automatically via the propertyChanged callback.
     /// </summary>
     public static readonly BindableProperty WatchProvidersProperty =
-        BindableProperty.Create(nameof(WatchProviders), typeof(IEnumerable<WatchProvider>), typeof(MediaDetailHeader),
+        BindableProperty.Create(nameof(WatchProviders), typeof(IEnumerable<WatchProvider1>), typeof(MediaDetailHeader),
             propertyChanged: (b, oldVal, newVal) =>
             {
                 var header = (MediaDetailHeader)b;
@@ -144,7 +144,7 @@ public partial class MediaDetailHeader : ContentView
                     oldCollection.CollectionChanged -= header.OnWatchProvidersCollectionChanged;
                 if (newVal is System.Collections.Specialized.INotifyCollectionChanged newCollection)
                     newCollection.CollectionChanged += header.OnWatchProvidersCollectionChanged;
-                header.HasWatchProviders = (newVal as IEnumerable<WatchProvider>)?.Any() == true;
+                header.HasWatchProviders = (newVal as IEnumerable<WatchProvider1>)?.Any() == true;
             });
 
     public static readonly BindableProperty HasWatchProvidersProperty =
@@ -213,7 +213,7 @@ public partial class MediaDetailHeader : ContentView
     public string HistoryIconSource { get => (string)GetValue(HistoryIconSourceProperty); set => SetValue(HistoryIconSourceProperty, value); }
     public bool HasHistoryIcon { get => (bool)GetValue(HasHistoryIconProperty); set => SetValue(HasHistoryIconProperty, value); }
 
-    public IEnumerable<WatchProvider> WatchProviders { get => (IEnumerable<WatchProvider>)GetValue(WatchProvidersProperty); set => SetValue(WatchProvidersProperty, value); }
+    public IEnumerable<WatchProvider1> WatchProviders { get => (IEnumerable<WatchProvider1>)GetValue(WatchProvidersProperty); set => SetValue(WatchProvidersProperty, value); }
     public bool HasWatchProviders { get => (bool)GetValue(HasWatchProvidersProperty); set => SetValue(HasWatchProvidersProperty, value); }
     public ICommand OpenProvider { get => (ICommand)GetValue(OpenProviderProperty); set => SetValue(OpenProviderProperty, value); }
 
@@ -236,7 +236,7 @@ public partial class MediaDetailHeader : ContentView
     // -------------------------------------------------------------------------
     private void OnWatchProvidersCollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
     {
-        HasWatchProviders = (WatchProviders as IEnumerable<WatchProvider>)?.Any() == true;
+        HasWatchProviders = (WatchProviders as IEnumerable<WatchProvider1>)?.Any() == true;
     }
 
     // -------------------------------------------------------------------------
@@ -276,7 +276,7 @@ public partial class MediaDetailHeader : ContentView
 
     private void OnProviderSelected(object sender, SelectionChangedEventArgs e)
     {
-        if (e.CurrentSelection?.FirstOrDefault() is WatchProvider provider)
+        if (e.CurrentSelection?.FirstOrDefault() is WatchProvider1 provider)
         {
             OpenProvider?.Execute(provider);
             // Deselect immediately so the same item can be tapped again

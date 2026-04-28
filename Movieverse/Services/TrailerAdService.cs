@@ -11,7 +11,7 @@ public class TrailerAdService
     private IInterstitialAd _currentAd;
     private readonly IServiceProvider _serviceProvider;
 #endif
-    private const int ShowEveryNTrailers = 3;
+    private const int ShowEveryNTrailers = 2;
     private int _trailerPlayCount = 0;
     private TaskCompletionSource<bool> _adDismissedTcs;
     private bool _initialized = false;

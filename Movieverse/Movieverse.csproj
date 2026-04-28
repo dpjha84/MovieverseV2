@@ -112,6 +112,14 @@
 	<ItemGroup>
 	  <AndroidResource Remove="Platforms\Android\Resources\values-v31\styles.xml" />
 	</ItemGroup>
+	<ItemGroup>
+		<MauiFont Include="Resources\Fonts\fluentsystemicons.ttf">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</MauiFont>
+		<MauiFont Include="Resources\Fonts\productsans.ttf">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</MauiFont>
+	</ItemGroup>
 
 	<ItemGroup>
 		<!-- Required explicitly since .NET 8 -->

@@ -94,6 +94,45 @@
         </Grid>
     </DataTemplate>
 
+    <DataTemplate x:Key="TopRatedTemplate" x:DataType="models1:WatchableVisualMedia">
+        <VerticalStackLayout>
+            <Border Padding="-1" x:Name="" HeightRequest="120"
+               WidthRequest="180"
+               Margin="5, 0"
+               Style="{StaticResource BorderCardView}">
+                <!-- per-item animations removed for performance -->
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer
+    Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
+    CommandParameter="{Binding .}" />
+                    <TapGestureRecognizer
+    Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
+    CommandParameter="{Binding .}" />
+                </Border.GestureRecognizers>
+                <Grid RowDefinitions="Auto, Auto">
+                    <Image Aspect="AspectFill"
+                       HeightRequest="120"
+                       WidthRequest="180"
+                       Source="{Binding Backdrop}" />
+                    <Border Padding="0"
+                       Background="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
+                       HeightRequest="25"
+                       WidthRequest="30"
+                       Margin="5"
+                       HorizontalOptions="End"
+                        VerticalOptions="Start"
+                       StrokeShape="RoundRectangle 10">
+                        <Label Text="{Binding TmdbRating}" Style="{StaticResource SmallLabel}" TextColor="White"
+                           HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                    </Border>
+                </Grid>
+            </Border>
+            <Label MaxLines="2" LineBreakMode="TailTruncation" WidthRequest="180"
+           Style="{StaticResource SmallLabel}"
+           Text="{Binding Name}"/>
+        </VerticalStackLayout>
+    </DataTemplate>
+
     <DataTemplate x:Key="MovieListTemplate" x:DataType="models1:WatchableVisualMedia">
         <VerticalStackLayout>
             <Border Padding="-1" x:Name="" HeightRequest="160"
@@ -222,6 +261,58 @@
                             <!--RemainingItemsThreshold="1"
                             RemainingItemsThresholdReachedCommand="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=LoadMoreCommand}"
                             RemainingItemsThresholdReachedCommandParameter="{Binding Page}"-->
+        </VerticalStackLayout>
+    </DataTemplate>
+    <DataTemplate x:Key="TopRatedListRow" x:DataType="models1:MediaList">
+        <VerticalStackLayout>
+            <Grid ColumnDefinitions="10, *"
+              Padding="10, 5,20,5"
+              RowDefinitions="40" BackgroundColor="Transparent">
+                <!-- per-item animations removed for performance -->
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer
+                    Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
+                    CommandParameter="{Binding Page}" />
+                </Grid.GestureRecognizers>
+                <BoxView HorizontalOptions="Start"
+                     BackgroundColor="{StaticResource PrimaryDark}"
+                     WidthRequest="3" />
+                <HorizontalStackLayout Spacing="5" Grid.Column="1">
+                    <Label FontAttributes="Bold" Grid.Column="1"
+                   TextColor="{StaticResource LightOnDarkBackground}"
+                   Text="{Binding Title}"
+                   Style="{StaticResource MediumLabel}"
+                   VerticalOptions="Center" />
+                    <Button Grid.Column="2"
+                    IsVisible="{Binding ExtraInfo1, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                   Text="{Binding ExtraInfo1}" FontSize="12"
+                   Style="{StaticResource TagButton}"  />
+                    <Button Grid.Column="3"
+                    IsVisible="{Binding ExtraInfo2, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                        Text="{Binding ExtraInfo2}"
+                        FontSize="12"
+                        Style="{StaticResource TagButton}"
+                        HorizontalOptions="Start"
+                    VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <ImageButton IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                         Grid.Column="3"
+                         Source="{StaticResource IconMore}" Padding="10"
+                         Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}"
+                         CommandParameter="{Binding Page}"
+                         HorizontalOptions="End"
+                         HeightRequest="15"
+                         WidthRequest="15" />
+            </Grid>
+            <CollectionView ItemsSource="{Binding Container}" Margin="10,0"
+                        ItemTemplate="{StaticResource TopRatedTemplate}">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+            </CollectionView>
+            <!--RemainingItemsThreshold="1"
+                        RemainingItemsThresholdReachedCommand="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=LoadMoreCommand}"
+                        RemainingItemsThresholdReachedCommandParameter="{Binding Page}"-->
         </VerticalStackLayout>
     </DataTemplate>
     <DataTemplate x:Key="PeopleListRow" x:DataType="models1:MediaList">
@@ -390,13 +481,26 @@ CommandParameter="{Binding Page}" />
     </DataTemplate>
     <DataTemplate x:Key="DiscoverIemsRow"
                   x:DataType="models1:MediaList">
-        <CollectionView Margin="10" ItemsSource="{Binding Container}"
+        <VerticalStackLayout>
+            <Grid ColumnDefinitions="10, *" Padding="10, 5,20,5" RowDefinitions="40" BackgroundColor="Transparent">                
+                <BoxView HorizontalOptions="Start"
+             BackgroundColor="{StaticResource PrimaryDark}"
+             WidthRequest="3" />
+                <Label FontAttributes="Bold"
+       Grid.Column="1"
+       TextColor="{StaticResource LightOnDarkBackground}"
+       Text="{Binding Title}"
+       Style="{StaticResource MediumLabel}"
+       VerticalOptions="Center" />
+            </Grid>
+            <CollectionView Margin="10" ItemsSource="{Binding Container}"
                             ItemTemplate="{StaticResource DiscoverItemTemplate}">
-            <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Horizontal"
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Horizontal"
                            ItemSpacing="10" />
-            </CollectionView.ItemsLayout>
-        </CollectionView>
+                </CollectionView.ItemsLayout>
+            </CollectionView>
+        </VerticalStackLayout>
     </DataTemplate>
     <DataTemplate x:Key="SeasonEpisodeListRow"
                   x:DataType="models1:MediaList">

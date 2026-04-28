@@ -17,15 +17,15 @@
                           ContentTemplate="{DataTemplate pages:MainPage}" />
         </Tab>
 
-        <Tab Title="Trailers"
+        <!--<Tab Title="Trailers"
              Icon="{StaticResource IconPlay}"
              x:Name="shelltab_1">
             <ShellContent ContentTemplate="{DataTemplate pages:TrailersPage}" />
-        </Tab>
+        </Tab>-->
 
         <Tab Title="Your stuff"
              Icon="{StaticResource IconWatchlist}"
-             x:Name="shelltab_2">
+             x:Name="shelltab_1">
             <ShellContent Title="Watchlist"
                           Icon="{StaticResource IconWatchlist}"
                           ContentTemplate="{DataTemplate pages:WatchlistPage}" />
@@ -39,7 +39,7 @@
 
         <Tab Title="Profile"
              Icon="{StaticResource IconUser}"
-             x:Name="shelltab_3">
+             x:Name="shelltab_2">
             <ShellContent 
                           ContentTemplate="{DataTemplate pages:SettingsPage}" />
         </Tab>

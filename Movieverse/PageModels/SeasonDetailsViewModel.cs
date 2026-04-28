@@ -87,13 +87,13 @@ public partial class SeasonDetailsPageModel : DetailViewModel
             Page = nameof(Casts),
             Items = Media.Credits.Cast.ToMediaList().ToList()
         });
-        mediaLists.Add(new MediaList
-        {
-            Title = "Videos",
-            Container = Videos,
-            Page = nameof(Videos),
-            Items = Transformer.Instance.ToMediaList(Media.Videos.Results)
-        }); //new() { Title = "Seasons", Page = "Seasons", SyncFetch = true, SyncItems = Media.Seasons},
+        //mediaLists.Add(new MediaList
+        //{
+        //    Title = "Videos",
+        //    Container = Videos,
+        //    Page = nameof(Videos),
+        //    Items = Transformer.Instance.ToMediaList(Media.Videos.Results)
+        //}); //new() { Title = "Seasons", Page = "Seasons", SyncFetch = true, SyncItems = Media.Seasons},
         mediaLists.Add(new MediaList
         {
             Title = "Episodes",

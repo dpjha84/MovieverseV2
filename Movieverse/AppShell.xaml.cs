@@ -59,7 +59,7 @@ namespace Movieverse
                     case 0: shelltabbar.CurrentItem = shelltab_0; break;
                     case 1: shelltabbar.CurrentItem = shelltab_1; break;
                     case 2: shelltabbar.CurrentItem = shelltab_2; break;
-                    case 3: shelltabbar.CurrentItem = shelltab_3; break;
+                    //case 3: shelltabbar.CurrentItem = shelltab_3; break;
                 }
                 ;
             });
