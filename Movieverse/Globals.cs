@@ -253,12 +253,16 @@ public class SettingsService : ISettingsService
         catch (Exception ex) { _initSource.TrySetException(ex); }
     }
 
+    //private string GetDefaultLanguage()
+    //{
+    //    var deviceLanguage = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    //    // Your existing logic for India/Hindi default
+    //    if (RegionInfo.CurrentRegion.TwoLetterISORegionName == "IN") return "Hindi";
+    //    return "English";
+    //}
     private string GetDefaultLanguage()
     {
-        var deviceLanguage = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        // Your existing logic for India/Hindi default
-        if (RegionInfo.CurrentRegion.TwoLetterISORegionName == "IN") return "Hindi";
-        return "English";
+        return "All";
     }
 
     private string GetDefaultRegion()

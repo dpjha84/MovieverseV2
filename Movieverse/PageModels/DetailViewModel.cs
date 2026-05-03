@@ -133,7 +133,7 @@ public abstract partial class DetailViewModel : BasePageModel
             var snackBar = Snackbar.Make(
                 message,
                 actionButtonText: "VIEW",
-                action: () => { ((AppShell)App.Current.MainPage).SwitchtoTab(1); },
+                action: () => { ((AppShell)App.Current.MainPage).SwitchtoTab(2); },
                 duration: TimeSpan.FromSeconds(3),
                 visualOptions: snackbarOptions);
 
