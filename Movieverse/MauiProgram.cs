@@ -80,6 +80,17 @@ namespace Movieverse
                         if (breadcrumb.Category == "ui.lifecycle") return null;
                         return breadcrumb;
                     });
+                    options.SetBeforeSend(sentryEvent =>
+                    {
+                        var ex = sentryEvent.Exception;
+                        // Silence network timeouts and cancellations — these are connectivity issues, not bugs
+                        if (ex is OperationCanceledException) return null;
+                        if (ex is TaskCanceledException) return null;
+                        if (ex?.Message?.Contains("net_http_request_timedout") == true) return null;
+                        // Silence user-cancelled Google sign-in
+                        if (ex?.Message?.Contains("12501") == true) return null;
+                        return sentryEvent;
+                    });
 #if DEBUG
                     options.Debug = true;
                     options.TracesSampleRate = 1.0;
@@ -139,7 +150,12 @@ namespace Movieverse
             //.AddHttpMessageHandler<TmdbDateFixHandler>();
 
             // TMDb — lazy singleton to avoid eager construction at startup
-            builder.Services.AddSingleton(_ => new TMDbClient(TmdbService.ApiKey));
+            builder.Services.AddSingleton<TMDbClient>(_ =>
+            {
+                var client = new TMDbClient(TmdbService.ApiKey);
+                client.Timeout = TimeSpan.FromSeconds(15);
+                return client;
+            });
             //builder.Services.AddTransient<TmdbDateFixHandler>();
             builder.Services.AddSingleton<TmdbService>();
             builder.Services.AddTransient<TmdbRetryHandler>();

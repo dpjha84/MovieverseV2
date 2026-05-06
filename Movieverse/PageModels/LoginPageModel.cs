@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Plugin.Firebase.Core.Exceptions;
 
 namespace Movieverse.PageModels;
 
@@ -45,13 +46,20 @@ public partial class LoginPageModel : ObservableObject
             }
             else
             {
-                SentryHelper.Send(() => SentrySdk.CaptureMessage("Google Sign-In cancelled or failed: User is null", SentryLevel.Warning));
-
-                await Application.Current.MainPage.DisplayAlertAsync(
-                    "Sign-in Failed",
-                    "We couldn't sign you in with Google. Please try again.",
-                    "OK");
+                return;
             }
+        }
+        catch (FirebaseAuthException ex) when (ex.Message.Contains("12500"))
+        {
+            SentryHelper.Send(() => SentrySdk.CaptureMessage("Google Sign-in is not supported on emulators or custom ROMs. Please use a real device."));
+            await Shell.Current.DisplayAlertAsync(
+                "Sign-in Failed",
+                "Google Sign-in is not supported on emulators or custom ROMs. Please use a real device.",
+                "OK");
+        }
+        catch (FirebaseAuthException ex) when (ex.Message.Contains("12501"))
+        {
+            SentryHelper.Send(() => SentrySdk.CaptureMessage("User cancelled the sign-in — not an error, do nothing"));
         }
         catch (Exception ex)
         {

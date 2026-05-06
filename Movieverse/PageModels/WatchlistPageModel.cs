@@ -100,7 +100,7 @@ public partial class WatchlistPageModel : BasePageModel
         FavoritePeople.Clear();
     }
 
-    protected override async Task LoadData()
+    protected override async Task LoadData(bool isForceRefresh = false)
     {
         await _storageService.Init();
         ResetLists();

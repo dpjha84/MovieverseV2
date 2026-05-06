@@ -144,7 +144,7 @@ public partial class SearchViewModel : BasePageModel
         //await base.FillMediaLists();
     }
 
-    protected override Task LoadData()
+    protected override Task LoadData(bool isForceRefresh = false)
     {
         return Task.CompletedTask;
     }

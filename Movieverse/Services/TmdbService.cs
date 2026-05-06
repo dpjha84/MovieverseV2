@@ -16,30 +16,6 @@ using TSMovie = TMDbLib.Objects.Search.SearchMovie;
 
 namespace Movieverse.Services;
 
-//public class TmdbDateFixHandler : DelegatingHandler
-//{
-//    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-//    {
-//        // Execute the request
-//        var response = await base.SendAsync(request, cancellationToken);
-
-//        if (response.Content != null)
-//        {
-//            // Read the raw JSON
-//            var content = await response.Content.ReadAsStringAsync();
-
-//            // Fix the specific date format issue by stripping " UTC"
-//            // This turns "2023-01-01 12:00:00 UTC" into "2023-01-01 12:00:00"
-//            var fixedContent = content.Replace(" UTC\"", "\"");
-
-//            // Replace the response content with the fixed version
-//            response.Content = new StringContent(fixedContent, System.Text.Encoding.UTF8, "application/json");
-//        }
-
-//        return response;
-//    }
-//}
-
 public class TmdbService
 {
     public static string ApiKey => Environment.GetEnvironmentVariable("TMDB_API_KEY") ?? "967abbed236b6e3d97da4ced26b2199c";
@@ -77,7 +53,7 @@ public class TmdbService
     public List<WatchableVisualMedia> PopularMovies { get; private set; } = new();
     public List<WatchableVisualMedia> PopularPeople { get; private set; } = new();
     public List<WatchableVisualMedia> TvShowsOnTheAir { get; private set; } = new();
-    public List<WatchableVisualMedia> TvShowsAiringToday { get; private set; } = new();  // FIX: was always a copy of TvShowsOnTheAir
+    public List<WatchableVisualMedia> TvShowsAiringToday { get; private set; } = new();
     public List<WatchableVisualMedia> NetflixOriginals { get; private set; } = new();
     public List<WatchableVisualMedia> AmazonOriginals { get; private set; } = new();
     public List<WatchableVisualMedia> PopularTvShows { get; private set; } = new();
@@ -95,8 +71,8 @@ public class TmdbService
     private TaskCompletionSource _phase1Tcs = new();
 
     /// <summary>
-    /// Awaiting this means only Trending + Genres are ready — enough to show
-    /// the first section of the main page immediately.
+    /// Awaiting this means Trending + NowPlaying are ready — enough to render
+    /// the first two sections of the main page immediately.
     /// </summary>
     public Task Phase1Complete => _phase1Tcs.Task;
 
@@ -139,61 +115,113 @@ public class TmdbService
 
     private async Task InternalInitAsync()
     {
+        // FIX: 10-second per-request timeout — prevents slow network requests
+        // from blocking the app indefinitely. Each request fails fast and returns
+        // an empty list so other sections still load normally.
         async Task<List<WatchableVisualMedia>> Safe(Func<Task<List<WatchableVisualMedia>>> f)
         {
-            try { return await f().ConfigureAwait(false) ?? new(); }
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                return await f().WaitAsync(cts.Token).ConfigureAwait(false) ?? new();
+            }
             catch { return new(); }
         }
 
-        await _settingsService.Initialization.ConfigureAwait(false);
+        try
+        {
+            await _settingsService.Initialization.ConfigureAwait(false);
 
-        // ── Phase 1 — Trending + Genres only, fires first ─────────────
-        // These two are enough to render the first visible sections.
-        var trendingTask = Safe(() => GetTrendingAsync());
-        var nowPlayingTask = Safe(() => GetNowPlayingMoviesAsync());
-        
+            // ── Phase 1 — Trending + NowPlaying only ─────────────────────────
+            // These are enough to render the first two visible sections.
+            // ViewModel awaits Phase1Complete before proceeding to render.
+            var trendingTask = Safe(() => GetTrendingAsync());
+            var nowPlayingTask = Safe(() => GetNowPlayingMoviesAsync());
 
-        await Task.WhenAll(trendingTask, nowPlayingTask).ConfigureAwait(false);
+            await Task.WhenAll(trendingTask, nowPlayingTask).ConfigureAwait(false);
 
-        TrendingMovies = await trendingTask;
-        NowPlayingMovies = await nowPlayingTask;
+            TrendingMovies = await trendingTask;
+            NowPlayingMovies = await nowPlayingTask;
 
-        // Signal ViewModel that Phase 1 is ready — it can start rendering
-        _phase1Tcs.TrySetResult();
+            // Signal ViewModel — Phase 1 data is ready, render can start
+            _phase1Tcs.TrySetResult();
 
-        // ── Phase 2 — remaining sources in parallel ────────────────────
-        
-        var upcomingTask = Safe(() => GetUpcomingMoviesAsync());
-        var genresTask = Safe(() => GetMovieGenresAsync());
+            // ── Phase 2 — all remaining sources in parallel ───────────────────
+            var upcomingTask = Safe(() => GetUpcomingMoviesAsync());
+            var genresTask = Safe(() => GetMovieGenresAsync());
+            var netflixTask = Safe(() => GetNetflixOriginalsAsync());
+            var primeTask = Safe(() => GetAmazonOriginalsAsync());
+            var topRatedTask = Safe(() => GetTopRatedMoviesAsync());
+            var topRatedTvTask = Safe(() => GetTvShowsTopRatedAsync());
+            var popularTvTask = Safe(() => GetTvShowsPopularAsync());
+            var popularMoviesTask = Safe(() => GetPopularMoviesAsync());
+            var popularPeopleTask = Safe(() => GetPopularPeopleAsync());
 
-        var netflixTask = Safe(() => GetNetflixOriginalsAsync());
-        var primeTask = Safe(() => GetAmazonOriginalsAsync());
+            await Task.WhenAll(
+                genresTask, upcomingTask, topRatedTask, popularMoviesTask,
+                popularPeopleTask, netflixTask, primeTask,
+                popularTvTask, topRatedTvTask
+            ).ConfigureAwait(false);
 
-        var topRatedTask = Safe(() => GetTopRatedMoviesAsync());
-        var topRatedTvTask = Safe(() => GetTvShowsTopRatedAsync());
+            Genres = await genresTask;
+            UpcomingMovies = await upcomingTask;
+            TopRatedMovies = await topRatedTask;
+            PopularMovies = await popularMoviesTask;
+            PopularPeople = await popularPeopleTask;
+            NetflixOriginals = await netflixTask;
+            AmazonOriginals = await primeTask;
+            PopularTvShows = await popularTvTask;
+            TopRatedTvShows = await topRatedTvTask;
 
-        var popularTvTask = Safe(() => GetTvShowsPopularAsync());
+            _isInitialized = true;
+        }
+        //catch (Exception ex)
+        //{
+        //    // FIX: Always signal Phase1Complete even on failure.
+        //    // Without this, any unhandled exception before Phase 1 completes
+        //    // causes MoviesViewModel to hang forever on Phase1Complete await.
+        //    _phase1Tcs.TrySetResult();
+        //    _isInitialized = true;
+        //    //Debug.WriteLine($"TmdbService.InternalInitAsync failed: {ex.Message}");
+        //}
+        finally
+        {
+            _phase1Tcs.TrySetResult();
+            _isInitialized = true;
+        }
+    }
 
-        var popularMoviesTask = Safe(() => GetPopularMoviesAsync());
-        var popularPeopleTask = Safe(() => GetPopularPeopleAsync());
+    // -------------------------------------------------------------------------
+    // Prefetch — warms the cache for visible items so detail pages load instantly
+    // -------------------------------------------------------------------------
+    public async Task PrefetchAsync(IEnumerable<WatchableVisualMedia> items)
+    {
+        if (items == null) return;
 
-        await Task.WhenAll(
-            genresTask, upcomingTask, topRatedTask, popularMoviesTask,
-            popularPeopleTask, netflixTask, primeTask,
-            popularTvTask, topRatedTvTask
-        ).ConfigureAwait(false);
-
-        Genres = await genresTask;
-        UpcomingMovies = await upcomingTask;
-        TopRatedMovies = await topRatedTask;
-        PopularMovies = await popularMoviesTask;
-        PopularPeople = await popularPeopleTask;
-        NetflixOriginals = await netflixTask;
-        AmazonOriginals = await primeTask;
-        PopularTvShows = await popularTvTask;
-        TopRatedTvShows = await topRatedTvTask;
-
-        _isInitialized = true;
+        foreach (var item in items)
+        {
+            try
+            {
+                switch (item.MediaType)
+                {
+                    case MediaType.Movie:
+                        await GetMovieAsync(item.Id).ConfigureAwait(false);
+                        break;
+                    case MediaType.Tv:
+                        await GetTvShow(item.Id).ConfigureAwait(false);
+                        break;
+                    case MediaType.People:
+                        await GetPersonAsync(item.Id).ConfigureAwait(false);
+                        break;
+                }
+                // Small stagger between requests — prevents rate limiting
+                await Task.Delay(200).ConfigureAwait(false);
+            }
+            catch
+            {
+                // Never let prefetch errors surface to the user
+            }
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -222,9 +250,6 @@ public class TmdbService
         return await FetchTrailersForMoviesAsync(movies).ConfigureAwait(false);
     }
 
-    // FIX: Replaced serial foreach (N sequential API calls) with parallel Task.WhenAll.
-    // Before: 10 movies × ~200ms each = ~2 seconds of sequential waiting.
-    // After:  all 10 fire at once, total time ≈ the slowest single call (~200ms).
     private async Task<List<WatchableVisualMedia>> FetchTrailersForMoviesAsync(List<WatchableVisualMedia> movies)
     {
         var detailTasks = movies.Select(m => GetMovieAsync(m.Id)).ToList();
@@ -240,15 +265,6 @@ public class TmdbService
             if (t != null)
                 trailers.Add(t);
         }
-        //foreach (var movie in movies)
-        //{
-        //    var movieDetails = await GetMovieAsync(movie.Id);
-        //    if (movieDetails?.Videos?.Results != null && movieDetails.Videos.Results.Any())
-        //    {
-        //        var t = Transformer.Instance.ToMediaList(movieDetails.Videos.Results).FirstOrDefault();
-        //        if (t != null) trailers.Add(t);
-        //    }
-        //}
         return trailers;
     }
 
@@ -457,27 +473,28 @@ public class TmdbService
             try
             {
                 return await _tClient.GetMovieAsync(movieId,
-                            MovieMethods.Credits
-                            | MovieMethods.Images
-                            | MovieMethods.Similar
-                            | MovieMethods.Videos
-                            | MovieMethods.Recommendations
-                            | MovieMethods.ExternalIds
-                            | MovieMethods.WatchProviders
-                        ).ConfigureAwait(false);
+                    MovieMethods.Credits
+                    | MovieMethods.Images
+                    | MovieMethods.Similar
+                    | MovieMethods.Videos
+                    | MovieMethods.Recommendations
+                    | MovieMethods.ExternalIds
+                    | MovieMethods.WatchProviders
+                ).ConfigureAwait(false);
             }
             catch (JsonReaderException)
             {
+                // TMDB API occasionally returns non-ISO dates in Videos —
+                // retry without Videos so movie details still load correctly.
                 return await _tClient.GetMovieAsync(movieId,
-                                            MovieMethods.Credits
-                                            | MovieMethods.Images
-                                            | MovieMethods.Similar
-                                            | MovieMethods.Recommendations
-                                            | MovieMethods.ExternalIds
-                                            | MovieMethods.WatchProviders
-                                        ).ConfigureAwait(false);
+                    MovieMethods.Credits
+                    | MovieMethods.Images
+                    | MovieMethods.Similar
+                    | MovieMethods.Recommendations
+                    | MovieMethods.ExternalIds
+                    | MovieMethods.WatchProviders
+                ).ConfigureAwait(false);
             }
-            
         }).ConfigureAwait(false);
     }
 
@@ -496,14 +513,14 @@ public class TmdbService
             try
             {
                 return await _tClient.GetTvSeasonAsync(showId, seasonNumber,
-                            TvSeasonMethods.Credits | TvSeasonMethods.Images | TvSeasonMethods.Videos
-                        ).ConfigureAwait(false);
+                    TvSeasonMethods.Credits | TvSeasonMethods.Images | TvSeasonMethods.Videos
+                ).ConfigureAwait(false);
             }
             catch (JsonReaderException)
             {
                 return await _tClient.GetTvSeasonAsync(showId, seasonNumber,
-                            TvSeasonMethods.Credits | TvSeasonMethods.Images
-                        ).ConfigureAwait(false);
+                    TvSeasonMethods.Credits | TvSeasonMethods.Images
+                ).ConfigureAwait(false);
             }
         }).ConfigureAwait(false);
     }
@@ -516,24 +533,24 @@ public class TmdbService
             try
             {
                 tv = await _tClient.GetTvShowAsync(mediaId,
-                TvShowMethods.Credits
-                | TvShowMethods.Recommendations
-                | TvShowMethods.Similar
-                | TvShowMethods.Videos
-                | TvShowMethods.WatchProviders
-                | TvShowMethods.ExternalIds
+                    TvShowMethods.Credits
+                    | TvShowMethods.Recommendations
+                    | TvShowMethods.Similar
+                    | TvShowMethods.Videos
+                    | TvShowMethods.WatchProviders
+                    | TvShowMethods.ExternalIds
                 ).ConfigureAwait(false);
             }
             catch (JsonReaderException)
             {
                 tv = await _tClient.GetTvShowAsync(mediaId,
-                TvShowMethods.Credits
-                | TvShowMethods.Recommendations
-                | TvShowMethods.Similar
-                | TvShowMethods.WatchProviders
-                | TvShowMethods.ExternalIds
+                    TvShowMethods.Credits
+                    | TvShowMethods.Recommendations
+                    | TvShowMethods.Similar
+                    | TvShowMethods.WatchProviders
+                    | TvShowMethods.ExternalIds
                 ).ConfigureAwait(false);
-            }            
+            }
 
             tv.PosterPath = MediaMapper.Img(ImageType.Poster, tv.PosterPath);
             tv.BackdropPath = MediaMapper.Backdrop(tv.BackdropPath, highRes: true);
@@ -712,7 +729,6 @@ public class TmdbService
         if (string.IsNullOrWhiteSpace(imdbId)) return "";
         return await _cacheRepo.MediaImdbRating.GetOrCreateAsync($"{imdbId}_imdbRating", async () =>
         {
-            // Offload blocking call to background thread
             var item = await Task.Run(() => _oClient.GetItem(imdbId));
             if (item != null && item.Ratings.Count > 0)
                 return item.Ratings[0].Value.Replace("/10", "");
@@ -755,7 +771,7 @@ public class TmdbService
                     ProviderId = p.ProviderId ?? 0,
                     ProviderName = p.ProviderName,
                     LogoPath = p.LogoPath,
-                    LogoUrl = $"https://image.tmdb.org/t/p/w92{p.LogoPath}" // set explicitly
+                    LogoUrl = $"https://image.tmdb.org/t/p/w92{p.LogoPath}"
                 })
                 .ToList();
         }
@@ -768,30 +784,20 @@ public class TmdbService
 
     public async Task<string> GetDeepLinkUrl(int mediaId, string provider, MediaType type)
     {
-        string bridgeLink;
-        if(type == MediaType.Movie)
-        {
-            bridgeLink = $"https://www.themoviedb.org/movie/{mediaId}/watch?locale={_settingsService.RegionCode}";
-        }
-        else
-        {
-            bridgeLink = $"https://www.themoviedb.org/tv/{mediaId}/watch?locale={_settingsService.RegionCode}";
-        }
+        string bridgeLink = type == MediaType.Movie
+            ? $"https://www.themoviedb.org/movie/{mediaId}/watch?locale={_settingsService.RegionCode}"
+            : $"https://www.themoviedb.org/tv/{mediaId}/watch?locale={_settingsService.RegionCode}";
+
         var htmlContent = await _httpClient.GetStringAsync(bridgeLink);
-        var deepLink = ExtractDeepLink(htmlContent, provider);
-        return deepLink;
+        return ExtractDeepLink(htmlContent, provider);
     }
 
     public string ExtractDeepLink(string html, string providerKeyword)
     {
         if (string.IsNullOrWhiteSpace(html)) return null;
 
-        // Pattern looks for 'href="...", 'src="..."', or 'url(...)' containing your keyword
-        // It handles both double and single quotes
         string pattern = $@"href=[""']([^""']*(?:{Regex.Escape(providerKeyword)})[^""']*)[""']";
-
         var match = Regex.Match(html, pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
         return match.Success ? match.Groups[1].Value : null;
     }
 }

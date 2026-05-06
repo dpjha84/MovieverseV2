@@ -28,6 +28,25 @@
     </pages:BasePage.Resources>
 
     <Grid>
+        <VerticalStackLayout IsVisible="{Binding IsEmpty}"
+                     VerticalOptions="Center"
+                     HorizontalOptions="Center"
+                     Spacing="16"
+                     Padding="40">
+            <Image Source="icon1"
+                   
+           HeightRequest="80"
+           WidthRequest="80"
+           Opacity="0.4" />
+            <Label Text="{Binding EmptyMessage}"
+           HorizontalTextAlignment="Center"
+           TextColor="Gray"
+           FontSize="14" />
+            <Button Text="Retry"
+                    IsEnabled="True"
+            Command="{Binding RefreshCommand}"
+            Style="{StaticResource TagButton}" />
+        </VerticalStackLayout>
         <!-- RefreshView should wrap the CollectionView directly for better touch handling -->
         <RefreshView Command="{Binding RefreshCommand}"
                      IsRefreshing="{Binding IsRefreshing}"

@@ -60,7 +60,7 @@ public partial class SeasonDetailsPageModel : DetailViewModel
         };
     }
 
-    protected override async Task LoadData()
+    protected override async Task LoadData(bool isForceRefresh = false)
     {
         var Media = PageParams.Season;
         ReleaseYear = Media.AirDate.HasValue ? Media.AirDate.Value.Year.ToString() : "";

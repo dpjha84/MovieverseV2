@@ -87,7 +87,7 @@ public abstract partial class BasePageModel : ObservableObject
             else
                 IsBusy = true;
 
-            await LoadData(); // This calls the subclass implementation
+            await LoadData(isManualRefresh); // This calls the subclass implementation
         }
         finally
         {
@@ -99,7 +99,7 @@ public abstract partial class BasePageModel : ObservableObject
             });
         }
     }
-    protected abstract Task LoadData();
+    protected abstract Task LoadData(bool isForceRefresh = false);
 
     [RelayCommand]
     private async Task OpenDiscoverItem(WatchableVisualMedia item)

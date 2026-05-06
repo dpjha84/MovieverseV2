@@ -26,7 +26,7 @@ public partial class FavoritePeoplePageModel : BasePageModel
         FavoritePeople.Clear();
     }
 
-    protected override async Task LoadData()
+    protected override async Task LoadData(bool isForceRefresh = false)
     {
         await _storageService.Init();
         FavoritePeople.Clear();

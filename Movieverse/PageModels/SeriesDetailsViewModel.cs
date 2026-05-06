@@ -57,7 +57,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
     public ObservableRangeCollection<WatchableVisualMedia> GenreItems { get; } = new();
     public ObservableRangeCollection<WatchProvider1> WatchProviders { get; } = new();
 
-    protected override async Task LoadData()
+    protected override async Task LoadData(bool isForceRefresh = false)
     {
         // ── Phase 1 — instant, synchronous, no network ─────────────────
         OriginalLanguage = string.IsNullOrWhiteSpace(Media.OriginalLanguage)

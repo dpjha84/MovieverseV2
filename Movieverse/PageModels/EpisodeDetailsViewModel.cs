@@ -58,7 +58,7 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
         };
     }
 
-    protected override async Task LoadData()
+    protected override async Task LoadData(bool isForceRefresh = false)
     {
         var ep = EpPageParams.Episode;
 

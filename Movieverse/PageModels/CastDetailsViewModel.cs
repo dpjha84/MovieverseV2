@@ -36,7 +36,7 @@ public partial class CastDetailsViewModel : BasePageModel
     public ObservableRangeCollection<WatchableVisualMedia> CastTvShows { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> CastImages { get; } = new();
 
-    protected override async Task LoadData()
+    protected override async Task LoadData(bool isForceRefresh = false)
     {
         // 1. Map simple properties
         BirthDay = Person.Birthday?.ToString("dd-MMM-yyyy") ?? "Unknown";

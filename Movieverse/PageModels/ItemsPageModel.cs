@@ -16,7 +16,7 @@ public partial class ItemsPageModel : BasePageModel
 
     public ObservableRangeCollection<WatchableVisualMedia> DataCollection { get; set; } = new();
 
-    protected override async Task LoadData()
+    protected override async Task LoadData(bool isForceRefresh = false)
     {
         DataCollection.AddRange(Items);
     }

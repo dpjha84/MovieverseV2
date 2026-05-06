@@ -83,7 +83,7 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
     // -------------------------------------------------------------------------
     // LoadData — Phase 1: sync UI shown immediately, Phase 2: async work
     // -------------------------------------------------------------------------
-    protected override async Task LoadData()
+    protected override async Task LoadData(bool isForceRefresh = false)
     {
         if (Media == null) return;
 

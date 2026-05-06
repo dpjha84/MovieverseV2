@@ -18,8 +18,8 @@ public partial class TrailersPageModel : BasePageModel
 
     public ObservableRangeCollection<WatchableVisualMedia> DataToDisplay { get; } = new();
 
-	protected override async Task LoadData()
-	{
+	protected override async Task LoadData(bool isForceRefresh = false)
+    {
         IsBusy = true;
         try
         {
