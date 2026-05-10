@@ -175,7 +175,7 @@ public class MediaList
         if (titleLower.Contains("full screen")) return MediaListType.FullScreen;
         if (titleLower.Contains("people") || titleLower.Contains("cast") || Tag == "People" ||
             titleLower.Contains("stars") || titleLower.Contains("crew")) return MediaListType.People;
-        if (titleLower.Contains("watch")) return MediaListType.WatchNow;
+        //if (titleLower.Contains("watch")) return MediaListType.WatchNow;
         if (titleLower.Contains("trending")) return MediaListType.Trending;
         if (titleLower.Contains("top rated")) return MediaListType.TopRated;
 
@@ -320,18 +320,31 @@ public class EnrichedMediaData
 
 public partial class WatchableVisualMedia : ObservableObject
 {
+    [FirestoreProperty("id")]
     public int Id { get; set; }
 
+    [FirestoreDocumentId]
+    public string FirestoreId { get; set; }
+
+    [FirestoreProperty("name")]
     public string Name { get; set; }
 
+    public MediaType MediaType { get; set; }
+
+    [FirestoreProperty("mediaType")]
+    public long MediaTypeInternal
+    {
+        get => (long)MediaType;
+        set => MediaType = (MediaType)value;
+    }
+
+    public string ExtraInfo { get; set; }
+
+    [FirestoreProperty("image")]
     public string Image { get; set; }
 
+    [FirestoreProperty("backdrop")]
     public string Backdrop { get; set; }
-
-    public int TmdbId { get; set; }
-    public string Title { get; set; }
-    public string PosterPath { get; set; }
-    public string ImdbId { get; set; }
 
     [ObservableProperty]
     private string _imdbRating;
@@ -363,13 +376,12 @@ public partial class WatchableVisualMedia : ObservableObject
     public bool IsExpired => DateTime.Now - LastEnriched > TimeSpan.FromHours(48);
     public string WatchlistActionText => IsOnWatchlist ? "Remove from Watchlist" : "Add to Watchlist";
 
-    public MediaType MediaType { get; internal set; }
-
     public int SeasonNumber { get; set; }
     public int EpisodeNumber { get; set; }
     public int SeriesId { get; set; }
     public string SeriesName { get; set; }
-    public string ExtraInfo { get; set; }
+
+    [FirestoreProperty("tmdbRating")]
     public string TmdbRating { get; set; }
 
     internal void ApplyTo(WatchableVisualMedia item)

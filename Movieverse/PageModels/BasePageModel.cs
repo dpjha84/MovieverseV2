@@ -13,6 +13,7 @@ public abstract partial class BasePageModel : ObservableObject
     protected readonly StorageService _storageService;
     protected readonly TmdbService _tmdbService;
     protected readonly ISettingsService _settingsService;
+    //protected readonly EnrichmentService _enrichmentService;
     protected bool _dataLoaded; // Make sure this line exists here
     protected bool _isNavigatedTo;
 
@@ -42,6 +43,7 @@ public abstract partial class BasePageModel : ObservableObject
         _oClient = oClient;
         _storageService = storageService;
         _settingsService = settingsService;
+        //_enrichmentService = enrichmentService;
     }
 
     public bool IsNotBusy => !IsBusy;
@@ -332,12 +334,20 @@ public abstract partial class BasePageModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private async Task WatchOn(WatchableVisualMedia item)
-    {
-        if (item == null || item.TopProviderId == 0) return;
-        await WatchProviderLauncher.LaunchAsync(_tmdbService, item.TopProviderId, item.Id, item.Name, item.MediaType);
-    }
+    //[RelayCommand]
+    //private async Task WatchOn(WatchableVisualMedia item)
+    //{
+    //    if (item == null || item.TopProviderId == 0) return;
+    //    await WatchProviderLauncher.LaunchAsync(_tmdbService, item.TopProviderId, item.Id, item.Name, item.MediaType);
+    //}
+
+    //[RelayCommand]
+    //private void ShowQuickActions(WatchableVisualMedia item)
+    //{
+    //    if (item == null) return;
+    //    //SelectedItem = item;
+    //    //IsQuickActionsVisible = true;
+    //}
 
     // Helper to hide keyboard across platforms
     protected void HideKeyboard()

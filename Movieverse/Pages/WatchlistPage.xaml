@@ -45,8 +45,110 @@
                      Command="{Binding RefreshCommand}"
                      IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}"
                      RefreshColor="{StaticResource PrimaryDark}">-->
+        <Border x:Name="QuickActionsSheet"
+IsVisible="{Binding IsQuickActionsVisible}"
+VerticalOptions="End"
+HorizontalOptions="Fill"
+Background="{StaticResource DarkBackground}"
+StrokeThickness="0"
+StrokeShape="RoundRectangle 20,20,0,0"
+ZIndex="10"
+Padding="0,8,0,40">
 
-            <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
+            <!-- Drag handle -->
+            <VerticalStackLayout Spacing="0">
+                <BoxView HeightRequest="4"
+         WidthRequest="40"
+         CornerRadius="2"
+         BackgroundColor="#555555"
+         HorizontalOptions="Center"
+         Margin="0,8,0,16" />
+
+                <!-- Movie name -->
+                <Label Text="{Binding SelectedItem.Name}"
+       FontSize="16"
+       FontAttributes="Bold"
+       TextColor="{StaticResource LabelTextDark}"
+       Margin="20,0,20,16"
+       LineBreakMode="TailTruncation"
+       MaxLines="1" />
+
+                <!-- Divider -->
+                <BoxView HeightRequest="1"
+         BackgroundColor="#333333"
+         Margin="0,0,0,8" />
+
+                <!-- Watchlist action -->
+                <Grid ColumnDefinitions="48,*"
+      Padding="16,4"
+      MinimumHeightRequest="52">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding QuickToggleWatchlistCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Image Source="{Binding SelectedItem.IsOnWatchlist,
+                   Converter={StaticResource BoolToWatchlistIconConverter}}"
+           HeightRequest="22"
+           WidthRequest="22"
+           VerticalOptions="Center"
+           HorizontalOptions="Center" />
+                    <Label Grid.Column="1"
+           VerticalOptions="Center"
+           FontSize="15"
+           TextColor="{StaticResource LabelTextDark}"
+           Text="{Binding SelectedItem.IsOnWatchlist,
+                  Converter={StaticResource BoolToWatchlistLabelConverter}}" />
+                </Grid>
+
+                <!-- History action -->
+                <Grid ColumnDefinitions="48,*"
+      Padding="16,4"
+      MinimumHeightRequest="52">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding QuickToggleHistoryCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Image Source="{Binding SelectedItem.IsOnHistory,
+                   Converter={StaticResource BoolToHistoryIconConverter}}"
+           HeightRequest="22"
+           WidthRequest="22"
+           VerticalOptions="Center"
+           HorizontalOptions="Center" />
+                    <Label Grid.Column="1"
+           VerticalOptions="Center"
+           FontSize="15"
+           TextColor="{StaticResource LabelTextDark}"
+           Text="{Binding SelectedItem.IsOnHistory,
+                  Converter={StaticResource BoolToHistoryLabelConverter}}" />
+                </Grid>
+
+                <!-- Divider -->
+                <BoxView HeightRequest="1"
+         BackgroundColor="#333333"
+         Margin="0,8" />
+
+                <!-- Cancel -->
+                <Grid Padding="16,4"
+      MinimumHeightRequest="52">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding DismissQuickActionsCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label VerticalOptions="Center"
+           FontSize="15"
+           TextColor="#999999"
+           Text="Cancel" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Scrim — tapping outside dismisses the sheet -->
+        <BoxView IsVisible="{Binding IsQuickActionsVisible}"
+ BackgroundColor="#80000000"
+ ZIndex="9">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding DismissQuickActionsCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
                             ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
                             SelectionMode="None">
                 <!-- CollectionView handles its own scrolling natively -->

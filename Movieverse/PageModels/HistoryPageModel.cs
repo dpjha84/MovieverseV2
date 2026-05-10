@@ -1,15 +1,34 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using Movieverse.Helpers;
 using Movieverse.Models;
+using System.Diagnostics;
 
 namespace Movieverse.PageModels;
 
 public partial class HistoryPageModel : BasePageModel
 {
+    // The item currently shown in the 3-dot bottom sheet
+    [ObservableProperty] private WatchableVisualMedia _selectedItem;
+    [ObservableProperty] private bool _isQuickActionsVisible = false;
+    EnrichmentService _enrichmentService;
+
     public HistoryPageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService, ISettingsService settingsService)
+        StorageService storageService, ISettingsService settingsService,
+        EnrichmentService enrichmentService)
     : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
+        _enrichmentService = enrichmentService;
+        TemplateCommands.ShowQuickActionsCommand = new RelayCommand<WatchableVisualMedia>(item =>
+        {
+            //Debug.WriteLine($"ShowQuickActionsCommand hit: {item?.Name}");
+            if (item == null) return;
+            SelectedItem = item;
+            IsQuickActionsVisible = true;
+        });
         WeakReferenceMessenger.Default.Register<HistoryChangedMessage>(this, (r, m) =>
         {
             _dataLoaded = false; // Mark for reload on next Appearing
@@ -35,6 +54,119 @@ public partial class HistoryPageModel : BasePageModel
     public ObservableRangeCollection<WatchableVisualMedia> SeasonHistory { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> EpisodeHistory { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> FavoritePeople { get; } = new();
+
+    [RelayCommand]
+    private void ShowQuickActions(WatchableVisualMedia item)
+    {
+        if (item == null) return;
+        SelectedItem = item;
+        IsQuickActionsVisible = true;
+    }
+
+    [RelayCommand]
+    private void DismissQuickActions()
+    {
+        IsQuickActionsVisible = false;
+        SelectedItem = null;
+    }
+
+    /// <summary>
+    /// Toggles watchlist state for the selected item from the 3-dot menu.
+    /// Updates in-memory state immediately so UI reflects change without reload.
+    /// </summary>
+    [RelayCommand]
+    private async Task QuickToggleWatchlist()
+    {
+        if (SelectedItem == null) return;
+
+        var item = SelectedItem;
+        var collection = item.MediaType == MediaType.Tv
+            ? StorageService.WatchlistSeries
+            : StorageService.WatchlistMovie;
+
+        try
+        {
+            if (item.IsOnWatchlist)
+            {
+                await _storageService.RemoveFromStorage(collection, item);
+                _enrichmentService.UpdateWatchlistState(item, isOnWatchlist: false);
+                ShowSnackbar($"'{item.Name}' removed from watchlist");
+            }
+            else
+            {
+                await _storageService.AddToStorage(collection, item);
+                _enrichmentService.UpdateWatchlistState(item, isOnWatchlist: true);
+                ShowSnackbar($"'{item.Name}' added to watchlist");
+            }
+
+            _settingsService.LastDataChangedTime = DateTime.Now;
+            WeakReferenceMessenger.Default.Send(new WatchlistChangedMessage(item.MediaType));
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"QuickToggleWatchlist error: {ex.Message}");
+        }
+        finally
+        {
+            IsQuickActionsVisible = false;
+        }
+    }
+
+    /// <summary>
+    /// Toggles history state for the selected item from the 3-dot menu.
+    /// </summary>
+    [RelayCommand]
+    private async Task QuickToggleHistory()
+    {
+        if (SelectedItem == null) return;
+
+        var item = SelectedItem;
+        var collection = item.MediaType == MediaType.Tv
+            ? StorageService.HistorySeries
+            : StorageService.HistoryMovie;
+
+        try
+        {
+            if (item.IsOnHistory)
+            {
+                await _storageService.RemoveFromStorage(collection, item);
+                _enrichmentService.UpdateHistoryState(item, isOnHistory: false);
+                ShowSnackbar($"'{item.Name}' removed from history");
+            }
+            else
+            {
+                await _storageService.AddToStorage(collection, item);
+                _enrichmentService.UpdateHistoryState(item, isOnHistory: true);
+                ShowSnackbar($"'{item.Name}' added to history");
+            }
+
+            _settingsService.LastDataChangedTime = DateTime.Now;
+            WeakReferenceMessenger.Default.Send(new HistoryChangedMessage(item.MediaType));
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"QuickToggleHistory error: {ex.Message}");
+        }
+        finally
+        {
+            IsQuickActionsVisible = false;
+        }
+    }
+
+    private void ShowSnackbar(string message)
+    {
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            var snackbar = Snackbar.Make(
+                message,
+                actionButtonText: "VIEW",
+                action: () => { (Application.Current.MainPage as AppShell)?.SwitchtoTab(1); },
+                duration: TimeSpan.FromSeconds(3),
+                visualOptions: new SnackbarOptions { CornerRadius = new CornerRadius(10) });
+
+            await snackbar.Show();
+        });
+    }
 
     protected override void ResetLists()
     {

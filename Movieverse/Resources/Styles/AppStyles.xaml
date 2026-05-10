@@ -160,7 +160,7 @@
             Color="{StaticResource LightOnDarkBackground}"
             Size="{StaticResource size240}" /> 
         <FontImageSource x:Key="IconOptions"
-            Glyph="{x:Static f:FluentUI.re_order_dots_vertical_24_regular}"
+            Glyph="{x:Static f:FluentUI.more_vertical_24_regular}"
             FontFamily="{x:Static f:FluentUI.FontFamily}"
             Color="{StaticResource LightOnDarkBackground}"
             Size="{StaticResource size240}" />

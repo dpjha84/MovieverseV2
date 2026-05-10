@@ -4,7 +4,8 @@
     xmlns:behaviors="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:models1="clr-namespace:Movieverse.Models"
     xmlns:viewModels="clr-namespace:Movieverse.PageModels"
-    xmlns:customControls="clr-namespace:Movieverse.CustomControls">
+    xmlns:customControls="clr-namespace:Movieverse.CustomControls"
+    xmlns:helpers="clr-namespace:Movieverse.Helpers">
 
     <DataTemplate x:DataType="models1:WatchableVisualMedia" x:Key="SearchHistoryTemplate">
         <Border Margin="20,0,0,0" Padding="10" BackgroundColor="Transparent">
@@ -139,11 +140,11 @@
                    HorizontalTextAlignment="Center" />
 
             <!-- Tap whole card → GoToDetails -->
-            <!--<Grid.GestureRecognizers>
+            <Grid.GestureRecognizers>
                 <TapGestureRecognizer
     Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
     CommandParameter="{Binding .}" />
-            </Grid.GestureRecognizers>-->
+            </Grid.GestureRecognizers>
         </Grid>
     </DataTemplate>
 
@@ -231,13 +232,13 @@ CommandParameter="{Binding .}" />
                             WidthRequest="28"
                             Padding="0"
                             Margin="4"
-                            HorizontalOptions="Start"
+                            HorizontalOptions="End"
                             VerticalOptions="End"
                             StrokeThickness="0"
                             StrokeShape="RoundRectangle 14">
-                        <ImageButton Source="{StaticResource IconMore}"
+                        <ImageButton Source="{StaticResource IconOptions}"
                                      Padding="5"
-                                     Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MoviesViewModel}}, Path=ShowQuickActionsCommand}"
+                                     Command="{x:Static helpers:TemplateCommands.ShowQuickActionsCommand}"
                                      CommandParameter="{Binding .}" />
                     </Border>
                 </Grid>

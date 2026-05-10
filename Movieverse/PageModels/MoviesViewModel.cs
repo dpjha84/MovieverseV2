@@ -31,7 +31,26 @@ public partial class MoviesViewModel : BasePageModel
         : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
         _enrichmentService = enrichmentService;
+        //WeakReferenceMessenger.Default
+        //.Register<QuickActionsRequestedMessage>(this, (r, m) =>
+        //{
+        //    var vm = (MoviesViewModel)r;
+        //    vm.SelectedItem = m.Item;
+        //    vm.IsQuickActionsVisible = true;
+        //});
+        TemplateCommands.ShowQuickActionsCommand = new RelayCommand<WatchableVisualMedia>(item =>
+        {
+            Debug.WriteLine($"ShowQuickActionsCommand hit: {item?.Name}");
+            if (item == null) return;
+            SelectedItem = item;
+            IsQuickActionsVisible = true;
+        });
 
+        //TemplateCommands.WatchOnCommand = new AsyncRelayCommand<WatchableVisualMedia>(async item =>
+        //{
+        //    if (item == null || item.TopProviderId == 0) return;
+        //    await WatchProviderLauncher.LaunchAsync(item.TopProviderId, item.Name);
+        //});
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
             { PageType.NowPlayingMoviesPage.ToString(),      NowPlayingMovies     },
@@ -46,11 +65,31 @@ public partial class MoviesViewModel : BasePageModel
             { PageType.TopRated.ToString(),                  TopRated             },
         };
     }
+    //public override void NavigatedFrom()
+    //{
+    //    base.NavigatedFrom();
+    //    WeakReferenceMessenger.Default
+    //        .Unregister<QuickActionsRequestedMessage>(this);
+    //}
+    //public override void NavigatedTo()
+    //{
+    //    base.NavigatedTo();
+    //    if (!WeakReferenceMessenger.Default.IsRegistered<QuickActionsRequestedMessage>(this))
+    //    {
+    //        WeakReferenceMessenger.Default
+    //            .Register<QuickActionsRequestedMessage>(this, (r, m) =>
+    //            {
+    //                var vm = (MoviesViewModel)r;
+    //                vm.SelectedItem = m.Item;
+    //                vm.IsQuickActionsVisible = true;
+    //            });
+    //    }
+    //}
 
     // ── Collections ───────────────────────────────────────────────────────────
     public ObservableRangeCollection<WatchableVisualMedia> NowPlayingMovies { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> TrendingMovies { get; } = new();
-    public ObservableRangeCollection<WatchableVisualMedia> WatchableNow { get; } = new(); // NEW
+    //public ObservableRangeCollection<WatchableVisualMedia> WatchableNow { get; } = new(); // NEW
     public ObservableRangeCollection<WatchableVisualMedia> UpcomingMovies { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> PopularMovies { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> TopRatedMovies { get; } = new();
@@ -74,7 +113,7 @@ public partial class MoviesViewModel : BasePageModel
         _loadedSectionCount = 0;
         _allMediaLists.Clear();
         TrendingMovies.Clear();
-        WatchableNow.Clear();
+        //WatchableNow.Clear();
         NowPlayingMovies.Clear();
         UpcomingMovies.Clear();
         PopularMovies.Clear();
@@ -107,20 +146,6 @@ public partial class MoviesViewModel : BasePageModel
         // After 5s we proceed with whatever loaded — could be empty on bad network
         await Task.WhenAny(_tmdbService.Phase1Complete, Task.Delay(TimeSpan.FromSeconds(5)));
 
-        // ── Build section list — Phase 2 items are null for now ───────────────
-        // Index map:
-        //  0  = Trending
-        //  1  = Watchable Now (inserted after trending, populated after enrichment)
-        //  2  = Now Playing
-        //  3  = Upcoming
-        //  4  = Discover by Genre
-        //  5  = Netflix Originals
-        //  6  = Prime Originals
-        //  7  = Top Rated Movies
-        //  8  = Top Rated TV Shows
-        //  9  = Popular People
-        //  10 = Popular Movies
-        //  11 = Popular TV Shows
         _allMediaLists = new List<MediaList>
         {
             // Phase 1 — available immediately
@@ -128,7 +153,7 @@ public partial class MoviesViewModel : BasePageModel
 
             // Watchable Now — populated after enrichment runs (Phase 3)
             // Starts with null Items so it renders as empty and gets skipped
-            new() { Title = "Watchable Now",                                                     Container = WatchableNow,      Items = null },
+            //new() { Title = "Watchable Now",                                                     Container = WatchableNow,      Items = null },
 
             new() { Title = "Now playing movies", Page = nameof(PageType.NowPlayingMoviesPage), Container = NowPlayingMovies,  Items = _tmdbService.NowPlayingMovies, ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang },
 
@@ -157,11 +182,11 @@ public partial class MoviesViewModel : BasePageModel
             // Skip index 1 (Watchable Now) — populated later by enrichment
 
             // Now Playing (index 2)
-            MovieListsToDisplay.Add(_allMediaLists[2]);
-            if (_allMediaLists[2].Items?.Any() == true)
-                _allMediaLists[2].Container.AddRange(_allMediaLists[2].Items);
+            MovieListsToDisplay.Add(_allMediaLists[1]);
+            if (_allMediaLists[1].Items?.Any() == true)
+                _allMediaLists[1].Container.AddRange(_allMediaLists[1].Items);
 
-            _loadedSectionCount = 3; // 0, 1 (skipped), 2 all accounted for
+            _loadedSectionCount = 2; // 0, 1 (skipped), 2 all accounted for
         });
 
         // ── Wait for full TMDB init and StorageService ────────────────────────
@@ -198,15 +223,15 @@ public partial class MoviesViewModel : BasePageModel
         _enrichmentService.StampWatchlistState(NowPlayingMovies, MediaType.Movie);
 
         // ── Populate and render Phase 2 sections in batches ──────────────────
-        _allMediaLists[3].Items = _tmdbService.UpcomingMovies;
-        _allMediaLists[4].Items = _tmdbService.Genres;
-        _allMediaLists[5].Items = _tmdbService.NetflixOriginals;
-        _allMediaLists[6].Items = _tmdbService.AmazonOriginals;
-        _allMediaLists[7].Items = _tmdbService.TopRatedMovies;
-        _allMediaLists[8].Items = _tmdbService.TopRatedTvShows;
-        _allMediaLists[9].Items = _tmdbService.PopularPeople;
-        _allMediaLists[10].Items = _tmdbService.PopularMovies;
-        _allMediaLists[11].Items = _tmdbService.PopularTvShows;
+        _allMediaLists[2].Items = _tmdbService.UpcomingMovies;
+        _allMediaLists[3].Items = _tmdbService.Genres;
+        _allMediaLists[4].Items = _tmdbService.NetflixOriginals;
+        _allMediaLists[5].Items = _tmdbService.AmazonOriginals;
+        _allMediaLists[6].Items = _tmdbService.TopRatedMovies;
+        _allMediaLists[7].Items = _tmdbService.TopRatedTvShows;
+        _allMediaLists[8].Items = _tmdbService.PopularPeople;
+        _allMediaLists[9].Items = _tmdbService.PopularMovies;
+        _allMediaLists[10].Items = _tmdbService.PopularTvShows;
 
         // Stamp enrichment + watchlist state on Phase 2 items
         await _enrichmentService.StampFromCacheAsync(_tmdbService.PopularMovies);
@@ -231,11 +256,6 @@ public partial class MoviesViewModel : BasePageModel
             _loadedSectionCount += batch.Length;
             await Task.Delay(32); // ~2 frames at 60fps
         }
-
-        // ── Phase 3 — Background enrichment ──────────────────────────────────
-        // Runs after all sections are rendered so it doesn't compete with UI work.
-        // Enriches trending + now playing items with top provider.
-        // After enrichment, builds the Watchable Now section.
         _ = Task.Run(async () =>
         {
             // Small delay so the UI fully settles before background work starts
@@ -412,12 +432,12 @@ public partial class MoviesViewModel : BasePageModel
     /// Launches the streaming app for a watchable item directly from the main page.
     /// Bound to the Watch On button on TrendingMoviesTemplate and WatchableNowTemplate.
     /// </summary>
-    //[RelayCommand]
-    //private async Task WatchOn(WatchableVisualMedia item)
-    //{
-    //    if (item == null || item.TopProviderId == 0) return;
-    //    await WatchProviderLauncher.LaunchAsync(_tmdbService, item.TopProviderId, item.Id, item.Name, item.MediaType);
-    //}
+    [RelayCommand]
+    private async Task WatchOn(WatchableVisualMedia item)
+    {
+        if (item == null || item.TopProviderId == 0) return;
+        await WatchProviderLauncher.LaunchAsync(_tmdbService, item.TopProviderId, item.Id, item.Name, item.MediaType);
+    }
 
     // ── Other commands ────────────────────────────────────────────────────────
 

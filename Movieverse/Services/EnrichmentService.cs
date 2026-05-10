@@ -221,15 +221,6 @@ public class EnrichmentService
         }
     }
 
-    /// <summary>
-    /// Core enrichment logic for a single item.
-    ///
-    /// ── ADD NEW FIELDS HERE (step 4 of extension guide) ──────────────────
-    /// Fetch data from API and assign to item.MyNewField.
-    /// SnapshotEnrichmentFields() will pick it up automatically once you
-    /// add it there (step 3).
-    /// ─────────────────────────────────────────────────────────────────────
-    /// </summary>
     private async Task EnrichItemAsync(WatchableVisualMedia item, string region)
     {
         Debug.WriteLine($"Movieverse: EnrichItemAsync [{item.MediaType}:{item.Id}] region={region}");

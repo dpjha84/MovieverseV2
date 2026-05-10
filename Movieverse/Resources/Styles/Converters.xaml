@@ -4,8 +4,12 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:converters1="clr-namespace:Movieverse.Converters">
+    xmlns:converters="clr-namespace:Movieverse.Converters">
 
-    <converters1:StringNullOrEmptyBoolConverter x:Key="StringNullOrEmptyBoolConverter" />
-    <converters1:RatingToColorConverter x:Key="RatingToColorConverter" />
+    <converters:StringNullOrEmptyBoolConverter x:Key="StringNullOrEmptyBoolConverter" />
+    <converters:RatingToColorConverter x:Key="RatingToColorConverter" />
+    <converters:BoolToWatchlistIconConverter x:Key="BoolToWatchlistIconConverter" />
+    <converters:BoolToWatchlistLabelConverter x:Key="BoolToWatchlistLabelConverter" />
+    <converters:BoolToHistoryIconConverter x:Key="BoolToHistoryIconConverter" />
+    <converters:BoolToHistoryLabelConverter x:Key="BoolToHistoryLabelConverter" />
 </ResourceDictionary>
