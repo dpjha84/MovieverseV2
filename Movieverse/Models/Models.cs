@@ -1,4 +1,5 @@
-﻿using Plugin.Firebase.Firestore;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Plugin.Firebase.Firestore;
 
 namespace Movieverse.Models;
 
@@ -141,7 +142,9 @@ public enum MediaType
     Episode,
     Genre
 }
-public enum MediaListType { Default, Video, Episode, Review, Discover, FullScreen, People, TopRated, Trending }
+public enum MediaListType { Default, Video, Episode, Review, Discover, FullScreen, People, TopRated, Trending,
+    WatchNow
+}
 
 public class MediaList
 {
@@ -172,6 +175,7 @@ public class MediaList
         if (titleLower.Contains("full screen")) return MediaListType.FullScreen;
         if (titleLower.Contains("people") || titleLower.Contains("cast") || Tag == "People" ||
             titleLower.Contains("stars") || titleLower.Contains("crew")) return MediaListType.People;
+        if (titleLower.Contains("watch")) return MediaListType.WatchNow;
         if (titleLower.Contains("trending")) return MediaListType.Trending;
         if (titleLower.Contains("top rated")) return MediaListType.TopRated;
 
@@ -179,73 +183,198 @@ public class MediaList
     }
 }
 
-//public class IdentifiableMedia
+//public class WatchableVisualMedia
 //{
-//    public string IdString;
-
-//    public IdentifiableMedia()
-//    {
-//        IdString = Id.ToString();
-//    }
-
 //    [FirestoreProperty("id")]
-//    public virtual int Id { get; set; }
+//    public int Id { get; set; }
 
 //    [FirestoreDocumentId]
 //    public string FirestoreId { get; set; }
 
-//    public MediaType MediaType { get; set; }
-//}
-
-//public class VisualMedia : IdentifiableMedia
-//{
-
 //    [FirestoreProperty("name")]
 //    public string Name { get; set; }
 
+//    public MediaType MediaType { get; set; }
+
+//    [FirestoreProperty("mediaType")]
+//    public long MediaTypeInternal
+//    {
+//        get => (long)MediaType;
+//        set => MediaType = (MediaType)value;
+//    }
+
+//    [FirestoreProperty("extraInfo")]
 //    public string ExtraInfo { get; set; }
+
+//    [FirestoreProperty("image")]
 //    public string Image { get; set; }
+
+//    [FirestoreProperty("backdrop")]
 //    public string Backdrop { get; set; }
+
+//    [FirestoreProperty("tmdbRating")]
+//    public string TmdbRating { get; set; }
+
+//    public int SeasonNumber { get; set; }
+//    public int EpisodeNumber { get; set; }
+//    public int SeriesId { get; set; }
+//    public string SeriesName { get; set; }
+
+//    // ── Enrichment fields — not persisted to Firestore, populated by EnrichmentService ──
+
+//    /// <summary>
+//    /// Top flat-rate/subscription provider name for the user's region.
+//    /// e.g. "Netflix", "Prime Video". Null if not available on any platform.
+//    /// </summary>
+//    public string TopProviderName { get; set; }
+
+//    /// <summary>
+//    /// Full URL to the top provider's logo image (w92 size).
+//    /// e.g. "https://image.tmdb.org/t/p/w92/abc123.jpg"
+//    /// </summary>
+//    public string TopProviderLogo { get; set; }
+
+//    /// <summary>
+//    /// TMDB provider ID of the top provider. Used by WatchProviderLauncher.
+//    /// </summary>
+//    public int TopProviderId { get; set; }
+
+//    /// <summary>
+//    /// True when TopProviderName is set — used for XAML IsVisible binding
+//    /// without a converter.
+//    /// </summary>
+//    public bool IsWatchable => !string.IsNullOrEmpty(TopProviderName);
+
+//    /// <summary>
+//    /// Whether this item is in the user's watchlist.
+//    /// Populated from StorageService.GetWatchlistIds() on home page load.
+//    /// </summary>
+//    public bool IsOnWatchlist { get; set; }
+
+//    /// <summary>
+//    /// Whether this item is in the user's watch history.
+//    /// Populated from StorageService.GetHistoryIds() on home page load.
+//    /// </summary>
+//    public bool IsOnHistory { get; set; }
 //}
-
-public class WatchableVisualMedia
+public class EnrichedMediaData
 {
-    [FirestoreProperty("id")]
-    public int Id { get; set; }
+    // ── Watch provider fields ─────────────────────────────────────────────────
+    public int TopProviderId { get; set; }
+    public string TopProviderName { get; set; }
+    public string TopProviderLogo { get; set; }
 
-    [FirestoreDocumentId]
-    public string FirestoreId { get; set; }
+    // ── Add future fields here, e.g: ─────────────────────────────────────────
+    // public string ImdbRating    { get; set; }
+    // public string ImdbId        { get; set; }
+    // public string Certification { get; set; }  // e.g. "U/A", "18+"
+    // public int    Runtime       { get; set; }
 
-    [FirestoreProperty("name")]
-    public string Name { get; set; }
-
-    //[FirestoreIgnore] // Tell Firestore NOT to map this directly
-    public MediaType MediaType { get; set; }
-
-    // 2. This is what Firestore reads/writes
-    [FirestoreProperty("mediaType")]
-    public long MediaTypeInternal
+    /// <summary>
+    /// Applies all enrichment fields to a WatchableVisualMedia item.
+    ///
+    /// This is the single method to update when adding new fields.
+    /// Both StampFromCacheAsync (disk → live object on startup) and
+    /// EnrichItemAsync (API → live object after background enrichment)
+    /// call this — neither method needs to change when you add a field.
+    /// </summary>
+    public void ApplyTo(WatchableVisualMedia item)
     {
-        get => (long)MediaType;
-        set => MediaType = (MediaType)value; // Manually cast the Long back to Enum
+        if (item == null) return;
+
+        item.TopProviderId = TopProviderId;
+        item.TopProviderName = TopProviderName;
+        item.TopProviderLogo = TopProviderLogo;
+
+        // Add new fields here when you extend EnrichedMediaData:
+        // item.ImdbRating    = ImdbRating;
+        // item.Certification = Certification;
     }
 
-    [FirestoreProperty("extraInfo")]
-    public string ExtraInfo { get; set; }
+    /// <summary>
+    /// Creates an EnrichedMediaData from a WatchableVisualMedia item.
+    /// Used in EnrichItemAsync to snapshot the enriched state for persistence.
+    /// Update this when you add new fields to keep it in sync with ApplyTo.
+    /// </summary>
+    //public static EnrichedMediaData FromItem(WatchableVisualMedia item)
+    //{
+    //    return new EnrichedMediaData
+    //    {
+    //        TopProviderId = item.TopProviderId,
+    //        TopProviderName = item.TopProviderName,
+    //        TopProviderLogo = item.TopProviderLogo,
 
-    [FirestoreProperty("image")]
+    //        // Add new fields here when you extend EnrichedMediaData:
+    //        // ImdbRating    = item.ImdbRating,
+    //        // Certification = item.Certification,
+    //    };
+    //}
+    public static WatchableVisualMedia FromItem(WatchableVisualMedia item)
+    {
+        item.TopProviderId = item.TopProviderId;
+        item.TopProviderName = item.TopProviderName;
+        item.TopProviderLogo = item.TopProviderLogo;
+        return item;
+    }
+}
+
+public partial class WatchableVisualMedia : ObservableObject
+{
+    public int Id { get; set; }
+
+    public string Name { get; set; }
+
     public string Image { get; set; }
-    [FirestoreProperty("backdrop")]
+
     public string Backdrop { get; set; }
 
-    [FirestoreProperty("tmdbRating")]
-    public string TmdbRating { get; set; }
-    //public bool ContainsTrailer { get; set; }
+    public int TmdbId { get; set; }
+    public string Title { get; set; }
+    public string PosterPath { get; set; }
+    public string ImdbId { get; set; }
+
+    [ObservableProperty]
+    private string _imdbRating;
+
+    [ObservableProperty]
+    private bool _isWatchable;
+
+    [ObservableProperty]
+    private int _topProviderId;
+
+    [ObservableProperty]
+    private string _topProviderLogo;
+
+    [ObservableProperty]
+    private string _topProviderName;
+
+    [ObservableProperty]
+    private string _providerDeepLink;
+
+    [ObservableProperty]
+    private DateTime _lastEnriched;
+
+    [ObservableProperty]
+    private bool _isOnWatchlist;
+
+    [ObservableProperty]
+    private bool _isOnHistory;
+
+    public bool IsExpired => DateTime.Now - LastEnriched > TimeSpan.FromHours(48);
+    public string WatchlistActionText => IsOnWatchlist ? "Remove from Watchlist" : "Add to Watchlist";
+
+    public MediaType MediaType { get; internal set; }
+
     public int SeasonNumber { get; set; }
     public int EpisodeNumber { get; set; }
     public int SeriesId { get; set; }
     public string SeriesName { get; set; }
-    //public string SeriesBackdrop { get; set; }
+    public string ExtraInfo { get; set; }
+    public string TmdbRating { get; set; }
+
+    internal void ApplyTo(WatchableVisualMedia item)
+    {
+    }
 }
 
 public class SeriesDetailPageMedia : WatchableVisualMedia

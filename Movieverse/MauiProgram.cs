@@ -158,6 +158,7 @@ namespace Movieverse
             });
             //builder.Services.AddTransient<TmdbDateFixHandler>();
             builder.Services.AddSingleton<TmdbService>();
+            builder.Services.AddSingleton<EnrichmentService>();            
             builder.Services.AddTransient<TmdbRetryHandler>();
 
             // Pages + ViewModels

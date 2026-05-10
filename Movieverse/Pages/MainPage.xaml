@@ -24,7 +24,8 @@
                                                TopRatedListTemplate="{StaticResource TopRatedListRow}"
                                                TrendingMoviesTemplate="{StaticResource TrendingListRow}"
                                                VideoTemplate="{StaticResource VideoListRow}"
-                                               DiscoverTemplate="{StaticResource DiscoverIemsRow}" />
+                                               DiscoverTemplate="{StaticResource DiscoverIemsRow}"
+                                               WatchNowTemplate="{StaticResource WatchableNowListRow}"/>
     </pages:BasePage.Resources>
 
     <Grid>

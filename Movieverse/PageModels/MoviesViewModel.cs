@@ -1,22 +1,37 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using Movieverse.Helpers;
 using Movieverse.Models;
+using Movieverse.Services;
+using System.Diagnostics;
 
 namespace Movieverse.PageModels;
 
 public partial class MoviesViewModel : BasePageModel
 {
+    private readonly EnrichmentService _enrichmentService;
+
     [ObservableProperty] private bool _isEmpty = false;
     [ObservableProperty] private string _emptyMessage = "";
+
+    // The item currently shown in the 3-dot bottom sheet
+    [ObservableProperty] private WatchableVisualMedia _selectedItem;
+    [ObservableProperty] private bool _isQuickActionsVisible = false;
 
     public MoviesViewModel(
         TmdbService tmdbService,
         IConnectivity connectivity,
         OClient oClient,
         StorageService storageService,
-        ISettingsService settingsService)
+        ISettingsService settingsService,
+        EnrichmentService enrichmentService)
         : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
+        _enrichmentService = enrichmentService;
+
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
             { PageType.NowPlayingMoviesPage.ToString(),      NowPlayingMovies     },
@@ -32,9 +47,10 @@ public partial class MoviesViewModel : BasePageModel
         };
     }
 
-    // ── Collections ───────────────────────────────────────────────────────
+    // ── Collections ───────────────────────────────────────────────────────────
     public ObservableRangeCollection<WatchableVisualMedia> NowPlayingMovies { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> TrendingMovies { get; } = new();
+    public ObservableRangeCollection<WatchableVisualMedia> WatchableNow { get; } = new(); // NEW
     public ObservableRangeCollection<WatchableVisualMedia> UpcomingMovies { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> PopularMovies { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> TopRatedMovies { get; } = new();
@@ -46,18 +62,19 @@ public partial class MoviesViewModel : BasePageModel
     public ObservableRangeCollection<WatchableVisualMedia> TopRated { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> DiscoverItems { get; } = new();
 
-    // ── Incremental loading state ──────────────────────────────────────────
+    // ── Section list state ────────────────────────────────────────────────────
     private List<MediaList> _allMediaLists = new();
     private int _loadedSectionCount = 0;
     private const int SectionsPerBatch = 3;
 
-    // ── ResetLists ────────────────────────────────────────────────────────
+    // ── ResetLists ────────────────────────────────────────────────────────────
     protected override void ResetLists()
     {
         base.ResetLists();
         _loadedSectionCount = 0;
         _allMediaLists.Clear();
         TrendingMovies.Clear();
+        WatchableNow.Clear();
         NowPlayingMovies.Clear();
         UpcomingMovies.Clear();
         PopularMovies.Clear();
@@ -70,26 +87,90 @@ public partial class MoviesViewModel : BasePageModel
         DiscoverItems.Clear();
     }
 
-    // ── LoadData ──────────────────────────────────────────────────────────
+    // ── LoadData ──────────────────────────────────────────────────────────────
     protected override async Task LoadData(bool isForceRefresh = false)
     {
         var reg = _settingsService.Region;
         var lang = _settingsService.Language;
 
         ResetLists();
+        IsEmpty = false;
 
-        // Start full init in background — don't await yet
+        // Start full TMDB init — fire and forget, we await Phase1 separately
         var initTask = _tmdbService.Init(isForceRefresh);
 
-        // Await only Phase 1 (Trending + NowPlaying) — renders first 2 sections fast.
-        // Phase1Complete is guaranteed to resolve within 10s due to per-request timeout,
-        // and always resolves even if InternalInitAsync throws.
-        await _tmdbService.Phase1Complete;
-        await Task.Delay(2000);
-        // FIX: If Phase 1 came back empty (total network failure / timeout),
-        // show empty state and let user pull-to-refresh rather than showing
-        // a blank page with no feedback.
-        if (!_tmdbService.TrendingMovies.Any() && !_tmdbService.NowPlayingMovies.Any())
+        // Also ensure StorageService is ready so we can stamp watchlist state
+        // This is fast (in-memory after first Init) and runs in parallel with TMDB
+        var storageTask = _storageService.Init();
+
+        // Wait max 5 seconds for Phase 1 (Trending + NowPlaying)
+        // After 5s we proceed with whatever loaded — could be empty on bad network
+        await Task.WhenAny(_tmdbService.Phase1Complete, Task.Delay(TimeSpan.FromSeconds(5)));
+
+        // ── Build section list — Phase 2 items are null for now ───────────────
+        // Index map:
+        //  0  = Trending
+        //  1  = Watchable Now (inserted after trending, populated after enrichment)
+        //  2  = Now Playing
+        //  3  = Upcoming
+        //  4  = Discover by Genre
+        //  5  = Netflix Originals
+        //  6  = Prime Originals
+        //  7  = Top Rated Movies
+        //  8  = Top Rated TV Shows
+        //  9  = Popular People
+        //  10 = Popular Movies
+        //  11 = Popular TV Shows
+        _allMediaLists = new List<MediaList>
+        {
+            // Phase 1 — available immediately
+            new() { Title = "Trending movies",    Page = nameof(PageType.TrendingMoviesPage),   Container = TrendingMovies,    Items = _tmdbService.TrendingMovies   },
+
+            // Watchable Now — populated after enrichment runs (Phase 3)
+            // Starts with null Items so it renders as empty and gets skipped
+            new() { Title = "Watchable Now",                                                     Container = WatchableNow,      Items = null },
+
+            new() { Title = "Now playing movies", Page = nameof(PageType.NowPlayingMoviesPage), Container = NowPlayingMovies,  Items = _tmdbService.NowPlayingMovies, ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang },
+
+            // Phase 2 — populated after initTask completes
+            new() { Title = "Upcoming movies",    Page = nameof(PageType.UpcomingMoviesPage),       Container = UpcomingMovies,       Items = null, ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang },
+            new() { Title = "Discover by Genre",                                                     Container = DiscoverItems,        Items = null },
+            new() { Title = "Netflix originals",  Page = nameof(PageType.NetflixOriginalsPage),      Container = NetflixOriginals,     Items = null, ExtraInfo1 = lang },
+            new() { Title = "Prime Originals",    Page = nameof(PageType.AmazonPrimeOriginalsPage),  Container = AmazonPrimeOriginals, Items = null, ExtraInfo1 = lang },
+            new() { Title = "Top rated movies",   Page = nameof(PageType.TopRatedMoviesPage),        Container = TopRatedMovies,       Items = null },
+            new() { Title = "Top rated TV shows", Page = nameof(PageType.TopRated),                  Container = TopRated,             Items = null },
+            new() { Title = "Popular people",     Page = nameof(PageType.PopularPersonsPage),        Container = PopularPersons,       Items = null },
+            new() { Title = "Popular movies",     Page = nameof(PageType.PopularMoviesPage),          Container = PopularMovies,        Items = null },
+            new() { Title = "Popular TV shows",   Page = nameof(PageType.Popular),                   Container = Popular,              Items = null, ExtraInfo1 = lang },
+        };
+
+        // ── Render Phase 1 immediately ────────────────────────────────────────
+        // Trending renders now. Watchable Now is skipped (Items null).
+        // Now Playing renders if Phase 1 completed in time.
+        await MainThread.InvokeOnMainThreadAsync(() =>
+        {
+            // Trending (index 0)
+            MovieListsToDisplay.Add(_allMediaLists[0]);
+            if (_allMediaLists[0].Items?.Any() == true)
+                _allMediaLists[0].Container.AddRange(_allMediaLists[0].Items);
+
+            // Skip index 1 (Watchable Now) — populated later by enrichment
+
+            // Now Playing (index 2)
+            MovieListsToDisplay.Add(_allMediaLists[2]);
+            if (_allMediaLists[2].Items?.Any() == true)
+                _allMediaLists[2].Container.AddRange(_allMediaLists[2].Items);
+
+            _loadedSectionCount = 3; // 0, 1 (skipped), 2 all accounted for
+        });
+
+        // ── Wait for full TMDB init and StorageService ────────────────────────
+        await Task.WhenAll(initTask, storageTask);
+
+        // ── Total failure check ───────────────────────────────────────────────
+        if (!_tmdbService.TrendingMovies.Any()
+            && !_tmdbService.NowPlayingMovies.Any()
+            && !_tmdbService.PopularMovies.Any())
         {
             IsEmpty = true;
             EmptyMessage = _connectivity.NetworkAccess != NetworkAccess.Internet
@@ -98,56 +179,42 @@ public partial class MoviesViewModel : BasePageModel
             return;
         }
 
-        // Clear empty state when data loads
-        IsEmpty = false;
-
-        // Build full section list — Phase 1 items populated, Phase 2 items null for now
-        _allMediaLists = new List<MediaList>
-        {
-            // ── Phase 1 — available immediately ──────────────────────────────
-            new() { Title = "Trending movies",    Page = nameof(PageType.TrendingMoviesPage),    Container = TrendingMovies,   Items = _tmdbService.TrendingMovies   },
-            new() { Title = "Now playing movies", Page = nameof(PageType.NowPlayingMoviesPage),  Container = NowPlayingMovies, Items = _tmdbService.NowPlayingMovies, ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang },
-
-            // ── Phase 2 — items populated after initTask completes ───────────
-            new() { Title = "Upcoming movies",    Page = nameof(PageType.UpcomingMoviesPage),       Container = UpcomingMovies,       Items = null, ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang },
-            new() { Title = "Discover by Genre",                                                     Container = DiscoverItems,        Items = null },
-            new() { Title = "Netflix originals",  Page = nameof(PageType.NetflixOriginalsPage),      Container = NetflixOriginals,     Items = null, ExtraInfo1 = lang },
-            new() { Title = "Prime Originals",    Page = nameof(PageType.AmazonPrimeOriginalsPage),  Container = AmazonPrimeOriginals, Items = null, ExtraInfo1 = lang },
-            new() { Title = "Top rated movies",   Page = nameof(PageType.TopRatedMoviesPage),        Container = TopRatedMovies,       Items = null },
-            new() { Title = "Top rated TV shows", Page = nameof(PageType.TopRated),                  Container = TopRated,             Items = null },
-            new() { Title = "Popular people",     Page = nameof(PageType.PopularPersonsPage),        Container = PopularPersons,       Items = null },
-            new() { Title = "Popular movies",     Page = nameof(PageType.PopularMoviesPage),         Container = PopularMovies,        Items = null },
-            new() { Title = "Popular TV shows",   Page = nameof(PageType.Popular),                   Container = Popular,              Items = null, ExtraInfo1 = lang },
-        };
-
-        // Render Phase 1 sections immediately on main thread
+        // ── Update Phase 1 containers if they were empty when rendered ────────
         await MainThread.InvokeOnMainThreadAsync(() =>
         {
-            MovieListsToDisplay.Add(_allMediaLists[0]);
-            _allMediaLists[0].Container.AddRange(_allMediaLists[0].Items);
-
-            MovieListsToDisplay.Add(_allMediaLists[1]);
-            _allMediaLists[1].Container.AddRange(_allMediaLists[1].Items);
-
-            _loadedSectionCount = 2;
+            if (!TrendingMovies.Any() && _tmdbService.TrendingMovies.Any())
+                TrendingMovies.AddRange(_tmdbService.TrendingMovies);
+            if (!NowPlayingMovies.Any() && _tmdbService.NowPlayingMovies.Any())
+                NowPlayingMovies.AddRange(_tmdbService.NowPlayingMovies);
         });
 
-        // Wait for full init to complete
-        await initTask;
+        // ── Stamp enrichment + watchlist state on Phase 1 items ──────────────
+        // StampFromCacheAsync reads persisted provider data from disk cache —
+        // on second launch this makes provider badges appear instantly with no API calls.
+        // StampWatchlistState uses in-memory HashSet — O(1) per item, no I/O.
+        await _enrichmentService.StampFromCacheAsync(TrendingMovies);
+        await _enrichmentService.StampFromCacheAsync(NowPlayingMovies);
+        _enrichmentService.StampWatchlistState(TrendingMovies, MediaType.Movie);
+        _enrichmentService.StampWatchlistState(NowPlayingMovies, MediaType.Movie);
 
-        // Populate Phase 2 items now that all data is available
-        _allMediaLists[2].Items = _tmdbService.UpcomingMovies;
-        _allMediaLists[3].Items = _tmdbService.Genres;
-        _allMediaLists[4].Items = _tmdbService.NetflixOriginals;
-        _allMediaLists[5].Items = _tmdbService.AmazonOriginals;
-        _allMediaLists[6].Items = _tmdbService.TopRatedMovies;
-        _allMediaLists[7].Items = _tmdbService.TopRatedTvShows;
-        _allMediaLists[8].Items = _tmdbService.PopularPeople;
-        _allMediaLists[9].Items = _tmdbService.PopularMovies;
-        _allMediaLists[10].Items = _tmdbService.PopularTvShows;
+        // ── Populate and render Phase 2 sections in batches ──────────────────
+        _allMediaLists[3].Items = _tmdbService.UpcomingMovies;
+        _allMediaLists[4].Items = _tmdbService.Genres;
+        _allMediaLists[5].Items = _tmdbService.NetflixOriginals;
+        _allMediaLists[6].Items = _tmdbService.AmazonOriginals;
+        _allMediaLists[7].Items = _tmdbService.TopRatedMovies;
+        _allMediaLists[8].Items = _tmdbService.TopRatedTvShows;
+        _allMediaLists[9].Items = _tmdbService.PopularPeople;
+        _allMediaLists[10].Items = _tmdbService.PopularMovies;
+        _allMediaLists[11].Items = _tmdbService.PopularTvShows;
 
-        // Load remaining sections in batches — 3 at a time with 32ms breathing room
-        // so the UI has time to render each batch before the next arrives.
+        // Stamp enrichment + watchlist state on Phase 2 items
+        await _enrichmentService.StampFromCacheAsync(_tmdbService.PopularMovies);
+        await _enrichmentService.StampFromCacheAsync(_tmdbService.TopRatedMovies);
+        _enrichmentService.StampWatchlistState(_tmdbService.PopularMovies, MediaType.Movie);
+        _enrichmentService.StampWatchlistState(_tmdbService.TopRatedMovies, MediaType.Movie);
+
+        // Render Phase 2 sections in batches (skip index 0, 1, 2 — already rendered)
         var remaining = _allMediaLists.Skip(_loadedSectionCount).ToList();
 
         foreach (var batch in remaining.Chunk(SectionsPerBatch))
@@ -161,29 +228,199 @@ public partial class MoviesViewModel : BasePageModel
                         section.Container.AddRange(section.Items);
                 }
             });
-
             _loadedSectionCount += batch.Length;
-
-            // ~2 frames at 60fps — gives UI time to render each batch
-            await Task.Delay(32);
+            await Task.Delay(32); // ~2 frames at 60fps
         }
 
-        // Fire prefetch as background work — never await this.
-        // Warms the cache for the most likely-to-be-tapped items so
-        // detail page navigation is instant on first tap.
+        // ── Phase 3 — Background enrichment ──────────────────────────────────
+        // Runs after all sections are rendered so it doesn't compete with UI work.
+        // Enriches trending + now playing items with top provider.
+        // After enrichment, builds the Watchable Now section.
         _ = Task.Run(async () =>
         {
-            await Task.Delay(1500); // wait for UI to fully settle first
+            // Small delay so the UI fully settles before background work starts
+            await Task.Delay(1500);
+
+            // Enqueue top items for provider enrichment
+            var itemsToEnrich = _tmdbService.TrendingMovies.Take(10)
+                .Concat(_tmdbService.NowPlayingMovies.Take(8))
+                .Concat(_tmdbService.PopularMovies.Take(5))
+                .ToList();
+
+            _enrichmentService.Enqueue(itemsToEnrich);
+
+            // Also prefetch detail cache for top trending items
             await _tmdbService.PrefetchAsync(
-                _tmdbService.TrendingMovies.Take(5)
-                .Concat(_tmdbService.NowPlayingMovies.Take(3))
-                .Concat(_tmdbService.PopularMovies.Take(3)));
+                _tmdbService.TrendingMovies.Take(8)
+                .Concat(_tmdbService.NowPlayingMovies.Take(10))
+                .Concat(_tmdbService.UpcomingMovies.Take(10))
+                .Concat(_tmdbService.TopRatedMovies.Take(10))
+                .Concat(_tmdbService.TopRatedTvShows.Take(10))
+                .Concat(_tmdbService.NetflixOriginals.Take(10))
+                .Concat(_tmdbService.AmazonOriginals.Take(10))
+                .Concat(_tmdbService.PopularPeople.Take(10))
+                .Concat(_tmdbService.PopularMovies.Take(10))
+                .Concat(_tmdbService.PopularTvShows.Take(10))
+                );
+
+            // Wait for enrichment to finish (max 30 seconds)
+            // then build Watchable Now from enriched items
+            //var timeout = Task.Delay(TimeSpan.FromSeconds(30));
+            // Poll every 2 seconds to check if enriched items are available
+            //while (!timeout.IsCompleted)
+            //{
+            //    await Task.Delay(2000);
+
+            //    var watchable = itemsToEnrich
+            //        .Where(x => x.IsWatchable)
+            //        .Take(12)
+            //        .ToList();
+
+            //    if (watchable.Count >= 3) // Only show section if we have meaningful data
+            //    {
+            //        await MainThread.InvokeOnMainThreadAsync(() =>
+            //        {
+            //            // Update the Watchable Now collection
+            //            WatchableNow.Clear();
+            //            WatchableNow.AddRange(watchable);
+
+            //            // Insert Watchable Now section into display list if not already there
+            //            var watchableSection = _allMediaLists[1];
+            //            if (!MovieListsToDisplay.Contains(watchableSection))
+            //            {
+            //                // Insert after Trending (index 1 in display list)
+            //                var trendingIndex = MovieListsToDisplay.IndexOf(_allMediaLists[0]);
+            //                if (trendingIndex >= 0 && trendingIndex + 1 <= MovieListsToDisplay.Count)
+            //                    MovieListsToDisplay.Insert(trendingIndex + 1, watchableSection);
+            //                else
+            //                    MovieListsToDisplay.Add(watchableSection);
+            //            }
+            //        });
+            //        break; // Got enough watchable items — stop polling
+            //    }
+
+            //    if (timeout.IsCompleted) break;
+            //}
         });
     }
 
-    // ── Commands ──────────────────────────────────────────────────────────
+    // ── Quick Actions (3-dot menu) ────────────────────────────────────────────
 
-    // LoadMore is a no-op — batching in LoadData handles everything automatically
+    /// <summary>
+    /// Shows the 3-dot bottom sheet for a movie card.
+    /// Bound to the ⋮ button on TrendingMoviesTemplate and MovieListTemplate.
+    /// </summary>
+    [RelayCommand]
+    private void ShowQuickActions(WatchableVisualMedia item)
+    {
+        if (item == null) return;
+        SelectedItem = item;
+        IsQuickActionsVisible = true;
+    }
+
+    [RelayCommand]
+    private void DismissQuickActions()
+    {
+        IsQuickActionsVisible = false;
+        SelectedItem = null;
+    }
+
+    /// <summary>
+    /// Toggles watchlist state for the selected item from the 3-dot menu.
+    /// Updates in-memory state immediately so UI reflects change without reload.
+    /// </summary>
+    [RelayCommand]
+    private async Task QuickToggleWatchlist()
+    {
+        if (SelectedItem == null) return;
+
+        var item = SelectedItem;
+        var collection = item.MediaType == MediaType.Tv
+            ? StorageService.WatchlistSeries
+            : StorageService.WatchlistMovie;
+
+        try
+        {
+            if (item.IsOnWatchlist)
+            {
+                await _storageService.RemoveFromStorage(collection, item);
+                _enrichmentService.UpdateWatchlistState(item, isOnWatchlist: false);
+                ShowSnackbar($"'{item.Name}' removed from watchlist");
+            }
+            else
+            {
+                await _storageService.AddToStorage(collection, item);
+                _enrichmentService.UpdateWatchlistState(item, isOnWatchlist: true);
+                ShowSnackbar($"'{item.Name}' added to watchlist");
+            }
+
+            _settingsService.LastDataChangedTime = DateTime.Now;
+            WeakReferenceMessenger.Default.Send(new WatchlistChangedMessage(item.MediaType));
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"QuickToggleWatchlist error: {ex.Message}");
+        }
+        finally
+        {
+            IsQuickActionsVisible = false;
+        }
+    }
+
+    /// <summary>
+    /// Toggles history state for the selected item from the 3-dot menu.
+    /// </summary>
+    [RelayCommand]
+    private async Task QuickToggleHistory()
+    {
+        if (SelectedItem == null) return;
+
+        var item = SelectedItem;
+        var collection = item.MediaType == MediaType.Tv
+            ? StorageService.HistorySeries
+            : StorageService.HistoryMovie;
+
+        try
+        {
+            if (item.IsOnHistory)
+            {
+                await _storageService.RemoveFromStorage(collection, item);
+                _enrichmentService.UpdateHistoryState(item, isOnHistory: false);
+                ShowSnackbar($"'{item.Name}' removed from history");
+            }
+            else
+            {
+                await _storageService.AddToStorage(collection, item);
+                _enrichmentService.UpdateHistoryState(item, isOnHistory: true);
+                ShowSnackbar($"'{item.Name}' added to history");
+            }
+
+            _settingsService.LastDataChangedTime = DateTime.Now;
+            WeakReferenceMessenger.Default.Send(new HistoryChangedMessage(item.MediaType));
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"QuickToggleHistory error: {ex.Message}");
+        }
+        finally
+        {
+            IsQuickActionsVisible = false;
+        }
+    }
+
+    /// <summary>
+    /// Launches the streaming app for a watchable item directly from the main page.
+    /// Bound to the Watch On button on TrendingMoviesTemplate and WatchableNowTemplate.
+    /// </summary>
+    //[RelayCommand]
+    //private async Task WatchOn(WatchableVisualMedia item)
+    //{
+    //    if (item == null || item.TopProviderId == 0) return;
+    //    await WatchProviderLauncher.LaunchAsync(_tmdbService, item.TopProviderId, item.Id, item.Name, item.MediaType);
+    //}
+
+    // ── Other commands ────────────────────────────────────────────────────────
+
     [RelayCommand]
     private Task LoadMore() => Task.CompletedTask;
 
@@ -191,5 +428,22 @@ public partial class MoviesViewModel : BasePageModel
     private async Task Search()
     {
         await Shell.Current.GoToAsync(nameof(SearchPage));
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    private void ShowSnackbar(string message)
+    {
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            var snackbar = Snackbar.Make(
+                message,
+                actionButtonText: "VIEW",
+                action: () => { (Application.Current.MainPage as AppShell)?.SwitchtoTab(1); },
+                duration: TimeSpan.FromSeconds(3),
+                visualOptions: new SnackbarOptions { CornerRadius = new CornerRadius(10) });
+
+            await snackbar.Show();
+        });
     }
 }

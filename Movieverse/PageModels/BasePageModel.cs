@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Movieverse.Helpers;
 using Movieverse.Models;
 using System.Diagnostics;
 
@@ -329,6 +330,13 @@ public abstract partial class BasePageModel : ObservableObject
             SentryHelper.Send(() => SentrySdk.CaptureException(ex));
             await Shell.Current.DisplayAlertAsync("Error", "Could not open the image", "OK");
         }
+    }
+
+    [RelayCommand]
+    private async Task WatchOn(WatchableVisualMedia item)
+    {
+        if (item == null || item.TopProviderId == 0) return;
+        await WatchProviderLauncher.LaunchAsync(_tmdbService, item.TopProviderId, item.Id, item.Name, item.MediaType);
     }
 
     // Helper to hide keyboard across platforms

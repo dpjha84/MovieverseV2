@@ -40,6 +40,7 @@ public class DefaultDataTemplateSelector : DataTemplateSelector
     public DataTemplate DiscoverTemplate { get; set; }
     public DataTemplate SeasonEpisodeTemplate { get; set; }
     public DataTemplate ReviewsTemplate { get; set; }
+    public DataTemplate WatchNowTemplate { get; set; }
 
     protected override DataTemplate OnSelectTemplate(object item, BindableObject container)
     {
@@ -54,6 +55,7 @@ public class DefaultDataTemplateSelector : DataTemplateSelector
             MediaListType.Episode => SeasonEpisodeTemplate,
             MediaListType.Review => ReviewsTemplate,
             MediaListType.Discover => DiscoverTemplate,
+            MediaListType.WatchNow => WatchNowTemplate,
             MediaListType.FullScreen => PeopleFullScreenListTemplate,
             MediaListType.People => PeopleListTemplate,
             MediaListType.Trending => TrendingMoviesTemplate,

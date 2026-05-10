@@ -52,6 +52,13 @@ public class CacheRepo
     private readonly Lazy<Cache<SeriesDetailPageMedia>> _seriesDetails;
     private readonly Lazy<Cache<Person>> _personDetails;
 
+    // Stores enrichment fields (provider, future fields) per media item.
+    // Uses WatchableVisualMedia directly — no separate EnrichedMediaData class needed.
+    // Only enrichment fields (TopProvider*, IsWatchable etc.) are meaningful here;
+    // other fields like Name/Image are ignored when stamping back to live objects.
+    // 7-day expiry — provider availability changes slowly.
+    private readonly Lazy<Cache<WatchableVisualMedia>> _enrichedMedia;
+
     public CacheRepo(ILocalCache localCache)
     {
         _localCache = localCache;
@@ -75,9 +82,10 @@ public class CacheRepo
         _seriesSummary = new(() => new Cache<SeriesDetailPageMedia>(_localCache, "SeriesSummaryData"));
         _seriesDetails = new(() => new Cache<SeriesDetailPageMedia>(_localCache, "SeriesDetailData"));
         _personDetails = new(() => new Cache<Person>(_localCache, "PersonDetailsData"));
+        _enrichedMedia = new(() => new Cache<WatchableVisualMedia>(_localCache, "EnrichedMediaData", expiryHours: 168));
     }
 
-    // Public accessors
+    // ── Public accessors ──────────────────────────────────────────────────────
     public Cache<IEnumerable<WatchableVisualMedia>> SimilarMovies => _similarMovies.Value;
     public Cache<IEnumerable<WatchableVisualMedia>> SimilarSeries => _similarSeries.Value;
     public Cache<List<WatchableVisualMedia>> Default => _default.Value;
@@ -99,9 +107,17 @@ public class CacheRepo
     public Cache<Person> PersonDetails => _personDetails.Value;
 
     /// <summary>
-    /// Clears only the home-page data caches (Default, HomePage, SeriesPage).
-    /// Call this when the user triggers a manual refresh — no need to wipe
-    /// movie/person detail caches which are still valid.
+    /// Enrichment cache — stores a WatchableVisualMedia snapshot per media item
+    /// containing only the enrichment fields (TopProvider*, future fields).
+    /// 7-day expiry since provider availability changes slowly.
+    /// </summary>
+    public Cache<WatchableVisualMedia> EnrichedMedia => _enrichedMedia.Value;
+
+    // ── Cache clear helpers ───────────────────────────────────────────────────
+
+    /// <summary>
+    /// Clears home-page list caches on manual refresh.
+    /// Does NOT clear EnrichedMedia — provider data is still valid after refresh.
     /// </summary>
     public async Task ClearHomePageCachesAsync()
     {
@@ -113,12 +129,11 @@ public class CacheRepo
     }
 
     /// <summary>
-    /// Clears every cache. Use only on logout or settings change (region/language).
+    /// Clears every cache. Use on logout or region/language settings change.
+    /// Includes EnrichedMedia since region change invalidates provider data.
     /// </summary>
     public async Task ClearAllAsync()
     {
-        // Only clear Lazy values that have already been created — no point
-        // initializing a cache just to immediately clear it.
         var tasks = new List<Task>();
 
         if (_similarMovies.IsValueCreated) tasks.Add(_similarMovies.Value.ClearAsync());
@@ -140,6 +155,7 @@ public class CacheRepo
         if (_seriesSummary.IsValueCreated) tasks.Add(_seriesSummary.Value.ClearAsync());
         if (_seriesDetails.IsValueCreated) tasks.Add(_seriesDetails.Value.ClearAsync());
         if (_personDetails.IsValueCreated) tasks.Add(_personDetails.Value.ClearAsync());
+        if (_enrichedMedia.IsValueCreated) tasks.Add(_enrichedMedia.Value.ClearAsync());
 
         await Task.WhenAll(tasks);
     }

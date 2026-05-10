@@ -3,12 +3,6 @@ using Movieverse.Models;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-#if ANDROID
-using Android.Health.Connect.DataTypes;
-#endif
-
-//using Sentry;
-
 namespace Movieverse.Services;
 
 public class StorageService
@@ -30,8 +24,9 @@ public class StorageService
 
     private static Stack<WatchableVisualMedia> _searchHistoryList = new();
     private static List<WatchableVisualMedia> _favPeople = new();
+
     private readonly IAuthService _firebaseService;
-    private readonly ILocalCache _localCache; // Injected
+    private readonly ILocalCache _localCache;
     private bool _isInitialized;
 
     public const string WatchlistMovie = "watchlist-movie";
@@ -52,91 +47,148 @@ public class StorageService
         _localCache = localCache;
     }
 
-    public void ResetInitialization()
-    {
-        _isInitialized = false;
-    }
+    public void ResetInitialization() => _isInitialized = false;
 
     private async Task LoadFromStorage(string collection, List<WatchableVisualMedia> list)
     {
-        var items = new List<WatchableVisualMedia>();
-        if (_firebaseService.UserLoggedIn)
-        {
-            items = await _firebaseService.GetDocuments(collection);
+        var items = _firebaseService.UserLoggedIn
+            ? await _firebaseService.GetDocuments(collection)
+            : await Get<WatchableVisualMedia>(collection);
 
-        }
-        else
-        {
-            items = await Get<WatchableVisualMedia>(collection);
-        }
         list.Clear();
-        foreach (var item in items) list.Add(item);
+        foreach (var item in items)
+            list.Add(item);
     }
 
-    
     public async Task Init(bool forceRefresh = false)
     {
         if (_isInitialized && !forceRefresh)
             return;
-        
+
         await Task.WhenAll(
-             LoadFromStorage(WatchlistMovie, _movieWatchList),
-             LoadFromStorage(WatchlistSeries, _tvShowWatchList),
-             LoadFromStorage(WatchlistSeason, _seasonWatchList),
-             LoadFromStorage(WatchlistEpisode, _episodeWatchList),
-             LoadFromStorage(HistoryMovie, _movieHistory),
-             LoadFromStorage(HistorySeries, _tvShowHistory),
-             LoadFromStorage(HistorySeason, _seasonHistory),
-             LoadFromStorage(HistoryEpisode, _episodeHistory),
-             LoadFromStorage(FavoritePeople, _favPeople)
+            LoadFromStorage(WatchlistMovie, _movieWatchList),
+            LoadFromStorage(WatchlistSeries, _tvShowWatchList),
+            LoadFromStorage(WatchlistSeason, _seasonWatchList),
+            LoadFromStorage(WatchlistEpisode, _episodeWatchList),
+            LoadFromStorage(HistoryMovie, _movieHistory),
+            LoadFromStorage(HistorySeries, _tvShowHistory),
+            LoadFromStorage(HistorySeason, _seasonHistory),
+            LoadFromStorage(HistoryEpisode, _episodeHistory),
+            LoadFromStorage(FavoritePeople, _favPeople)
         );
 
         _isInitialized = true;
     }
 
-    private static string Serialize<T>(T obj)
-    {
-        return JsonSerializer.Serialize(obj, options);
-    }
+    // ── Fast HashSet lookups — O(1) per item ─────────────────────────────────
+    // Call these after Init() to stamp IsOnWatchlist / IsOnHistory on list items
+    // without making a Firestore/disk read per item.
 
-    private static T Deserialize<T>(string value)
+    /// <summary>
+    /// Returns a HashSet of all watchlisted movie IDs for instant O(1) lookup.
+    /// Call after Init() — reads from in-memory list, no I/O.
+    /// </summary>
+    public HashSet<int> GetWatchlistIds(MediaType mediaType = MediaType.Movie)
     {
-        return JsonSerializer.Deserialize<T>(value, options);
-    }
-
-    private async Task<List<T>> Get<T>(string key)
-    {
-        var cacheInDisk = await _localCache.GetAsync(key); // Use injected cache
-        if (string.IsNullOrWhiteSpace(cacheInDisk)) return new List<T>();
-        try
+        var list = mediaType switch
         {
-            return JsonSerializer.Deserialize<List<T>>(cacheInDisk, options) ?? new();
-        }
-        catch
-        {
-            return new List<T>();
-        }
+            MediaType.Movie => _movieWatchList,
+            MediaType.Tv => _tvShowWatchList,
+            _ => new List<WatchableVisualMedia>()
+        };
+        return list.Select(x => x.Id).ToHashSet();
     }
 
-    public static bool SearchHistoryExists()
+    /// <summary>
+    /// Returns a HashSet of all history movie IDs for instant O(1) lookup.
+    /// Call after Init() — reads from in-memory list, no I/O.
+    /// </summary>
+    public HashSet<int> GetHistoryIds(MediaType mediaType = MediaType.Movie)
     {
-        return _searchHistoryList.Any();
+        var list = mediaType switch
+        {
+            MediaType.Movie => _movieHistory,
+            MediaType.Tv => _tvShowHistory,
+            _ => new List<WatchableVisualMedia>()
+        };
+        return list.Select(x => x.Id).ToHashSet();
     }
 
+    // ── Per-item check (used on detail pages) ────────────────────────────────
     public async Task<bool> InCollection(string collection, int mediaId)
     {
-        var docs = new List<WatchableVisualMedia>();
-        if (_firebaseService.UserLoggedIn)
-        {
-            docs = await _firebaseService.GetDocuments(collection);
-        }
-        else
-        {
-            docs = await Get<WatchableVisualMedia>(collection);
-        }
+        var docs = _firebaseService.UserLoggedIn
+            ? await _firebaseService.GetDocuments(collection)
+            : await Get<WatchableVisualMedia>(collection);
+
         return docs.Any(x => x.Id == mediaId);
     }
 
+    // ── Mutation ──────────────────────────────────────────────────────────────
+    public async Task AddToStorage(string collection, WatchableVisualMedia media)
+    {
+        if (_firebaseService.UserLoggedIn)
+        {
+            await _firebaseService.AddToCollection(collection, media);
+        }
+        else
+        {
+            var list = GetListByCollection(collection);
+            if (!list.Any(x => x.Id == media.Id))
+            {
+                list.Add(media);
+                await _localCache.SetAsync(collection, Serialize(list));
+            }
+        }
+        _isInitialized = false;
+    }
+
+    public async Task RemoveFromStorage(string collection, WatchableVisualMedia media)
+    {
+        if (_firebaseService.UserLoggedIn)
+        {
+            await _firebaseService.RemoveFromCollection(collection, media.Id);
+        }
+        else
+        {
+            var list = GetListByCollection(collection);
+            var itemToRemove = list.FirstOrDefault(x => x.Id == media.Id);
+            if (itemToRemove != null && list.Remove(itemToRemove))
+                await _localCache.SetAsync(collection, Serialize(list));
+        }
+        _isInitialized = false;
+    }
+
+    // ── Read-only accessors ───────────────────────────────────────────────────
+    public IEnumerable<WatchableVisualMedia> GetWatchlist(MediaType mediaType = MediaType.Movie)
+    {
+        return mediaType switch
+        {
+            MediaType.Movie => _movieWatchList,
+            MediaType.Tv => _tvShowWatchList,
+            MediaType.Episode => _episodeWatchList,
+            _ => new List<WatchableVisualMedia>()
+        };
+    }
+
+    public IEnumerable<WatchableVisualMedia> GetHistorylist(MediaType mediaType = MediaType.Movie)
+    {
+        return mediaType switch
+        {
+            MediaType.Movie => _movieHistory,
+            MediaType.Tv => _tvShowHistory,
+            MediaType.Episode => _episodeHistory,
+            _ => Array.Empty<WatchableVisualMedia>()
+        };
+    }
+
+    public IEnumerable<WatchableVisualMedia> GetSearchHistory() => _searchHistoryList;
+    public IEnumerable<WatchableVisualMedia> GetFavoritePersonList() => _favPeople;
+    public static bool SearchHistoryExists() => _searchHistoryList.Any();
+
+    public void ClearSearchHistory() { }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
     private List<WatchableVisualMedia> GetListByCollection(string collection)
     {
         return collection switch
@@ -152,83 +204,14 @@ public class StorageService
         };
     }
 
-    public async Task AddToStorage(string collection, WatchableVisualMedia media)
-    {
-        if (_firebaseService.UserLoggedIn)
-        {
-            await _firebaseService.AddToCollection(collection, media);
-        }
-        else
-        {
-            var list = GetListByCollection(collection);
-            if(!list.Any(x => x.Id == media.Id))
-            {
-                list.Add(media);
-                await _localCache.SetAsync(collection, Serialize(list));
-            }
-        }
-        _isInitialized = false; // Force reload from storage on next access
-    }
-    public async Task RemoveFromStorage(string collection, WatchableVisualMedia media)
-    {
-        if (_firebaseService.UserLoggedIn)
-        {
-            await _firebaseService.RemoveFromCollection(collection, media.Id);
-        }
-        else
-        {
-            var list = GetListByCollection(collection);
-            var itemToRemove = list.FirstOrDefault(x => x.Id == media.Id);
-            if (itemToRemove != null && list.Remove(itemToRemove))
-            {
-                await _localCache.SetAsync(collection, Serialize(list));
-            }
-        }
-        _isInitialized = false; // Force reload from storage on next access
-    }
+    private static string Serialize<T>(T obj) => JsonSerializer.Serialize(obj, options);
+    private static T Deserialize<T>(string value) => JsonSerializer.Deserialize<T>(value, options);
 
-    public void ClearSearchHistory()
+    private async Task<List<T>> Get<T>(string key)
     {
-        //_searchHistoryList.Clear();
-        //await _localCache.SetAsync("searchHistory", Serialize(_searchHistoryList));
-        //SentryHelper.Send(() => SentrySdk.CaptureMessage("ClearSearchHistory"));
-    }
-
-    public IEnumerable<WatchableVisualMedia> GetWatchlist(MediaType mediaType = MediaType.Movie)
-    {
-        return mediaType switch
-        {
-            MediaType.Movie => _movieWatchList,
-            MediaType.Tv => _tvShowWatchList,
-            MediaType.Episode => _episodeWatchList,
-            _ => new List<WatchableVisualMedia>(),
-        };
-    }
-
-    public IEnumerable<WatchableVisualMedia> GetHistorylist(MediaType mediaType = MediaType.Movie)
-    {
-        switch (mediaType)
-        {
-            case MediaType.Movie:
-                return _movieHistory;
-            case MediaType.Tv:
-                return _tvShowHistory;
-            //case MediaType.Season:
-            // return _seasonHistory;
-            case MediaType.Episode:
-                return _episodeHistory;
-            default:
-                return [];
-        }
-    }
-
-    public IEnumerable<WatchableVisualMedia> GetSearchHistory()
-    {
-        return _searchHistoryList;
-    }
-
-    public IEnumerable<WatchableVisualMedia> GetFavoritePersonList()
-    {
-        return _favPeople;
+        var cacheInDisk = await _localCache.GetAsync(key);
+        if (string.IsNullOrWhiteSpace(cacheInDisk)) return new List<T>();
+        try { return JsonSerializer.Deserialize<List<T>>(cacheInDisk, options) ?? new(); }
+        catch { return new List<T>(); }
     }
 }
