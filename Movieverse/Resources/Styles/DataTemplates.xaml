@@ -83,7 +83,7 @@
             <Border Background="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
                     Margin="10"
                     HorizontalOptions="End"
-                    VerticalOptions="End"
+                    VerticalOptions="Start"
                     Padding="8,4"
                     StrokeShape="RoundRectangle 12">
                 <HorizontalStackLayout Spacing="5">
@@ -93,6 +93,41 @@
                            FontAttributes="Bold"
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>
+            </Border>
+            <Border Padding="0"
+    Background="{Binding TopProviderLogo, Converter={StaticResource RatingToColorConverter}}"
+    HeightRequest="30"
+    WidthRequest="30"
+    Margin="15"
+    HorizontalOptions="Start"
+    VerticalOptions="End">
+                <Image Source="{Binding TopProviderLogo}" />
+            </Border>
+
+            <!-- watchlist badge — top left -->
+            <Border Padding="0"
+        IsVisible="{Binding IsOnWatchlist}"
+    Background="{Binding IsOnWatchlist, Converter={StaticResource RatingToColorConverter}}"
+    HeightRequest="30"
+    WidthRequest="30"
+    Margin="4"
+    HorizontalOptions="Start"
+    VerticalOptions="Start">
+                <Image Margin="4" Source="bookmark_filled" />
+            </Border>
+
+            <Border Background="#80000000"
+    HeightRequest="35"
+    WidthRequest="35"
+    Padding="0"
+    Margin="15"
+    HorizontalOptions="End"
+    VerticalOptions="End"
+    StrokeThickness="0">
+                <ImageButton Source="{StaticResource IconOptions}"
+     Padding="5"
+     Command="{x:Static helpers:TemplateCommands.ShowQuickActionsCommand}"
+     CommandParameter="{Binding .}" />
             </Border>
 
             <!-- 6. Watch On button — bottom left, only visible when watchable -->
@@ -179,6 +214,42 @@
                         <Label Text="{Binding TmdbRating}" Style="{StaticResource SmallLabel}" TextColor="White"
                            HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
                     </Border>
+                    <!-- Top provider badge — bottom left -->
+                    <Border Padding="0"
+                        Background="{Binding TopProviderLogo, Converter={StaticResource RatingToColorConverter}}"
+                        HeightRequest="25"
+                        WidthRequest="25"
+                        Margin="5"
+                        HorizontalOptions="Start"
+                        VerticalOptions="End">
+                        <Image Source="{Binding TopProviderLogo}" />
+                    </Border>
+
+                    <!-- watchlist badge — top left -->
+                    <Border Padding="0"
+                            IsVisible="{Binding IsOnWatchlist}"
+                        Background="{Binding IsOnWatchlist, Converter={StaticResource RatingToColorConverter}}"
+                        HeightRequest="25"
+                        WidthRequest="25"
+                        Margin="4"
+                        HorizontalOptions="Start"
+                        VerticalOptions="Start">
+                        <Image Margin="4" Source="bookmark_filled" />
+                    </Border>
+
+                    <Border Background="#80000000"
+                        HeightRequest="30"
+                        WidthRequest="30"
+                        Padding="0"
+                        Margin="4"
+                        HorizontalOptions="End"
+                        VerticalOptions="End"
+                        StrokeThickness="0">
+                        <ImageButton Source="{StaticResource IconOptions}"
+                         Padding="5"
+                         Command="{x:Static helpers:TemplateCommands.ShowQuickActionsCommand}"
+                         CommandParameter="{Binding .}" />
+                    </Border>
                 </Grid>
             </Border>
             <Label MaxLines="2" LineBreakMode="TailTruncation" WidthRequest="180"
@@ -190,9 +261,9 @@
     <DataTemplate x:Key="MovieListTemplate" x:DataType="models1:WatchableVisualMedia">
         <VerticalStackLayout>
             <Border Padding="-1"
-                    HeightRequest="160"
-                    WidthRequest="100"
-                    Margin="5,0"
+                    HeightRequest="180"
+                    WidthRequest="120"
+                    Margin="10,0"
                     Style="{StaticResource BorderCardView}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer
@@ -206,8 +277,8 @@ CommandParameter="{Binding .}" />
                 <Grid RowDefinitions="Auto">
                     <!-- Poster image -->
                     <Image Aspect="AspectFill"
-                           HeightRequest="160"
-                           WidthRequest="100"
+                           HeightRequest="180"
+                           WidthRequest="120"
                            Source="{Binding Image}" />
 
                     <!-- Rating badge — top right -->
@@ -226,20 +297,40 @@ CommandParameter="{Binding .}" />
                                VerticalTextAlignment="Center" />
                     </Border>
 
-                    <!-- ⋮ Quick Actions button — bottom right of poster -->
+                    <Border Padding="0"
+    Background="{Binding TopProviderLogo, Converter={StaticResource RatingToColorConverter}}"
+    HeightRequest="25"
+    WidthRequest="25"
+    Margin="5"
+    HorizontalOptions="Start"
+    VerticalOptions="End">
+                        <Image Source="{Binding TopProviderLogo}" />
+                    </Border>
+
+                    <!-- watchlist badge — top left -->
+                    <Border Padding="0"
+        IsVisible="{Binding IsOnWatchlist}"
+    Background="{Binding IsOnWatchlist, Converter={StaticResource RatingToColorConverter}}"
+    HeightRequest="25"
+    WidthRequest="25"
+    Margin="4"
+    HorizontalOptions="Start"
+    VerticalOptions="Start">
+                        <Image Margin="4" Source="bookmark_filled" />
+                    </Border>
+
                     <Border Background="#80000000"
-                            HeightRequest="28"
-                            WidthRequest="28"
-                            Padding="0"
-                            Margin="4"
-                            HorizontalOptions="End"
-                            VerticalOptions="End"
-                            StrokeThickness="0"
-                            StrokeShape="RoundRectangle 14">
+    HeightRequest="30"
+    WidthRequest="30"
+    Padding="0"
+    Margin="4"
+    HorizontalOptions="End"
+    VerticalOptions="End"
+    StrokeThickness="0">
                         <ImageButton Source="{StaticResource IconOptions}"
-                                     Padding="5"
-                                     Command="{x:Static helpers:TemplateCommands.ShowQuickActionsCommand}"
-                                     CommandParameter="{Binding .}" />
+     Padding="5"
+     Command="{x:Static helpers:TemplateCommands.ShowQuickActionsCommand}"
+     CommandParameter="{Binding .}" />
                     </Border>
                 </Grid>
             </Border>

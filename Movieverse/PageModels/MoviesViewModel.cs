@@ -38,13 +38,13 @@ public partial class MoviesViewModel : BasePageModel
         //    vm.SelectedItem = m.Item;
         //    vm.IsQuickActionsVisible = true;
         //});
-        TemplateCommands.ShowQuickActionsCommand = new RelayCommand<WatchableVisualMedia>(item =>
-        {
-            Debug.WriteLine($"ShowQuickActionsCommand hit: {item?.Name}");
-            if (item == null) return;
-            SelectedItem = item;
-            IsQuickActionsVisible = true;
-        });
+        //TemplateCommands.ShowQuickActionsCommand = new RelayCommand<WatchableVisualMedia>(item =>
+        //{
+        //    Debug.WriteLine($"ShowQuickActionsCommand hit: {item?.Name}");
+        //    if (item == null) return;
+        //    SelectedItem = item;
+        //    IsQuickActionsVisible = true;
+        //});
 
         //TemplateCommands.WatchOnCommand = new AsyncRelayCommand<WatchableVisualMedia>(async item =>
         //{
@@ -65,26 +65,29 @@ public partial class MoviesViewModel : BasePageModel
             { PageType.TopRated.ToString(),                  TopRated             },
         };
     }
-    //public override void NavigatedFrom()
-    //{
-    //    base.NavigatedFrom();
-    //    WeakReferenceMessenger.Default
-    //        .Unregister<QuickActionsRequestedMessage>(this);
-    //}
-    //public override void NavigatedTo()
-    //{
-    //    base.NavigatedTo();
-    //    if (!WeakReferenceMessenger.Default.IsRegistered<QuickActionsRequestedMessage>(this))
-    //    {
-    //        WeakReferenceMessenger.Default
-    //            .Register<QuickActionsRequestedMessage>(this, (r, m) =>
-    //            {
-    //                var vm = (MoviesViewModel)r;
-    //                vm.SelectedItem = m.Item;
-    //                vm.IsQuickActionsVisible = true;
-    //            });
-    //    }
-    //}
+    public override void NavigatedFrom()
+    {
+        base.NavigatedFrom();
+        TemplateCommands.Register(pageKey: null, showQuickActions: null);
+    }
+    public override void NavigatedTo()
+    {
+        base.NavigatedTo();
+        TemplateCommands.Register(
+            pageKey: nameof(MoviesViewModel),
+            showQuickActions: new RelayCommand<WatchableVisualMedia>(item =>
+            {
+                if (item == null) return;
+                SelectedItem = item;
+                IsQuickActionsVisible = true;
+            }),
+            watchOn: new AsyncRelayCommand<WatchableVisualMedia>(async item =>
+            {
+                if (item == null || item.TopProviderId == 0) return;
+                await WatchProviderLauncher.LaunchAsync(_tmdbService, item.TopProviderId, item.Id, item.Name, item.MediaType);
+            })
+        );
+    }
 
     // ── Collections ───────────────────────────────────────────────────────────
     public ObservableRangeCollection<WatchableVisualMedia> NowPlayingMovies { get; } = new();
@@ -330,13 +333,13 @@ public partial class MoviesViewModel : BasePageModel
     /// Shows the 3-dot bottom sheet for a movie card.
     /// Bound to the ⋮ button on TrendingMoviesTemplate and MovieListTemplate.
     /// </summary>
-    [RelayCommand]
-    private void ShowQuickActions(WatchableVisualMedia item)
-    {
-        if (item == null) return;
-        SelectedItem = item;
-        IsQuickActionsVisible = true;
-    }
+    //[RelayCommand]
+    //private void ShowQuickActions(WatchableVisualMedia item)
+    //{
+    //    if (item == null) return;
+    //    SelectedItem = item;
+    //    IsQuickActionsVisible = true;
+    //}
 
     [RelayCommand]
     private void DismissQuickActions()
@@ -459,7 +462,7 @@ public partial class MoviesViewModel : BasePageModel
             var snackbar = Snackbar.Make(
                 message,
                 actionButtonText: "VIEW",
-                action: () => { (Application.Current.MainPage as AppShell)?.SwitchtoTab(1); },
+                action: () => { (Application.Current.MainPage as AppShell)?.SwitchtoTab(2); },
                 duration: TimeSpan.FromSeconds(3),
                 visualOptions: new SnackbarOptions { CornerRadius = new CornerRadius(10) });
 

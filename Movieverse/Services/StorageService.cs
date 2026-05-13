@@ -57,7 +57,13 @@ public class StorageService
 
         list.Clear();
         foreach (var item in items)
+        {
+            if (collection.StartsWith("watchlist"))
+                item.IsOnWatchlist = true;
+            else if (collection.StartsWith("history"))
+                item.IsOnHistory = true;
             list.Add(item);
+        }
     }
 
     public async Task Init(bool forceRefresh = false)

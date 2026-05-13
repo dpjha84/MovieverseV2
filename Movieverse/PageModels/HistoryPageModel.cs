@@ -22,13 +22,13 @@ public partial class HistoryPageModel : BasePageModel
     : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
         _enrichmentService = enrichmentService;
-        TemplateCommands.ShowQuickActionsCommand = new RelayCommand<WatchableVisualMedia>(item =>
-        {
-            //Debug.WriteLine($"ShowQuickActionsCommand hit: {item?.Name}");
-            if (item == null) return;
-            SelectedItem = item;
-            IsQuickActionsVisible = true;
-        });
+        //TemplateCommands.ShowQuickActionsCommand = new RelayCommand<WatchableVisualMedia>(item =>
+        //{
+        //    //Debug.WriteLine($"ShowQuickActionsCommand hit: {item?.Name}");
+        //    if (item == null) return;
+        //    SelectedItem = item;
+        //    IsQuickActionsVisible = true;
+        //});
         WeakReferenceMessenger.Default.Register<HistoryChangedMessage>(this, (r, m) =>
         {
             _dataLoaded = false; // Mark for reload on next Appearing
@@ -45,7 +45,21 @@ public partial class HistoryPageModel : BasePageModel
     public override void NavigatedFrom()
     {
         base.NavigatedFrom();
+        TemplateCommands.Register(pageKey: null, showQuickActions: null);
         WeakReferenceMessenger.Default.Unregister<HistoryChangedMessage>(this);
+    }
+    public override void NavigatedTo()
+    {
+        base.NavigatedTo();
+        TemplateCommands.Register(
+            pageKey: nameof(HistoryPageModel),
+            showQuickActions: new RelayCommand<WatchableVisualMedia>(item =>
+            {
+                if (item == null) return;
+                SelectedItem = item;
+                IsQuickActionsVisible = true;
+            })
+        );
     }
     [ObservableProperty] private bool _isRefreshing;
 
@@ -55,13 +69,13 @@ public partial class HistoryPageModel : BasePageModel
     public ObservableRangeCollection<WatchableVisualMedia> EpisodeHistory { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> FavoritePeople { get; } = new();
 
-    [RelayCommand]
-    private void ShowQuickActions(WatchableVisualMedia item)
-    {
-        if (item == null) return;
-        SelectedItem = item;
-        IsQuickActionsVisible = true;
-    }
+    //[RelayCommand]
+    //private void ShowQuickActions(WatchableVisualMedia item)
+    //{
+    //    if (item == null) return;
+    //    SelectedItem = item;
+    //    IsQuickActionsVisible = true;
+    //}
 
     [RelayCommand]
     private void DismissQuickActions()
@@ -160,7 +174,7 @@ public partial class HistoryPageModel : BasePageModel
             var snackbar = Snackbar.Make(
                 message,
                 actionButtonText: "VIEW",
-                action: () => { (Application.Current.MainPage as AppShell)?.SwitchtoTab(1); },
+                action: () => { (Application.Current.MainPage as AppShell)?.SwitchtoTab(2); },
                 duration: TimeSpan.FromSeconds(3),
                 visualOptions: new SnackbarOptions { CornerRadius = new CornerRadius(10) });
 

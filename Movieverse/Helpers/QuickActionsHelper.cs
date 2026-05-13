@@ -15,7 +15,15 @@ namespace Movieverse.Helpers;
 
 public static class TemplateCommands
 {
+    private static string _activePageKey;
+
+    public static void Register(string pageKey, ICommand showQuickActions, ICommand watchOn = null)
+    {
+        _activePageKey = pageKey;
+        ShowQuickActionsCommand = showQuickActions;
+        WatchOnCommand = watchOn;
+    }
+
     public static ICommand ShowQuickActionsCommand { get; set; }
     public static ICommand WatchOnCommand { get; set; }
-    public static ICommand GoToDetailsCommand { get; set; }
 }
