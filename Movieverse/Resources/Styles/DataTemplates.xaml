@@ -56,32 +56,16 @@
 
             <!-- 3. Brand label -->
             <Label Text="Movieverse"
-                   Margin="15,60"
+                   Margin="15,50"
                    HorizontalOptions="Start"
                    VerticalOptions="Start"
                    FontSize="22"
                    FontAttributes="Bold"
                    TextColor="White" />
 
-            <!-- 4. ⋮ Quick Actions button — top right -->
-            <!--<Border Background="#80000000"
-                    HeightRequest="36"
-                    WidthRequest="36"
-                    Padding="0"
-                    Margin="10,30"
-                    HorizontalOptions="End"
-                    VerticalOptions="Start"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 18">
-                <ImageButton Source="{StaticResource IconMore}"
-                             Padding="8"
-                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MoviesViewModel}}, Path=ShowQuickActionsCommand}"
-                             CommandParameter="{Binding .}" />
-            </Border>-->
-
             <!-- 5. TMDB Rating badge — bottom right -->
             <Border Background="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
-                    Margin="10,60"
+                    Margin="10,100"
                     HorizontalOptions="End"
                     VerticalOptions="Start"
                     Padding="8,4"
@@ -94,6 +78,15 @@
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>
             </Border>
+            
+            <Border Margin="15,50"
+        HorizontalOptions="End"
+        VerticalOptions="Start"
+        Padding="0">
+                <customControls:SearchControl HorizontalOptions="End" VerticalOptions="Start"/>
+            </Border>
+            
+            <!--Top provider logo-->
             <Border Padding="0"
     Background="{Binding TopProviderLogo, Converter={StaticResource RatingToColorConverter}}"
     HeightRequest="30"

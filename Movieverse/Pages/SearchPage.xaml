@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <ContentPage x:Class="Movieverse.Pages.SearchPage"
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -10,93 +9,136 @@
              xmlns:custom="clr-namespace:Movieverse.CustomControls"
              Shell.NavBarIsVisible="False"
              Shell.TabBarIsVisible="False"
-             Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
-             Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
-             NavigationPage.HasBackButton="True"
+             Shell.BackgroundColor="{StaticResource DarkBackground}"
              x:DataType="viewModels:SearchViewModel">
-    <!--<Shell.TitleView>
-        <Label Margin="0,10,0,0" VerticalTextAlignment="Center" Text="Search" Style="{StaticResource BoldLargeLabel}" />
-    </Shell.TitleView>-->
+
     <ContentPage.Resources>
         <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
                                                PeopleListTemplate="{StaticResource PeopleListRow}"
                                                MovieListTemplate="{StaticResource MovieListRow}" />
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="40,*,Auto"
+    <!-- Row 0: status bar spacer -->
+    <!-- Row 1: search bar -->
+    <!-- Row 2: content -->
+    <!-- Row 3: ad -->
+    <Grid RowDefinitions="Auto,56,*,Auto"
           RowSpacing="0"
-          BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}">
-        <HorizontalStackLayout Grid.Row="0">
-            <custom:BackButton/>
+          BackgroundColor="{StaticResource DarkBackground}">
+
+        <!-- Row 0: Status bar spacer — filled dynamically in code-behind -->
+        <BoxView Grid.Row="0"
+                 x:Name="StatusBarSpacer"
+                 HeightRequest="0"
+                 BackgroundColor="{StaticResource DarkBackground}" />
+
+        <!-- Row 1: Back + Search Entry -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="44,*"
+              ColumnSpacing="0"
+              Padding="0,8,12,8"
+              VerticalOptions="Center">
+
+            <custom:BackButton Grid.Column="0"
+                               VerticalOptions="Center" />
+
             <Border Grid.Column="1"
-                StrokeThickness="1"
-               StrokeShape="RoundRectangle 30"
-               Padding="0" Margin="0,0,20,0"
-               HorizontalOptions="Fill"
-                Style="{StaticResource Searchbar}"
-                VerticalOptions="Start">
-                <!--<VerticalStackLayout>-->
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 30"
+                    Padding="0"
+                    HorizontalOptions="Fill"
+                    Style="{StaticResource Searchbar}"
+                    VerticalOptions="Center">
                 <Entry x:Name="txtSearch"
-               ClearButtonVisibility="WhileEditing"
-               TextChanged="SearchBar_OnTextChanged"
-               Style="{StaticResource MediumLabel}"
-               Placeholder="Search Movie, TV Show or People..."
-               PlaceholderColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
-               Margin="10,0">
+                       ClearButtonVisibility="WhileEditing"
+                       TextChanged="SearchBar_OnTextChanged"
+                       Style="{StaticResource MediumLabel}"
+                       Placeholder="Search Movie, TV Show or People..."
+                       PlaceholderColor="Gray"
+                       Margin="10,0">
                     <Entry.Behaviors>
-                        <toolkit:UserStoppedTypingBehavior Command="{Binding PerformSearchCommand}"
-                                                   CommandParameter="{Binding Text, Source={x:Reference txtSearch}}"
-                                                   StoppedTypingTimeThreshold="1000"
-                                                   MinimumLengthThreshold="0"
-                                                   ShouldDismissKeyboardAutomatically="false" />
+                        <toolkit:UserStoppedTypingBehavior
+                            Command="{Binding PerformSearchCommand}"
+                            CommandParameter="{Binding Text, Source={x:Reference txtSearch}}"
+                            StoppedTypingTimeThreshold="1000"
+                            MinimumLengthThreshold="0"
+                            ShouldDismissKeyboardAutomatically="false" />
                     </Entry.Behaviors>
                 </Entry>
-                <!--</VerticalStackLayout>-->
             </Border>
-        </HorizontalStackLayout>
+        </Grid>
 
-        <VerticalStackLayout Grid.Row="1" Margin="0,20,0,0">
-            <ScrollView>
-                <VerticalStackLayout>
-                    <Grid ColumnDefinitions="*, Auto"
-                  RowDefinitions="*,Auto">
+        <!-- Row 2: Results / History -->
+        <Grid Grid.Row="2">
 
-                        <Label x:Name="lblRecent" Margin="10,0"
-                       Style="{StaticResource MediumLabel}"
-                       Text="Recent search entries"
-                       VerticalOptions="Center" />
-                        <Button x:Name="BtnSearchistory"
-                        Grid.Column="1"
-                        Clicked="Button_OnClicked"
-                        WidthRequest="50"
-                        Padding="0,2"
-                        Margin="10,0"
-                        FontSize="12"
-                        VerticalOptions="Center"
-                        Style="{StaticResource TagButton}"
-                        Text="Clear" />
-                    </Grid>
-                    <CollectionView x:Name="CvSearchHistory"
-                            ItemsSource="{Binding SearchHistory}"
-                            ItemTemplate="{StaticResource SearchHistoryTemplate}" />
-                    <CollectionView Margin="0,0,0,0"
-                            x:Name="CvSearchedData"
+            <!-- Empty state -->
+            <VerticalStackLayout IsVisible="{Binding IsEmpty}"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="12"
+                                 Padding="40">
+                <Label Text="No results found"
+                       HorizontalTextAlignment="Center"
+                       TextColor="Gray"
+                       FontSize="16" />
+                <Label Text="Try a different movie, show or person name"
+                       HorizontalTextAlignment="Center"
+                       TextColor="Gray"
+                       FontSize="13" />
+            </VerticalStackLayout>
+
+            <!-- Single CollectionView with header for recent searches -->
+            <CollectionView x:Name="CvSearchedData"
                             ItemsSource="{Binding MovieListsToDisplay}"
-                            ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
-                </VerticalStackLayout>
-            </ScrollView>
-        </VerticalStackLayout>
+                            ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
+                            VerticalScrollBarVisibility="Never">
 
-        <custom:AdmobControl Grid.Row="2" />
-        <Border Background="White" Grid.RowSpan="3"
-            HeightRequest="40"
-            WidthRequest="40"
-            Padding="5"
-            IsVisible="{Binding IsBusy}"
-            StrokeShape="RoundRectangle 30">
+                <CollectionView.Header>
+                    <!-- Recent searches — only visible when no active search -->
+                    <VerticalStackLayout IsVisible="{Binding HasSearchHistory}"
+                                        Padding="0,8,0,0">
+                        <Grid ColumnDefinitions="*,Auto"
+                              Padding="12,0">
+                            <Label Grid.Column="0"
+                                   Text="Recent Searches"
+                                   Style="{StaticResource MediumLabel}"
+                                   VerticalOptions="Center" />
+                            <Button Grid.Column="1"
+                                    x:Name="BtnSearchHistory"
+                                    Clicked="Button_OnClicked"
+                                    WidthRequest="50"
+                                    Padding="0,2"
+                                    FontSize="12"
+                                    VerticalOptions="Center"
+                                    Style="{StaticResource TagButton}"
+                                    Text="Clear" />
+                        </Grid>
+                        <CollectionView x:Name="CvSearchHistory"
+                                        ItemsSource="{Binding SearchHistory}"
+                                        ItemTemplate="{StaticResource SearchHistoryTemplate}"
+                                        VerticalScrollBarVisibility="Never" />
+                    </VerticalStackLayout>
+                </CollectionView.Header>
+
+            </CollectionView>
+        </Grid>
+
+        <!-- Row 3: Banner Ad -->
+        <custom:AdmobControl Grid.Row="3" />
+
+        <!-- Loading overlay -->
+        <Border Grid.RowSpan="4"
+                Background="White"
+                HeightRequest="40"
+                WidthRequest="40"
+                Padding="5"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                IsVisible="{Binding IsBusy}"
+                StrokeShape="RoundRectangle 20">
             <ActivityIndicator Style="{StaticResource Loading}"
-                        IsRunning="{Binding IsBusy}"
-                        IsVisible="{Binding IsBusy}" />
+                               IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}" />
         </Border>
     </Grid>
 </ContentPage>

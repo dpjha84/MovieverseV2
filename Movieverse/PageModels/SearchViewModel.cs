@@ -15,6 +15,7 @@ public partial class SearchViewModel : BasePageModel
     //private readonly _tmdbService __tmdbService;
     //private IEnumerable<MovieList> _movieLists;
     [ObservableProperty] private string _searchQuery;
+    [ObservableProperty] private bool _isEmpty = true;
 
     public SearchViewModel(TmdbService tmdbService, StorageService storageService, IConnectivity connectivity,
         OClient oClient, ISettingsService settingsService)
@@ -69,6 +70,7 @@ public partial class SearchViewModel : BasePageModel
     protected override void ResetLists()
     {
         base.ResetLists();
+        MovieListsToDisplay.Clear();
         SearchedMovies.Clear();
         SearchedTvShows.Clear();
         SearchedPersons.Clear();
@@ -106,13 +108,14 @@ public partial class SearchViewModel : BasePageModel
     private async Task FillMediaLists()
     {
         if (string.IsNullOrWhiteSpace(SearchQuery))
-        {
-            //await base.FillMediaLists();
             return;
-        }
 
         ResetLists();
         var data = await _tmdbService.SearchMovies(SearchQuery);
+        IsEmpty = data.TotalResults == 0;
+        if (IsEmpty)
+            return;
+
         var m = data.Results.OfType<SearchMovie>();
         var mediaLists = new List<MediaList>();
         mediaLists = new List<MediaList>

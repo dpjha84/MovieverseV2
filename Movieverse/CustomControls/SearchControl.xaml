@@ -2,20 +2,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewModels="clr-namespace:Movieverse.PageModels"
              x:Class="Movieverse.CustomControls.SearchControl">
-    <!--<Border
-            StrokeShape="RoundRectangle 30"
-            Background="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource PrimaryDark}}">-->
-        <!--<Border.GestureRecognizers>
-        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=SearchCommand}" />
-    </Border.GestureRecognizers>-->
-    <Border Padding="0" StrokeShape="RoundRectangle 35" Background="{StaticResource Primary}">
+    <Border Padding="0" StrokeShape="RoundRectangle 12.5" Background="{StaticResource Primary}">
         <ImageButton HeightRequest="25"
                Margin="0" Padding="8"
                Source="{StaticResource IconSearch}"
                 Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MoviesViewModel}}, Path=SearchCommand}" />
     </Border>
-
-    <!--</Border>-->
 </ContentView>
 
     

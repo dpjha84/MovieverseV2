@@ -33,7 +33,7 @@
     RefreshColor="{StaticResource PrimaryDark}">
             <ContentView>
                 <ScrollView>
-                    <customControls:MediaGridView ItemsSource="{Binding FavoritePeople}" />
+                    <custom:MediaGridView ItemsSource="{Binding FavoritePeople}" />
                 </ScrollView>
             </ContentView>
         </RefreshView>
