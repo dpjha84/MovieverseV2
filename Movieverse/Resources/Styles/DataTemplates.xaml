@@ -56,7 +56,7 @@
 
             <!-- 3. Brand label -->
             <Label Text="Movieverse"
-                   Margin="15,30"
+                   Margin="15,60"
                    HorizontalOptions="Start"
                    VerticalOptions="Start"
                    FontSize="22"
@@ -81,7 +81,7 @@
 
             <!-- 5. TMDB Rating badge — bottom right -->
             <Border Background="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
-                    Margin="10"
+                    Margin="10,60"
                     HorizontalOptions="End"
                     VerticalOptions="Start"
                     Padding="8,4"
@@ -110,7 +110,7 @@
     Background="{Binding IsOnWatchlist, Converter={StaticResource RatingToColorConverter}}"
     HeightRequest="30"
     WidthRequest="30"
-    Margin="4"
+    Margin="4,40"
     HorizontalOptions="Start"
     VerticalOptions="Start">
                 <Image Margin="4" Source="bookmark_filled" />

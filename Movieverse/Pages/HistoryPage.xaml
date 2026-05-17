@@ -1,21 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:viewModels="using:Movieverse.PageModels"
-             xmlns:customControls="using:Movieverse.CustomControls"
-             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-             xmlns:selectors="using:Movieverse.Selectors"             
              x:Class="Movieverse.Pages.HistoryPage"
+             xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:custom="clr-namespace:Movieverse.CustomControls"
+             x:DataType="viewModels:HistoryPageModel"
+             xmlns:selectors="using:Movieverse.Selectors"
              Shell.TabBarIsVisible="True"
-             Shell.BackgroundColor="{StaticResource DarkBackground}"
-             Shell.ForegroundColor="{StaticResource LabelTextDark}"
-             x:DataType="viewModels:HistoryPageModel">
-    <Shell.TitleView>
-            <Label
-               Text="Track your data" VerticalOptions="Center"
-               Style="{StaticResource BoldLargeLabel}" />
-    </Shell.TitleView>
+             Shell.NavBarIsVisible="False">
     
     <ContentPage.Behaviors>
         <toolkit:EventToCommandBehavior

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<pages:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<pages:EdgeToEdgePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:pages="clr-namespace:Movieverse.Pages"
              xmlns:pageModels="clr-namespace:Movieverse.PageModels"
@@ -8,16 +8,14 @@
              xmlns:selectors="using:Movieverse.Selectors"
              x:Class="Movieverse.Pages.MainPage"
              Shell.NavBarIsVisible="False"
-             Shell.BackgroundColor="{StaticResource DarkBackground}"
-             Shell.ForegroundColor="{StaticResource LabelTextDark}"
              x:DataType="pageModels:MoviesViewModel">
 
-    <pages:BasePage.Behaviors>
+    <pages:EdgeToEdgePage.Behaviors>
         <toolkit:EventToCommandBehavior EventName="NavigatedTo" Command="{Binding NavigatedToCommand}" />
         <toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding AppearingCommand}" />
-    </pages:BasePage.Behaviors>
+    </pages:EdgeToEdgePage.Behaviors>
 
-    <pages:BasePage.Resources>
+    <pages:EdgeToEdgePage.Resources>
         <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
                                                PeopleListTemplate="{StaticResource PeopleListRow}"
                                                MovieListTemplate="{StaticResource MovieListRow}"
@@ -25,7 +23,7 @@
                                                TrendingMoviesTemplate="{StaticResource TrendingListRow}"
                                                VideoTemplate="{StaticResource VideoListRow}"
                                                DiscoverTemplate="{StaticResource DiscoverIemsRow}"/>
-    </pages:BasePage.Resources>
+    </pages:EdgeToEdgePage.Resources>
 
     <Grid>
         <VerticalStackLayout IsVisible="{Binding IsEmpty}"
@@ -192,4 +190,4 @@
                                       HorizontalOptions="End" 
                                       Margin="0,0,20,40" />
     </Grid>
-</pages:BasePage>
+</pages:EdgeToEdgePage>

@@ -1,9 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<pages:EdgeToEdgePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Movieverse.Pages.SeriesDetailsPage"
              x:Name="Mdp"
+             xmlns:pages="clr-namespace:Movieverse.Pages"
              xmlns:viewModels="clr-namespace:Movieverse.PageModels"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:selectors="clr-namespace:Movieverse.Selectors"
@@ -14,7 +13,8 @@
              Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
              Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
              NavigationPage.HasBackButton="True">
-    <ContentPage.Behaviors>
+    
+    <pages:EdgeToEdgePage.Behaviors>
         <toolkit:EventToCommandBehavior
         EventName="NavigatedTo"
         Command="{Binding NavigatedToCommand}" />
@@ -24,8 +24,9 @@
         <toolkit:EventToCommandBehavior
         EventName="Appearing"                
         Command="{Binding AppearingCommand}" />
-    </ContentPage.Behaviors>
-    <ContentPage.Resources>
+    </pages:EdgeToEdgePage.Behaviors>
+    
+    <pages:EdgeToEdgePage.Resources>
         <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
                                                PeopleListTemplate="{StaticResource PeopleListRow}"
                                                MovieListTemplate="{StaticResource MovieListRow}"
@@ -33,15 +34,15 @@
                                                DiscoverTemplate="{StaticResource DiscoverIemsRow}"/>
         <!--SeasonTemplate="{StaticResource SeasonListLocalTemplate}"
                                              ReviewsTemplate="{StaticResource ReviewsListLocalTemplate}"/>-->
-    </ContentPage.Resources>
+    </pages:EdgeToEdgePage.Resources>
     <Grid>
         <RefreshView
  Command="{Binding RefreshCommand}"
  IsRefreshing="{Binding IsRefreshing}"
     RefreshColor="{StaticResource PrimaryDark}">
             <ScrollView VerticalScrollBarVisibility="Never">
-        <VerticalStackLayout>
-            <customControls:MediaDetailHeader MediaId="{Binding Media.Id}"
+                <VerticalStackLayout>
+                    <customControls:MediaDetailHeader MediaId="{Binding Media.Id}"
                                   Media="{Binding Media}"
                                   Title="{Binding Media.Name}"
                                   Image="{Binding Media.PosterPath}"
@@ -62,13 +63,13 @@
                                               WatchProviders="{Binding WatchProviders}"
                                                 OpenProvider="{Binding OpenProviderCommand}"/>
 
-            <!--<Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
+                    <!--<Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
             <Label Text="{Binding Media.Overview}" LineBreakMode="WordWrap" Margin="10"/>-->
 
-            <customControls:AdmobControl/>
-            <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
-        </VerticalStackLayout>
-    </ScrollView>
+                    <customControls:AdmobControl/>
+                    <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
+                </VerticalStackLayout>
+            </ScrollView>
         </RefreshView>
         <Border Background="LightGray"
 HeightRequest="40"
@@ -81,4 +82,4 @@ StrokeShape="RoundRectangle 30">
                IsVisible="{Binding IsBusy}" />
         </Border>
     </Grid>
-</ContentPage>
+</pages:EdgeToEdgePage>

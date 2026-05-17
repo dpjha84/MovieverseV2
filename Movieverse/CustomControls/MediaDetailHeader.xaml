@@ -8,14 +8,17 @@
              x:DataType="customControls:MediaDetailHeader"
              x:Name="root">
 
-    <!-- Fixed row heights to avoid Auto measurement cascades -->
-    <Grid RowDefinitions="250,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+          x:Name="RootGrid">
 
         <!-- ── Row 0: Backdrop Header ─────────────────────────────────── -->
-        <Grid Grid.Row="0">
+        <Grid Grid.Row="0"
+              x:Name="BackdropGrid"
+              HeightRequest="250">
+
             <Image Aspect="AspectFill"
-                   HeightRequest="250"
-                   Source="{Binding Source={x:Reference root}, Path=Backdrop}" />
+                   Source="{Binding Source={x:Reference root}, Path=Backdrop}"
+                   x:Name="BackdropImage" />
 
             <BoxView>
                 <BoxView.Background>
@@ -41,7 +44,8 @@
                        Aspect="AspectFill" />
             </Border>
 
-            <customControls:BackButton HorizontalOptions="Start"
+            <customControls:BackButton x:Name="BackButtonControl"
+                                       HorizontalOptions="Start"
                                        VerticalOptions="Start"
                                        Margin="10" />
 
@@ -51,7 +55,8 @@
                     VerticalOptions="Start"
                     Margin="10"
                     Background="#80000000"
-                    Padding="8">
+                    Padding="8"
+                    x:Name="HomeButtonBorder">
                 <ImageButton Source="{StaticResource IconHome}"
                              Clicked="BtnHome_OnClicked" />
             </Border>
@@ -59,7 +64,8 @@
             <!-- Title + Year pinned to bottom -->
             <Grid RowDefinitions="Auto,Auto"
                   Padding="20,0,20,10"
-                  VerticalOptions="End">
+                  VerticalOptions="End"
+                  x:Name="TitleGrid">
                 <Label Grid.Row="0"
                        Text="{Binding Source={x:Reference root}, Path=Title}"
                        FontSize="28"
@@ -75,7 +81,6 @@
         </Grid>
 
         <!-- ── Row 1: Genre / Duration / Release / Episode ────────────── -->
-        <!-- Single label updated per media type — avoids 4 separate IsVisible checks -->
         <Grid Grid.Row="1"
               Padding="10,8,10,0"
               RowDefinitions="Auto,Auto,Auto,Auto"
@@ -83,23 +88,26 @@
             <Label Grid.Row="0"
                    Style="{StaticResource SmallLabel}"
                    IsVisible="{Binding Source={x:Reference root}, Path=HasGenreText}"
-                   Text="{Binding Source={x:Reference root}, Path=GenreText}" HorizontalOptions="Center" />
+                   Text="{Binding Source={x:Reference root}, Path=GenreText}"
+                   HorizontalOptions="Center" />
             <Label Grid.Row="1"
                    Style="{StaticResource SmallLabel}"
                    IsVisible="{Binding Source={x:Reference root}, Path=HasDuration}"
-                   Text="{Binding Source={x:Reference root}, Path=Duration}" HorizontalOptions="Center" />
+                   Text="{Binding Source={x:Reference root}, Path=Duration}"
+                   HorizontalOptions="Center" />
             <Label Grid.Row="2"
                    Style="{StaticResource SmallLabel}"
                    IsVisible="{Binding Source={x:Reference root}, Path=HasReleaseDate}"
-                   Text="{Binding Source={x:Reference root}, Path=ReleaseDate}" HorizontalOptions="Center" />
+                   Text="{Binding Source={x:Reference root}, Path=ReleaseDate}"
+                   HorizontalOptions="Center" />
             <Label Grid.Row="3"
                    Style="{StaticResource SmallLabel}"
                    IsVisible="{Binding Source={x:Reference root}, Path=HasEpisodeNumber}"
-                   Text="{Binding Source={x:Reference root}, Path=EpisodeNumber, StringFormat='Episode: {0}'}" HorizontalOptions="Center" />
+                   Text="{Binding Source={x:Reference root}, Path=EpisodeNumber, StringFormat='Episode: {0}'}"
+                   HorizontalOptions="Center" />
         </Grid>
 
         <!-- ── Row 2: Action Buttons ──────────────────────────────────── -->
-        <!-- Fixed column widths prevent re-measure when IsVisible changes -->
         <Grid Grid.Row="2"
               ColumnDefinitions="*,*,*,*"
               ColumnSpacing="25"
@@ -159,8 +167,6 @@
                        Text="{Binding Source={x:Reference root}, Path=TmdbRating}" />
             </Grid>
 
-            <!-- IMDb — always reserve space, just hide content when not loaded -->
-            <!-- This prevents Grid re-measure when rating arrives late -->
             <Grid Grid.Column="3"
                   RowDefinitions="40,Auto"
                   RowSpacing="5">
@@ -177,7 +183,6 @@
                        Style="{StaticResource SmallLabel}"
                        Text="{Binding Source={x:Reference root}, Path=ImdbRating}" />
             </Grid>
-
         </Grid>
 
         <!-- ── Row 3: Watch Providers ─────────────────────────────────── -->
@@ -188,7 +193,7 @@
             <Label Grid.Row="0"
                    Style="{StaticResource LargeLabel}"
                    Text="Watch On"
-                   FontAttributes="Bold"/>
+                   FontAttributes="Bold" />
             <CollectionView Grid.Row="1"
                             ItemsSource="{Binding Source={x:Reference root}, Path=WatchProviders}"
                             HeightRequest="80"
@@ -234,7 +239,7 @@
                IsVisible="{Binding Source={x:Reference root}, Path=HasTagline}"
                Text="{Binding Source={x:Reference root}, Path=Tagline}"
                LineBreakMode="WordWrap"
-               FontAttributes="Bold"/>
+               FontAttributes="Bold" />
 
         <!-- ── Row 5: Overview ────────────────────────────────────────── -->
         <Label Grid.Row="5"

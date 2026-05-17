@@ -1,8 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
-
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<pages:EdgeToEdgePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Movieverse.Pages.DetailsPage"
+             xmlns:pages="clr-namespace:Movieverse.Pages"
              xmlns:viewmodels="clr-namespace:Movieverse.PageModels"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:selectors="clr-namespace:Movieverse.Selectors"
@@ -11,10 +10,9 @@
              Shell.TabBarIsVisible="False"
              Shell.NavBarIsVisible="False"
              NavigationPage.HasBackButton="True"
-             Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
-             Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}">
+             Padding="0">
 
-    <ContentPage.Behaviors>
+    <pages:EdgeToEdgePage.Behaviors>
         <toolkit:EventToCommandBehavior
             EventName="NavigatedTo"
             Command="{Binding NavigatedToCommand}" />
@@ -24,15 +22,15 @@
         <toolkit:EventToCommandBehavior
             EventName="Appearing"
             Command="{Binding AppearingCommand}" />
-    </ContentPage.Behaviors>
+    </pages:EdgeToEdgePage.Behaviors>
 
-    <ContentPage.Resources>
+    <pages:EdgeToEdgePage.Resources>
         <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
                                                PeopleListTemplate="{StaticResource PeopleListRow}"
                                                MovieListTemplate="{StaticResource MovieListRow}"
                                                VideoTemplate="{StaticResource VideoListRow}"
                                                DiscoverTemplate="{StaticResource DiscoverIemsRow}" />
-    </ContentPage.Resources>
+    </pages:EdgeToEdgePage.Resources>
 
     <Grid>
         <RefreshView Command="{Binding RefreshCommand}"
@@ -96,4 +94,4 @@
                                WidthRequest="30" />
         </Border>
     </Grid>
-</ContentPage>
+</pages:EdgeToEdgePage>

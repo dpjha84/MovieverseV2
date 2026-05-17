@@ -3,6 +3,7 @@ using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Android.Views;
+using AndroidX.Core.View;
 using Plugin.Firebase.Auth.Google;
 
 namespace Movieverse
@@ -14,30 +15,33 @@ namespace Movieverse
     {
         protected override void OnCreate(Bundle savedInstanceState)
         {
-            base.OnCreate(savedInstanceState);
-
-            SetStatusBarColor();
+            WindowCompat.SetDecorFitsSystemWindows(Window!, false);
+            base.OnCreate(savedInstanceState); // ← base first
+            
+            EnableEdgeToEdge();               // ← then set colors
+            SetSystemBarAppearance();
         }
 
-        private void SetStatusBarColor()
+        private void EnableEdgeToEdge()
         {
-            if (!OperatingSystem.IsAndroidVersionAtLeast(23)) return;
-
             Window.SetStatusBarColor(Android.Graphics.Color.ParseColor("#17171a"));
+            Window.SetNavigationBarColor(Android.Graphics.Color.ParseColor("#17171a"));
 
-            if (OperatingSystem.IsAndroidVersionAtLeast(30))
+            if (OperatingSystem.IsAndroidVersionAtLeast(29))
             {
-                // Android 11+ — use InsetsController
-                Window.InsetsController?.SetSystemBarsAppearance(
-                    0,                                          // 0 = light icons (white) for dark background
-                    (int)WindowInsetsControllerAppearance.LightStatusBars);
+                Window.NavigationBarContrastEnforced = false;
+                Window.StatusBarContrastEnforced = false; // ← add this
             }
-            else
+        }
+
+        private void SetSystemBarAppearance()
+        {
+            var insetsController = WindowCompat.GetInsetsController(Window, Window.DecorView);
+            if (insetsController != null)
             {
-                // Android 6-10 — use legacy SystemUiVisibility
-#pragma warning disable CA1422
-                Window.DecorView.SystemUiVisibility = 0;        // 0 = light icons
-#pragma warning restore CA1422
+                // AppearanceLight = false means white icons (for dark backgrounds)
+                insetsController.AppearanceLightStatusBars = false;
+                insetsController.AppearanceLightNavigationBars = false;
             }
         }
 

@@ -1,9 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<pages:EdgeToEdgePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Movieverse.Pages.SeasonDetailsPage"
              x:Name="Mdp"
+             xmlns:pages="clr-namespace:Movieverse.Pages"
              xmlns:viewModels="clr-namespace:Movieverse.PageModels"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:selectors="clr-namespace:Movieverse.Selectors"
@@ -14,7 +13,7 @@
              Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
              Shell.ForegroundColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}"
              NavigationPage.HasBackButton="True">
-    <ContentPage.Behaviors>
+    <pages:EdgeToEdgePage.Behaviors>
         <toolkit:EventToCommandBehavior
         EventName="NavigatedTo"
         Command="{Binding NavigatedToCommand}" />
@@ -24,8 +23,8 @@
         <toolkit:EventToCommandBehavior
         EventName="Appearing"                
         Command="{Binding AppearingCommand}" />
-    </ContentPage.Behaviors>
-    <ContentPage.Resources>
+    </pages:EdgeToEdgePage.Behaviors>
+    <pages:EdgeToEdgePage.Resources>
         <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
                                                PeopleListTemplate="{StaticResource PeopleListRow}"
                                                MovieListTemplate="{StaticResource MovieListRow}"
@@ -33,7 +32,7 @@
                                                SeasonEpisodeTemplate="{StaticResource SeasonEpisodeListRow}" />
         <!--SeasonTemplate="{StaticResource SeasonListLocalTemplate}"
                                              ReviewsTemplate="{StaticResource ReviewsListLocalTemplate}"/>-->
-    </ContentPage.Resources>
+    </pages:EdgeToEdgePage.Resources>
     
     <Grid>
         <RefreshView
@@ -71,4 +70,4 @@ StrokeShape="RoundRectangle 30">
                IsVisible="{Binding IsBusy}" />
     </Border>
     </Grid>
-</ContentPage>
+</pages:EdgeToEdgePage>

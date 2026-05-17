@@ -5,7 +5,7 @@ using Plugin.Firebase.Auth.Platforms.Android;
 
 namespace Movieverse.Pages
 {
-    public partial class MainPage : BasePage
+    public partial class MainPage : EdgeToEdgePage
     {
         private readonly IAuthService googleService;
 

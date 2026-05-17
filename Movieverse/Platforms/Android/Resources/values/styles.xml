@@ -1,14 +1,21 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<style name="Maui.SplashTheme" parent="Maui.MainTheme">
-		<item name="android:statusBarColor">#17171a</item>
-		<item name="android:navigationBarColor">#17171a</item>
+		<item name="android:statusBarColor">@android:color/transparent</item>
+		<item name="android:navigationBarColor">@android:color/transparent</item>
 		<item name="android:windowLightStatusBar">false</item>
+
+		<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
 	</style>
 
-	<style name="Maui.MainTheme" parent="Theme.Material3.DayNight">
-		<item name="android:statusBarColor">#17171a</item>
-		<item name="android:navigationBarColor">#17171a</item>
-		<item name="android:windowLightStatusBar">false</item>
+	<style name="Maui.MainTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+		<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+
+		<item name="android:statusBarColor">@android:color/transparent</item>
+		<item name="android:navigationBarColor">@android:color/transparent</item>
+
+		<item name="android:enforceNavigationBarContrast">false</item>
+
+		<item name="android:windowBackground">#17171a</item>
 	</style>
 </resources>

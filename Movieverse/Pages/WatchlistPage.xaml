@@ -1,22 +1,18 @@
-<?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:viewModels="using:Movieverse.PageModels"
-             xmlns:customControls="using:Movieverse.CustomControls"
+             x:Class="Movieverse.Pages.WatchlistPage"
+             xmlns:viewModels="clr-namespace:Movieverse.PageModels"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-             xmlns:selectors="using:Movieverse.Selectors"
-             x:Class="Movieverse.Pages.WatchlistPage"             
-             x:DataType="viewModels:WatchlistPageModel"
              xmlns:custom="clr-namespace:Movieverse.CustomControls"
+             x:DataType="viewModels:WatchlistPageModel"
+             xmlns:selectors="using:Movieverse.Selectors"
              Shell.TabBarIsVisible="True"
-             Shell.BackgroundColor="{StaticResource DarkBackground}"
-             Shell.ForegroundColor="{StaticResource LabelTextDark}">
-    <Shell.TitleView>
-        <Label
-       Text="Track your data" VerticalOptions="Center"
-       Style="{StaticResource BoldLargeLabel}" />
-    </Shell.TitleView>
+             Shell.NavBarIsVisible="False">
+    
     <ContentPage.Behaviors>
+        <toolkit:StatusBarBehavior 
+            StatusBarColor="#17171a" 
+            StatusBarStyle="LightContent" />
         <toolkit:EventToCommandBehavior
             EventName="NavigatedTo"
             Command="{Binding NavigatedToCommand}" />
@@ -30,6 +26,7 @@
     EventName="Appearing"                
     Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>
+    
     <ContentPage.Resources>
         <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
                                                PeopleListTemplate="{StaticResource PeopleListRow}"
