@@ -22,9 +22,13 @@
             <ShellContent ContentTemplate="{DataTemplate pages:TrailersPage}" />
         </Tab>
 
+        <Tab Title="Search" Icon="{StaticResource IconSearch}" x:Name="shelltab_2">
+            <ShellContent ContentTemplate="{DataTemplate pages:SearchPage}" />
+        </Tab>
+
         <Tab Title="Your stuff"
              Icon="{StaticResource IconWatchlist}"
-             x:Name="shelltab_2">
+             x:Name="shelltab_3">
             <ShellContent Title="Watchlist"
                           Icon="{StaticResource IconWatchlist}"
                           ContentTemplate="{DataTemplate pages:WatchlistPage}" />
@@ -38,7 +42,7 @@
 
         <Tab Title="Profile"
              Icon="{StaticResource IconUser}"
-             x:Name="shelltab_3">
+             x:Name="shelltab_4">
             <ShellContent 
                           ContentTemplate="{DataTemplate pages:SettingsPage}" />
         </Tab>

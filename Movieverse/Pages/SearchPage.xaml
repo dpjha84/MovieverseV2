@@ -8,7 +8,7 @@
              xmlns:selectors="clr-namespace:Movieverse.Selectors"
              xmlns:custom="clr-namespace:Movieverse.CustomControls"
              Shell.NavBarIsVisible="False"
-             Shell.TabBarIsVisible="False"
+             Shell.TabBarIsVisible="True"
              Shell.BackgroundColor="{StaticResource DarkBackground}"
              x:DataType="viewModels:SearchViewModel">
 
@@ -17,11 +17,7 @@
                                                PeopleListTemplate="{StaticResource PeopleListRow}"
                                                MovieListTemplate="{StaticResource MovieListRow}" />
     </ContentPage.Resources>
-
-    <!-- Row 0: status bar spacer -->
-    <!-- Row 1: search bar -->
-    <!-- Row 2: content -->
-    <!-- Row 3: ad -->
+    
     <Grid RowDefinitions="Auto,56,*,Auto"
           RowSpacing="0"
           BackgroundColor="{StaticResource DarkBackground}">
@@ -34,15 +30,34 @@
 
         <!-- Row 1: Back + Search Entry -->
         <Grid Grid.Row="1"
-              ColumnDefinitions="44,*"
+              ColumnDefinitions="*"
               ColumnSpacing="0"
-              Padding="0,8,12,8"
+              Padding="20,10"
               VerticalOptions="Center">
 
-            <custom:BackButton Grid.Column="0"
-                               VerticalOptions="Center" />
+            <!--<custom:BackButton Grid.Column="0"
+                               VerticalOptions="Center" />-->
+            <Border Grid.Column="0" Style="{StaticResource Searchbar}" HorizontalOptions="Fill" StrokeThickness="1" Stroke="LightGray">
+                <SearchBar x:Name="txtSearch"
+                           Text="{Binding SearchQuery, Mode=TwoWay}"
+                           TextChanged="SearchBar_OnTextChanged"
+                           BackgroundColor="Black" 
+                           SearchIconColor="Gray"
+                           Style="{StaticResource SmallLabel}"
+                           PlaceholderColor="Gray"
+                           Placeholder="Search Movie, TV Show or People...">
+                    <SearchBar.Behaviors>
+                        <toolkit:UserStoppedTypingBehavior
+                            Command="{Binding PerformSearchCommand}"
+                            CommandParameter="{Binding Text, Source={x:Reference txtSearch}}"
+                            StoppedTypingTimeThreshold="800"
+                            MinimumLengthThreshold="0"
+                            ShouldDismissKeyboardAutomatically="true" />
+                    </SearchBar.Behaviors>
+                </SearchBar>
+            </Border>
 
-            <Border Grid.Column="1"
+            <!--<Border Grid.Column="1"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 30"
                     Padding="0"
@@ -54,24 +69,23 @@
                        TextChanged="SearchBar_OnTextChanged"
                        Style="{StaticResource MediumLabel}"
                        Placeholder="Search Movie, TV Show or People..."
-                       PlaceholderColor="Gray"
+                       PlaceholderColor="LightGray"
                        Margin="10,0">
                     <Entry.Behaviors>
                         <toolkit:UserStoppedTypingBehavior
                             Command="{Binding PerformSearchCommand}"
                             CommandParameter="{Binding Text, Source={x:Reference txtSearch}}"
-                            StoppedTypingTimeThreshold="1000"
+                            StoppedTypingTimeThreshold="800"
                             MinimumLengthThreshold="0"
-                            ShouldDismissKeyboardAutomatically="false" />
+                            ShouldDismissKeyboardAutomatically="true" />
                     </Entry.Behaviors>
                 </Entry>
-            </Border>
+            </Border>-->
         </Grid>
 
         <!-- Row 2: Results / History -->
         <Grid Grid.Row="2">
 
-            <!-- Empty state -->
             <VerticalStackLayout IsVisible="{Binding IsEmpty}"
                                  VerticalOptions="Center"
                                  HorizontalOptions="Center"
@@ -87,14 +101,14 @@
                        FontSize="13" />
             </VerticalStackLayout>
 
-            <!-- Single CollectionView with header for recent searches -->
+             <!-- Single CollectionView with header for recent searches -->
             <CollectionView x:Name="CvSearchedData"
                             ItemsSource="{Binding MovieListsToDisplay}"
                             ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
                             VerticalScrollBarVisibility="Never">
 
-                <CollectionView.Header>
-                    <!-- Recent searches — only visible when no active search -->
+                <!--<CollectionView.Header>
+                     --><!--Recent searches — only visible when no active search--><!-- 
                     <VerticalStackLayout IsVisible="{Binding HasSearchHistory}"
                                         Padding="0,8,0,0">
                         <Grid ColumnDefinitions="*,Auto"
@@ -118,7 +132,7 @@
                                         ItemTemplate="{StaticResource SearchHistoryTemplate}"
                                         VerticalScrollBarVisibility="Never" />
                     </VerticalStackLayout>
-                </CollectionView.Header>
+                </CollectionView.Header>-->
 
             </CollectionView>
         </Grid>

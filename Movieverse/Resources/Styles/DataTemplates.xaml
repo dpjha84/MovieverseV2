@@ -65,7 +65,7 @@
 
             <!-- 5. TMDB Rating badge — bottom right -->
             <Border Background="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
-                    Margin="10,100"
+                    Margin="10,50"
                     HorizontalOptions="End"
                     VerticalOptions="Start"
                     Padding="8,4"
@@ -79,12 +79,12 @@
                 </HorizontalStackLayout>
             </Border>
             
-            <Border Margin="15,50"
+            <!--<Border Margin="15,50"
         HorizontalOptions="End"
         VerticalOptions="Start"
         Padding="0">
                 <customControls:SearchControl HorizontalOptions="End" VerticalOptions="Start"/>
-            </Border>
+            </Border>-->
             
             <!--Top provider logo-->
             <Border Padding="0"
@@ -475,7 +475,7 @@ CommandParameter="{Binding .}" />
         StrokeShape="RoundRectangle 10"
         VerticalOptions="Center">
                         <Label Text="{Binding ExtraInfo1}"
-           FontSize="9"
+           FontSize="10"
            FontAttributes="Bold"
            TextColor="White" />
                     </Border>
@@ -486,7 +486,7 @@ StrokeThickness="0"
 StrokeShape="RoundRectangle 10"
 VerticalOptions="Center">
                         <Label Text="{Binding ExtraInfo2}"
-   FontSize="9"
+   FontSize="10"
    FontAttributes="Bold"
    TextColor="White" />
                     </Border>

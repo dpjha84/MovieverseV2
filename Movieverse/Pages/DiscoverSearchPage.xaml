@@ -1,0 +1,551 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage x:Class="Movieverse.Pages.DiscoverSearchPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Name="Dsp"
+             xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:selectors="clr-namespace:Movieverse.Selectors"
+             xmlns:custom="clr-namespace:Movieverse.CustomControls"
+             xmlns:models="clr-namespace:Movieverse.Models"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="True"
+             Shell.BackgroundColor="{StaticResource DarkBackground}"
+             x:DataType="viewModels:DiscoverSearchViewModel">
+
+    <ContentPage.Resources>
+        <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
+                                           PeopleListTemplate="{StaticResource PeopleListRow}"
+                                           MovieListTemplate="{StaticResource MovieListRow}" />
+    </ContentPage.Resources>
+
+    <!-- Row 0: status bar spacer -->
+    <!-- Row 1: page title + search bar -->
+    <!-- Row 2: mode toggle (Browse / Search) -->
+    <!-- Row 3: filters strip (visible in Browse mode) -->
+    <!-- Row 4: content -->
+    <!-- Row 5: ad -->
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto"
+          RowSpacing="0"
+          BackgroundColor="{StaticResource DarkBackground}">
+
+        <!-- Row 0: Status bar spacer -->
+        <BoxView Grid.Row="0"
+                 x:Name="StatusBarSpacer"
+                 HeightRequest="0"
+                 BackgroundColor="{StaticResource DarkBackground}" />
+
+        <!-- Row 1: Title + Search Bar -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,44"
+              Padding="16,12,12,8"
+              ColumnSpacing="0">
+
+            <!-- Search bar (expands full width when focused) -->
+            <Border Grid.Column="0"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 30"
+                    Padding="0"
+                    HorizontalOptions="Fill"
+                    Style="{StaticResource Searchbar}"
+                    VerticalOptions="Center">
+                <Grid ColumnDefinitions="40,*,40">
+                    <!-- Search icon -->
+                    <Label Grid.Column="0"
+                           Text="&#xf002;"
+                           FontFamily="FontAwesomeSolid"
+                           FontSize="15"
+                           TextColor="Gray"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                    <Entry x:Name="TxtSearch"
+                           Grid.Column="1"
+                           ClearButtonVisibility="WhileEditing"
+                           TextChanged="SearchBar_OnTextChanged"
+                           Focused="SearchBar_OnFocused"
+                           Unfocused="SearchBar_OnUnfocused"
+                           Style="{StaticResource MediumLabel}"
+                           Placeholder="Movies, shows, people..."
+                           PlaceholderColor="Gray"
+                           ReturnType="Search"
+                           Margin="0,0">
+                        <Entry.Behaviors>
+                            <toolkit:UserStoppedTypingBehavior
+                                Command="{Binding PerformSearchCommand}"
+                                CommandParameter="{Binding Text, Source={x:Reference TxtSearch}}"
+                                StoppedTypingTimeThreshold="800"
+                                MinimumLengthThreshold="2"
+                                ShouldDismissKeyboardAutomatically="false" />
+                        </Entry.Behaviors>
+                    </Entry>
+                </Grid>
+            </Border>
+
+            <!-- Cancel button — only visible when search is active -->
+            <Button Grid.Column="1"
+                    Text="Cancel"
+                    Clicked="CancelSearch_OnClicked"
+                    FontSize="13"
+                    TextColor="{StaticResource Primary}"
+                    BackgroundColor="Transparent"
+                    Padding="4,0,0,0"
+                    IsVisible="{Binding IsSearchActive}"
+                    VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Row 2: Browse / Results toggle tabs -->
+        <Grid Grid.Row="2"
+              ColumnDefinitions="*,*"
+              Margin="16,0,16,0"
+              IsVisible="{Binding IsSearchActive, Converter={StaticResource InvertedBoolConverter}}">
+
+            <!-- Browse tab -->
+            <Border Grid.Column="0"
+                    Padding="0,8"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 0">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border"
+                                 Binding="{Binding IsBrowseMode}"
+                                 Value="True">
+                        <Setter Property="StrokeThickness" Value="2" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label Text="Browse"
+                       HorizontalTextAlignment="Center"
+                       FontSize="14"
+                       FontAttributes="{Binding IsBrowseMode, Converter={StaticResource BoolToFontAttributesConverter}}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetBrowseModeCommand}" />
+                    </Label.GestureRecognizers>
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label"
+                                     Binding="{Binding IsBrowseMode}"
+                                     Value="True">
+                            <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Label"
+                                     Binding="{Binding IsBrowseMode}"
+                                     Value="False">
+                            <Setter Property="TextColor" Value="Gray" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </Border>
+
+            <!-- Trending tab -->
+            <Border Grid.Column="1"
+                    Padding="0,8"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 0">
+                <Label Text="Trending"
+                       HorizontalTextAlignment="Center"
+                       FontSize="14">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetTrendingModeCommand}" />
+                    </Label.GestureRecognizers>
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label"
+                                     Binding="{Binding IsBrowseMode}"
+                                     Value="False">
+                            <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Label"
+                                     Binding="{Binding IsBrowseMode}"
+                                     Value="True">
+                            <Setter Property="TextColor" Value="Gray" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </Border>
+        </Grid>
+
+        <!-- Row 3: Filter chips strip (Browse mode only) -->
+        <VerticalStackLayout Grid.Row="3"
+                             Spacing="0"
+                             IsVisible="{Binding IsFilterStripVisible}">
+
+            <!-- Divider -->
+            <BoxView HeightRequest="1"
+                     Margin="16,4,16,8"
+                     BackgroundColor="#2A2A2A" />
+
+            <!-- Content type toggle: Movie / TV -->
+            <HorizontalStackLayout Spacing="8"
+                                   Padding="16,0,16,8">
+                <!-- Movie chip -->
+                <Border StrokeThickness="1"
+                        StrokeShape="RoundRectangle 20"
+                        Padding="12,6">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding IsMovieMode}"
+                                     Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                            <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding IsMovieMode}"
+                                     Value="False">
+                            <Setter Property="BackgroundColor" Value="Transparent" />
+                            <Setter Property="Stroke" Value="Gray" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="Movies"
+                           FontSize="13">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleContentTypeCommand}"
+                                                  CommandParameter="Movie" />
+                        </Label.GestureRecognizers>
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding IsMovieMode}"
+                                         Value="True">
+                                <Setter Property="TextColor" Value="White" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding IsMovieMode}"
+                                         Value="False">
+                                <Setter Property="TextColor" Value="Gray" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+
+                <!-- TV chip -->
+                <Border StrokeThickness="1"
+                        StrokeShape="RoundRectangle 20"
+                        Padding="12,6">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding IsMovieMode}"
+                                     Value="False">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                            <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding IsMovieMode}"
+                                     Value="True">
+                            <Setter Property="BackgroundColor" Value="Transparent" />
+                            <Setter Property="Stroke" Value="Gray" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="TV Shows"
+                           FontSize="13">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleContentTypeCommand}"
+                                                  CommandParameter="TV" />
+                        </Label.GestureRecognizers>
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding IsMovieMode}"
+                                         Value="False">
+                                <Setter Property="TextColor" Value="White" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding IsMovieMode}"
+                                         Value="True">
+                                <Setter Property="TextColor" Value="Gray" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+
+                <!-- Spacer then active-filter count badge -->
+                <Label Text="{Binding ActiveFilterCount, StringFormat='{0} filters'}"
+                       IsVisible="{Binding HasActiveFilters}"
+                       TextColor="{StaticResource Primary}"
+                       FontSize="12"
+                       VerticalOptions="Center" />
+
+                <!-- Clear filters -->
+                <Button Text="Clear"
+                        IsVisible="{Binding HasActiveFilters}"
+                        Command="{Binding ClearFiltersCommand}"
+                        Style="{StaticResource TagButton}"
+                        FontSize="12"
+                        Padding="8,4"
+                        VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <!-- Genre horizontal scroll -->
+            <Label Text="Genre"
+                   Style="{StaticResource MediumLabel}"
+                   Margin="16,4,16,4"
+                   FontSize="13"
+                   TextColor="Gray" />
+
+            <ScrollView Orientation="Horizontal"
+                        HorizontalScrollBarVisibility="Never"
+                        Margin="0,0,0,6">
+                <BindableLayout.ItemsSource>
+                    <x:Array Type="{x:Type x:String}" />
+                </BindableLayout.ItemsSource>
+                <HorizontalStackLayout x:Name="GenreChipsLayout"
+                                       Spacing="8"
+                                       Padding="16,0">
+                    <!-- Genre chips built in code-behind from ViewModel.Genres -->
+                    <CollectionView ItemsSource="{Binding Genres}"
+                                    SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal"
+                                               ItemSpacing="8" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:GenreItem">
+                                <Border StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 20"
+                                        Padding="12,6">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding IsSelected}"
+                                                     Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                            <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding IsSelected}"
+                                                     Value="False">
+                                            <Setter Property="BackgroundColor" Value="Transparent" />
+                                            <Setter Property="Stroke" Value="Gray" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="{Binding Name}"
+                                           FontSize="13">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={x:Reference Dsp}, Path=BindingContext.ToggleGenreCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Label.GestureRecognizers>
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label"
+                                                         Binding="{Binding IsSelected}"
+                                                         Value="True">
+                                                <Setter Property="TextColor" Value="White" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label"
+                                                         Binding="{Binding IsSelected}"
+                                                         Value="False">
+                                                <Setter Property="TextColor" Value="Gray" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <!-- Year + Language row -->
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="8"
+                  Padding="16,0,16,8">
+
+                <!-- Year picker -->
+                <Border Grid.Column="0"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="12,8"
+                        BackgroundColor="#1C1C1E"
+                        Stroke="#3A3A3A">
+                    <Grid ColumnDefinitions="*,20">
+                        <Picker Grid.Column="0"
+                                Grid.ColumnSpan="2"
+                                Title="Year"
+                                TitleColor="Gray"
+                                TextColor="White"
+                                FontSize="13"
+                                ItemsSource="{Binding Years}"
+                                SelectedItem="{Binding SelectedYear}"
+                                BackgroundColor="Transparent" />
+                    </Grid>
+                </Border>
+
+                <!-- Language picker -->
+                <Border Grid.Column="1"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="12,8"
+                        BackgroundColor="#1C1C1E"
+                        Stroke="#3A3A3A">
+                    <Picker Title="Language"
+                            TitleColor="Gray"
+                            TextColor="White"
+                            FontSize="13"
+                            ItemsSource="{Binding Languages}"
+                            ItemDisplayBinding="{Binding DisplayName}"
+                            SelectedItem="{Binding SelectedLanguage}"
+                            BackgroundColor="Transparent" />
+                </Border>
+            </Grid>
+
+            <!-- Sort by -->
+            <Grid ColumnDefinitions="Auto,*"
+                  Padding="16,0,16,10"
+                  ColumnSpacing="8">
+                <Label Grid.Column="0"
+                       Text="Sort by"
+                       TextColor="Gray"
+                       FontSize="13"
+                       VerticalOptions="Center" />
+                <ScrollView Grid.Column="1"
+                            Orientation="Horizontal"
+                            HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout Spacing="8">
+                        <CollectionView ItemsSource="{Binding SortOptions}"
+                                        SelectionMode="None">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Horizontal"
+                                                   ItemSpacing="8" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:SortOption">
+                                    <Border StrokeThickness="1"
+                                            StrokeShape="RoundRectangle 20"
+                                            Padding="10,5">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border"
+                                                         Binding="{Binding IsSelected}"
+                                                         Value="True">
+                                                <Setter Property="BackgroundColor" Value="#2A2A2A" />
+                                                <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border"
+                                                         Binding="{Binding IsSelected}"
+                                                         Value="False">
+                                                <Setter Property="BackgroundColor" Value="Transparent" />
+                                                <Setter Property="Stroke" Value="#3A3A3A" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding DisplayName}"
+                                               FontSize="12">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer
+                                                    Command="{Binding Source={x:Reference Dsp}, Path=BindingContext.SelectSortCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                            </Label.GestureRecognizers>
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label"
+                                                             Binding="{Binding IsSelected}"
+                                                             Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label"
+                                                             Binding="{Binding IsSelected}"
+                                                             Value="False">
+                                                    <Setter Property="TextColor" Value="Gray" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </Grid>
+        </VerticalStackLayout>
+
+        <!-- Row 4: Main content area -->
+        <Grid Grid.Row="4">
+
+            <!-- Empty / no results state -->
+            <VerticalStackLayout IsVisible="{Binding IsEmpty}"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="12"
+                                 Padding="40">
+                <Label Text="No results found"
+                       HorizontalTextAlignment="Center"
+                       TextColor="Gray"
+                       FontSize="16" />
+                <Label Text="Try adjusting your filters or search term"
+                       HorizontalTextAlignment="Center"
+                       TextColor="Gray"
+                       FontSize="13" />
+            </VerticalStackLayout>
+
+            <!-- Results grid -->
+            <CollectionView x:Name="CvResults"
+                            ItemsSource="{Binding MovieListsToDisplay}"
+                            ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
+                            IsVisible="{Binding IsEmpty, Converter={StaticResource InvertedBoolConverter}}"
+                            RemainingItemsThreshold="5"
+                            RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}"
+                            VerticalScrollBarVisibility="Never">
+
+                <CollectionView.Header>
+                    <!-- Section title -->
+                    <Label Text="{Binding SectionTitle}"
+                           Style="{StaticResource MediumLabel}"
+                           Margin="16,12,16,8"
+                           FontSize="16" />
+                </CollectionView.Header>
+
+                <CollectionView.Footer>
+                    <!-- Load more indicator -->
+                    <ActivityIndicator IsRunning="{Binding IsLoadingMore}"
+                                       IsVisible="{Binding IsLoadingMore}"
+                                       Style="{StaticResource Loading}"
+                                       Margin="0,8,0,16" />
+                </CollectionView.Footer>
+
+            </CollectionView>
+
+            <!-- Search results CollectionView (active search) -->
+            <CollectionView x:Name="CvSearchedData"
+                            ItemsSource="{Binding SearchResults}"
+                            ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
+                            IsVisible="{Binding IsSearchActive}"
+                            VerticalScrollBarVisibility="Never">
+
+                <CollectionView.Header>
+                    <!-- Recent searches header — shown when text is empty -->
+                    <VerticalStackLayout IsVisible="{Binding HasSearchHistory}"
+                                        Padding="0,8,0,0">
+                        <Grid ColumnDefinitions="*,Auto"
+                              Padding="16,0">
+                            <Label Grid.Column="0"
+                                   Text="Recent Searches"
+                                   Style="{StaticResource MediumLabel}"
+                                   VerticalOptions="Center" />
+                            <Button Grid.Column="1"
+                                    x:Name="BtnSearchHistory"
+                                    Clicked="ClearHistory_OnClicked"
+                                    WidthRequest="50"
+                                    Padding="0,2"
+                                    FontSize="12"
+                                    VerticalOptions="Center"
+                                    Style="{StaticResource TagButton}"
+                                    Text="Clear" />
+                        </Grid>
+                        <CollectionView x:Name="CvSearchHistory"
+                                        ItemsSource="{Binding SearchHistory}"
+                                        ItemTemplate="{StaticResource SearchHistoryTemplate}"
+                                        VerticalScrollBarVisibility="Never" />
+                    </VerticalStackLayout>
+                </CollectionView.Header>
+
+            </CollectionView>
+        </Grid>
+
+        <!-- Row 5: Banner Ad -->
+        <custom:AdmobControl Grid.Row="5" />
+
+        <!-- Loading overlay -->
+        <Border Grid.RowSpan="6"
+                Background="White"
+                HeightRequest="40"
+                WidthRequest="40"
+                Padding="5"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                IsVisible="{Binding IsBusy}"
+                StrokeShape="RoundRectangle 20">
+            <ActivityIndicator Style="{StaticResource Loading}"
+                               IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}" />
+        </Border>
+    </Grid>
+</ContentPage>

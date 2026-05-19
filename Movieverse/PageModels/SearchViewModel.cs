@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using Movieverse.Models;
 using TMDbLib.Objects.Search;
 
@@ -7,23 +8,16 @@ namespace Movieverse.PageModels;
 
 public partial class SearchViewModel : BasePageModel
 {
-    // private readonly int _searchedMoviesPage = 1;
-    // private readonly int _searchedPersonsPage = 1;
-    // private readonly int _searchedTvShowsPage = 1;
-    //private readonly StorageService _storageService;
-
-    //private readonly _tmdbService __tmdbService;
-    //private IEnumerable<MovieList> _movieLists;
     [ObservableProperty] private string _searchQuery;
     [ObservableProperty] private bool _isEmpty = true;
+    [ObservableProperty] private bool _searchCompleted;
+    [ObservableProperty]
+    private bool isEntryFocused;
 
     public SearchViewModel(TmdbService tmdbService, StorageService storageService, IConnectivity connectivity,
         OClient oClient, ISettingsService settingsService)
         : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
-        //__tmdbService = _tmdbService;
-        //_storageService = storageService;
-        //SearchHistory.AddRange(_storageService.GetSearchHistory());
     }
     //protected List<MediaList> mediaLists = new();
     //public ObservableRangeCollection<MediaList> MovieListsToDisplay { get; } = new();
@@ -32,41 +26,6 @@ public partial class SearchViewModel : BasePageModel
 
     public ObservableRangeCollection<WatchableVisualMedia> SearchedPersons { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> SearchHistory { get; } = new();
-
-    //protected override async Task FillMediaLists()
-    //{
-    //    if (string.IsNullOrWhiteSpace(SearchQuery))
-    //    {
-    //        await base.FillMediaLists();
-    //        return;
-    //    }
-
-    //    var data = await __tmdbService.SearchMovies(SearchQuery);
-    //    var m = data.Results.OfType<SearchMovie>();
-    //    mediaLists = new List<MediaList>
-    //    {
-    //        new()
-    //        {
-    //            Title = "Movies",
-    //            Items = data.Results.OfType<SearchMovie>().ToMediaList(),
-    //            Container = SearchedMovies
-    //        },
-    //        new()
-    //        {
-    //            Title = "TV Shows",
-    //            Items = data.Results.OfType<SearchTv>().ToMediaList(),
-    //            Container = SearchedTvShows
-    //        },
-    //        new()
-    //        {
-    //            Title = "People",
-    //            Items = data.Results.OfType<SearchPerson>().ToMediaList(),
-    //            Container = SearchedPersons
-    //        }
-    //    };
-    //    await base.FillMediaLists();
-    //}
-
     protected override void ResetLists()
     {
         base.ResetLists();
@@ -87,23 +46,13 @@ public partial class SearchViewModel : BasePageModel
             SearchQuery = query;
             await FillMediaLists();
             SentryHelper.Send(() => SentrySdk.CaptureMessage($"PerformSearch query: {query}"));
-            //MainThread.BeginInvokeOnMainThread(async () =>
-            //{
-            //    await FillMediaLists();
-            //    SentryHelper.Send(() => SentrySdk.CaptureMessage($"PerformSearch query: {query}"));
-            //});
         }
         finally
         {
+            WeakReferenceMessenger.Default.Send(new DismissKeyboardMessage());
             IsBusy = false;
         }
     }
-
-    //[RelayCommand]
-    //private async Task Back()
-    //{
-    //    await Shell.Current.GoToAsync("..", true);
-    //}
 
     private async Task FillMediaLists()
     {
@@ -144,7 +93,14 @@ public partial class SearchViewModel : BasePageModel
         foreach (var list in MovieListsToDisplay)
             if (list.Items != null)
                 list.Container.AddRange(list.Items);
-        //await base.FillMediaLists();
+    }
+
+    public void ResetSearch()
+    {
+        SearchQuery = string.Empty;
+        IsEmpty = true;
+        SearchCompleted = false;
+        ResetLists();
     }
 
     protected override Task LoadData(bool isForceRefresh = false)

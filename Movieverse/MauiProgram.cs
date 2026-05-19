@@ -106,27 +106,36 @@ namespace Movieverse
                 });
 
             // Remove MAUI's default Entry underline and set cursor color on Android
-            EntryHandler.Mapper.AppendToMapping("Placeholder", static (h, v) =>
+            Microsoft.Maui.Handlers.SearchBarHandler.Mapper.AppendToMapping("CustomCursorColor", (handler, view) =>
             {
 #if ANDROID
-                h.PlatformView.BackgroundTintList =
-                    Android.Content.Res.ColorStateList.ValueOf(
-                        (Android.Graphics.Color)ToAndroid(Colors.Transparent));
-#endif
-#if ANDROID29_0_OR_GREATER
-                try
+                // Access the internal EditText of the SearchBar
+                int searchEditTextId = handler.PlatformView.Resources.GetIdentifier("search_src_text", "id", handler.PlatformView.Context.PackageName);
+                if (searchEditTextId > 0)
                 {
-                    h.PlatformView.TextCursorDrawable?.SetTint(Colors.White.ToPlatform());
-                }
-                catch (Exception e)
-                {
-                    SentrySdk.CaptureException(e);
+                    var editText = handler.PlatformView.FindViewById<Android.Widget.EditText>(searchEditTextId);
+                    if (editText != null)
+                    {
+                        // Set the cursor color dynamically (e.g., Purple)
+                        var purpleColor = Android.Graphics.Color.White;
+
+                        if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.Q)
+                        {
+                            // Modern Android (API 29+) approach
+                            editText.TextCursorDrawable?.SetColorFilter(new Android.Graphics.BlendModeColorFilter(purpleColor, Android.Graphics.BlendMode.SrcAtop));
+                        }
+                        else
+                        {
+                            // Older Android approach
+                            editText.TextCursorDrawable?.SetColorFilter(purpleColor, Android.Graphics.PorterDuff.Mode.SrcAtop);
+                        }
+                    }
                 }
 #endif
             });
 
-            // Core services
-            builder.Services.AddSingleton(Connectivity.Current);
+                // Core services
+                builder.Services.AddSingleton(Connectivity.Current);
             builder.Services.AddSingleton(MopupService.Instance);
             builder.Services.AddSingleton<OClient>();
             builder.Services.AddSingleton<StorageService>();
@@ -164,6 +173,7 @@ namespace Movieverse
             // Pages + ViewModels
             builder.Services.AddSingletonWithShellRoute<MainPage, MoviesViewModel>(nameof(MainPage));
             builder.Services.AddTransientWithShellRoute<SearchPage, SearchViewModel>(nameof(SearchPage));
+            //builder.Services.AddTransientWithShellRoute<DiscoverSearchPage, DiscoverSearchViewModel>(nameof(DiscoverSearchPage));
             builder.Services.AddTransientWithShellRoute<DetailsPage, MonkeyDetailsViewModel>("movie-details");
             builder.Services.AddTransientWithShellRoute<SeriesDetailsPage, SeriesDetailsViewModel>("series-details");
             builder.Services.AddTransientWithShellRoute<ItemsPage, ItemsPageModel>(nameof(ItemsPage));

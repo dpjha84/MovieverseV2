@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using Movieverse.Helpers;
 using Movieverse.Models;
 using System.Diagnostics;
@@ -195,6 +196,7 @@ public abstract partial class BasePageModel : ObservableObject
         try
         {
             SentryHelper.Send(() => SentrySdk.CaptureMessage($"GoToDetails: {monkey.MediaType} : {monkey.Name}"));
+            WeakReferenceMessenger.Default.Send(new NavigatingToDetailMessage());
             switch (monkey.MediaType)
             {
                 case MediaType.Movie:

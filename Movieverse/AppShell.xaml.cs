@@ -9,15 +9,6 @@ namespace Movieverse
         public AppShell()
         {
             InitializeComponent();
-
-            //Routing.RegisterRoute("MovieDetails", typeof(DetailsPage));
-            // REGISTER ROUTES: Essential for GoToAsync to work
-            ////Routing.RegisterRoute(nameof(Pages.DetailsPage), typeof(Pages.DetailsPage));
-            ////Routing.RegisterRoute(nameof(Pages.CastDetailsPage), typeof(Pages.CastDetailsPage));
-            //Routing.RegisterRoute(nameof(Pages.SeriesDetailsPage), typeof(Pages.SeriesDetailsPage));
-            //Routing.RegisterRoute(nameof(Pages.SearchPage), typeof(Pages.SearchPage));
-            //Routing.RegisterRoute(nameof(Pages.DisclaimerPage), typeof(Pages.DisclaimerPage));
-            //Routing.RegisterRoute(nameof(Pages.CustomizePreferencesPage), typeof(Pages.CustomizePreferencesPage));
         }
         public static async Task DisplaySnackbarAsync(string message)
         {
@@ -60,14 +51,28 @@ namespace Movieverse
                     case 1: shelltabbar.CurrentItem = shelltab_1; break;
                     case 2: shelltabbar.CurrentItem = shelltab_2; break;
                     case 3: shelltabbar.CurrentItem = shelltab_3; break;
+                    case 4: shelltabbar.CurrentItem = shelltab_4; break;
                 }
                 ;
             });
         }
 
-        //private void SfSegmentedControl_SelectionChanged(object sender, Syncfusion.Maui.Toolkit.SegmentedControl.SelectionChangedEventArgs e)
+        //protected override void OnNavigating(ShellNavigatingEventArgs args)
         //{
-        //    Application.Current!.UserAppTheme = e.NewIndex == 0 ? AppTheme.Light : AppTheme.Dark;
+        //    base.OnNavigating(args);
+
+        //    // Detect if the user clicked a tab to switch sections
+        //    if (args.Source == ShellNavigationSource.ShellSectionChanged)
+        //    {
+        //        // Safe and direct way to check the currently active page on screen
+        //        if (Shell.Current.CurrentPage is Movieverse.Pages.SearchPage searchPage)
+        //        {
+        //            if (searchPage.BindingContext is SearchViewModel viewModel)
+        //            {
+        //                viewModel.SearchQuery = string.Empty;
+        //            }
+        //        }
+        //    }
         //}
     }
 }

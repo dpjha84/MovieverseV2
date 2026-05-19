@@ -26,6 +26,7 @@ public class TmdbService
     private readonly ISettingsService _settingsService;
     private readonly Func<TSMovie, bool> filterNoise;
     private readonly CacheRepo _cacheRepo;
+    public TMDbClient Client => _tClient;
 
     public TmdbService(
         OClient oClient,
@@ -271,22 +272,80 @@ public class TmdbService
     // -------------------------------------------------------------------------
     // Movie lists
     // -------------------------------------------------------------------------
-    public async Task<List<WatchableVisualMedia>> GetTrendingAsync(int page = 1)
+    //public async Task<List<WatchableVisualMedia>> GetTrendingAsync(int page = 1)
+    //{
+    //    try
+    //    {
+    //        var data = await _cacheRepo.Default.GetOrCreateAsync($"trendingAll-{page}", async () =>
+    //        {
+    //            var movies = await _tClient.GetTrendingAllAsync(TimeWindow.Week, page).ConfigureAwait(false);
+    //            return Transformer.Instance.ToMediaList(movies.Results).ToList();
+    //        }).ConfigureAwait(false);
+
+    //        return data.Shuffle().Take(8).OrderByDescending(x => x.TmdbRating).ToList();
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        try { SentryHelper.SendException(ex); } catch { }
+    //        return new();
+    //    }
+    //}
+
+    public async Task<List<WatchableVisualMedia>> GetTrendingAsync(string lang = null, string region = null, int page = 1)
     {
         try
         {
-            var data = await _cacheRepo.Default.GetOrCreateAsync($"trendingAll-{page}", async () =>
-            {
-                var movies = await _tClient.GetTrendingAllAsync(TimeWindow.Day, page).ConfigureAwait(false);
-                return Transformer.Instance.ToMediaList(movies.Results).ToList();
-            }).ConfigureAwait(false);
+            // 1. Calculate the start date for the last 3 months
+            DateTime threeMonthsAgo = DateTime.UtcNow.AddMonths(-3);
+            DateTime today = DateTime.UtcNow;
+            lang ??= _settingsService.LangCode;
 
-            return data.Shuffle().Take(8).OrderByDescending(x => x.TmdbRating).ToList();
+            // Generate a cache key that honors the parameters and the rolling 3-month date bracket
+            string cacheKey = $"trendingAll-{lang}-{region}-{page}";
+
+            return await _cacheRepo.Default.GetOrCreateAsync(cacheKey, async () =>
+            {
+                // --- SOURCE 1: Popular Movies (Last 3 Months, sorted by popularity) ---
+                var movieQuery = _tClient.DiscoverMoviesAsync();
+                movieQuery.WherePrimaryReleaseDateIsAfter(threeMonthsAgo);
+                movieQuery.WherePrimaryReleaseDateIsBefore(today);
+                if (!string.IsNullOrEmpty(lang)) movieQuery.WhereOriginalLanguageIs(lang);
+                //if (!string.IsNullOrEmpty(region)) movieQuery.WhereRegionIs(region);
+                movieQuery.OrderBy(DiscoverMovieSortBy.PopularityDesc);
+
+                var movieItems = await movieQuery.Query(page).ConfigureAwait(false);
+                var topMovies = movieItems?.Results?.Where(x => x.VoteAverage > 7 && x.Popularity > 10).ToMediaList().Take(4).Shuffle().ToList() ?? new List<WatchableVisualMedia>();
+
+                // --- SOURCE 2: Popular TV Shows ---
+                var tvQuery = _tClient.DiscoverTvShowsAsync();
+                if (!string.IsNullOrEmpty(lang)) tvQuery.WhereOriginalLanguageIs(lang);
+                tvQuery.OrderBy(DiscoverTvShowSortBy.PopularityDesc);
+
+                var tvItems = await tvQuery.Query(page).ConfigureAwait(false);
+                var topTv = tvItems?.Results?.Where(x => x.VoteAverage > 7 && x.Popularity > 10).ToMediaList().Take(4).Shuffle().ToList() ?? new List<WatchableVisualMedia>();
+
+                // --- SOURCE 3: Trending Items (Reusing your logic pattern without the random shuffle) ---
+                var trendingResponse = await _tClient.GetTrendingAllAsync(TimeWindow.Week, page).ConfigureAwait(false);
+                var topTrending = Transformer.Instance.ToMediaList(trendingResponse?.Results)
+                                    .Take(4)
+                                    .ToList() ?? new List<WatchableVisualMedia>();
+
+                // --- COMBINE RESULTS IN THE SPECIFIED ORDER ---
+                var combinedResults = new List<WatchableVisualMedia>();
+                combinedResults.AddRange(topTv);       // Top 4 from Popular TV
+                combinedResults.AddRange(topMovies);   // Top 4 from Popular Movies
+                combinedResults.AddRange(topTrending); // Top 4 from Trending
+
+                return combinedResults
+                .GroupBy(x => x.Id)
+                .Select(g => g.First())
+                .ToList();
+            }).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
             try { SentryHelper.SendException(ex); } catch { }
-            return new();
+            return new List<WatchableVisualMedia>();
         }
     }
 

@@ -77,7 +77,7 @@
                  Size="{StaticResource IconSize}" />
 
     <FontImageSource x:Key="IconSearch"
-                 Glyph="{x:Static f:FluentUI.search_20_regular}"
+                 Glyph="{x:Static f:FluentUI.search_24_regular}"
                  FontFamily="{x:Static f:FluentUI.FontFamily}"
                  Color="White"
                  Size="{StaticResource IconSize}" />

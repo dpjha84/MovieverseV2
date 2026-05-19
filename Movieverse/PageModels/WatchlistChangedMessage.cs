@@ -3,6 +3,9 @@
 namespace Movieverse.PageModels;
 
 public record WatchlistChangedMessage(MediaType Type);
+
+public record DismissKeyboardMessage();
+public class NavigatingToDetailMessage { }
 //public record MainPageChangedMessage();
 
 //public class QuickActionsRequestedMessage
