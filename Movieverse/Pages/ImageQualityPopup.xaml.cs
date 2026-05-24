@@ -1,13 +1,14 @@
+using CommunityToolkit.Maui.Views;
 using CommunityToolkit.Mvvm.Messaging;
-using Mopups.Services;
+using Movieverse.Messages;
 using RadioButton = Microsoft.Maui.Controls.RadioButton;
 
 namespace Movieverse.Pages;
 
-public partial class ImageQualityPopup
+public partial class ImageQualityPopup : Popup
 {
+    private readonly ISettingsService _settingsService;
     private RadioButton _prevRadioButton;
-    ISettingsService _settingsService;
 
     public ImageQualityPopup(SettingsPageModel viewModel, ISettingsService settingsService)
     {
@@ -18,7 +19,9 @@ public partial class ImageQualityPopup
 
     private async void Section_Tapped(object sender, TappedEventArgs e)
     {
-        if (_prevRadioButton != null) _prevRadioButton.IsChecked = false;
+        if (_prevRadioButton != null)
+            _prevRadioButton.IsChecked = false;
+
         var rb = sender as RadioButton;
         if (rb != null)
         {
@@ -27,7 +30,7 @@ public partial class ImageQualityPopup
             await _settingsService.Initialization;
             _settingsService.ImageQuality = quality;
             WeakReferenceMessenger.Default.Send(new ImageQualityChangedMessage(quality));
-            await MopupService.Instance.PopAsync();
+            await CloseAsync();
         }
 
         _prevRadioButton = rb;

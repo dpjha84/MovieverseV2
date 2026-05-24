@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using Movieverse.Messages;
 using Movieverse.Models;
 using TMDbLib.Objects.People;
 using MediaType = Movieverse.Models.MediaType;

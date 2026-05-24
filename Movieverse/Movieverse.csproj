@@ -71,6 +71,7 @@
 		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime" Version="2.10.0.1" />
 		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Service" Version="2.10.0.1" />
 		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Common" Version="2.10.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.5" />
 
 		<!-- Fix: duplicate DoNotRetain/FrequentlyChangingValue class between .android and .jvm -->
 		<PackageReference Include="Xamarin.AndroidX.Compose.Runtime.Annotation" Version="1.10.0.1" />
@@ -133,7 +134,6 @@
 		<PackageReference Include="Plugin.Firebase.Auth.Google" Version="3.1.2" />
 		<PackageReference Include="Plugin.Firebase.Firestore" Version="4.0.0" />
 		<PackageReference Include="TMDbLib" Version="2.2.0" />
-		<PackageReference Include="Mopups" Version="1.3.2" />
 		<PackageReference Include="OmdbApiNet" Version="1.3.0" />
 		<PackageReference Include="Polly" Version="7.2.3" />
 		<PackageReference Include="Polly.Extensions.Http" Version="3.0.0">
@@ -141,6 +141,18 @@
 		</PackageReference>
 		<PackageReference Include="Sentry.Maui" Version="5.0.1" />
 		<PackageReference Include="CardsView.Maui" Version="1.1.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Compile Update="Pages\AboutPage.xaml.cs">
+	    <DependentUpon>AboutPage.xaml</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <MauiXaml Update="Pages\AboutPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	</ItemGroup>
 
 </Project>

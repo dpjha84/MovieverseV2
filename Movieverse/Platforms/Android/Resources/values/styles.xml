@@ -1,21 +1,26 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<style name="Maui.SplashTheme" parent="Maui.MainTheme">
-		<item name="android:statusBarColor">@android:color/transparent</item>
-		<item name="android:navigationBarColor">@android:color/transparent</item>
-		<item name="android:windowLightStatusBar">false</item>
 
-		<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+	<!-- Splash theme — shown during app startup on every launch -->
+	<!-- Must use Theme.SplashScreen as parent for Android 12+ splash API -->
+	<style name="Maui.SplashTheme" parent="Theme.SplashScreen">
+		<!-- Background colour behind the icon -->
+		<item name="windowSplashScreenBackground">#17171a</item>
+		<!-- Your app icon as the splash icon -->
+		<item name="windowSplashScreenAnimatedIcon">@mipmap/icon</item>
+		<!-- Icon background — same as splash background for clean look -->
+		<item name="windowSplashScreenIconBackgroundColor">#17171a</item>
+		<!-- Switches to MainTheme once splash dismisses -->
+		<item name="postSplashScreenTheme">@style/Maui.MainTheme</item>
 	</style>
 
+	<!-- Main theme — applied after splash screen dismisses -->
 	<style name="Maui.MainTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
 		<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-
 		<item name="android:statusBarColor">@android:color/transparent</item>
 		<item name="android:navigationBarColor">@android:color/transparent</item>
-
 		<item name="android:enforceNavigationBarContrast">false</item>
-
 		<item name="android:windowBackground">#17171a</item>
 	</style>
+
 </resources>

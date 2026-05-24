@@ -121,7 +121,7 @@ public class Transformer
             Id = x.id,
             MediaType = MediaType.Tv,
             Overview = x.overview,
-            OriginalLanguage = AppConstants.LanguageMap1.TryGetValue(x.original_language, out var lang)
+            OriginalLanguage = AppConstants.LanguageCodeToName.TryGetValue(x.original_language, out var lang)
                 ? lang : x.original_language,
             Image = Img(ImageType.Poster, x.poster_path),
             Backdrop = Backdrop(x.backdrop_path, highRes: true),     // original

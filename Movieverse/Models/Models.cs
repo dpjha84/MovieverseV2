@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Messaging.Messages;
 using Plugin.Firebase.Firestore;
 
 namespace Movieverse.Models;
@@ -182,6 +183,26 @@ public class MediaList
         return MediaListType.Default;
     }
 }
+
+public class Language
+{
+    public string Name { get; set; }
+    public bool Selected { get; set; }
+}
+
+public class ImageQuality
+{
+    public string Name { get; set; }
+    public bool Selected { get; set; }
+}
+
+public class Country
+{
+    public string Name { get; set; }
+    public bool Selected { get; set; }
+}
+
+
 
 //public class WatchableVisualMedia
 //{

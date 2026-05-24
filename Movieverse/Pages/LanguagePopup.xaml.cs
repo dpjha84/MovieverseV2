@@ -1,42 +1,39 @@
-using CommunityToolkit.Mvvm.Messaging.Messages;
+using CommunityToolkit.Maui.Views;
+using CommunityToolkit.Mvvm.Messaging;
+using Movieverse.Messages;
+using RadioButton = Microsoft.Maui.Controls.RadioButton;
 
 namespace Movieverse.Pages;
 
-public class Language
+public partial class LanguagePopup : Popup
 {
-    public string Name { get; set; }
-    public bool Selected { get; set; }
-}
+    private readonly ISettingsService _settingsService;
+    private RadioButton _prevRadioButton;
 
-public class ImageQuality
-{
-    public string Name { get; set; }
-    public bool Selected { get; set; }
-}
-
-public class Country
-{
-    public string Name { get; set; }
-    public bool Selected { get; set; }
-}
-
-public class ChangeLanguageMessage : ValueChangedMessage<string>
-{
-    public ChangeLanguageMessage(string value) : base(value)
+    public LanguagePopup(SettingsPageModel viewModel, ISettingsService settingsService)
     {
+        InitializeComponent();
+        BindingContext = viewModel;
+        _settingsService = settingsService;
     }
-}
 
-public class ChangeRegionMessage : ValueChangedMessage<string>
-{
-    public ChangeRegionMessage(string value) : base(value)
+    private async void Section_Tapped(object sender, TappedEventArgs e)
     {
-    }
-}
+        if (_prevRadioButton != null)
+            _prevRadioButton.IsChecked = false;
 
-public class ImageQualityChangedMessage : ValueChangedMessage<string>
-{
-    public ImageQualityChangedMessage(string value) : base(value)
-    {
+        var rb = sender as RadioButton;
+        if (rb != null)
+        {
+            rb.IsChecked = true;
+            var lang = rb.Content.ToString();
+            await _settingsService.Initialization;
+            _settingsService.Language = lang;
+            _settingsService.LastDataChangedTime = DateTime.Now;
+            WeakReferenceMessenger.Default.Send(new ChangeLanguageMessage(lang));
+            await CloseAsync();
+        }
+
+        _prevRadioButton = rb;
     }
 }

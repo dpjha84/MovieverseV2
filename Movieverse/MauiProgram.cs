@@ -1,7 +1,7 @@
 ﻿using CommunityToolkit.Maui;
 using Microsoft.Maui.Platform;
-using Mopups.Hosting;
-using Mopups.Services;
+//using Mopups.Hosting;
+//using Mopups.Services;
 using PanCardView;
 using TMDbLib.Client;
 using Microsoft.Maui.LifecycleEvents;
@@ -62,7 +62,7 @@ namespace Movieverse
 #endif
                 .UseMauiCommunityToolkit()
                 .UseCardsView()
-                .ConfigureMopups()
+                //.ConfigureMopups()
                 .UseSentry(options =>
                 {
                     options.Dsn =
@@ -136,7 +136,7 @@ namespace Movieverse
 
                 // Core services
                 builder.Services.AddSingleton(Connectivity.Current);
-            builder.Services.AddSingleton(MopupService.Instance);
+            //builder.Services.AddSingleton(MopupService.Instance);
             builder.Services.AddSingleton<OClient>();
             builder.Services.AddSingleton<StorageService>();
             builder.Services.AddSingleton<ILocalCache, MauiLocalCache>();
@@ -196,6 +196,7 @@ namespace Movieverse
 
             // App services
             builder.Services.AddSingleton<INavigationService, MauiNavigationService>();
+            builder.Services.AddSingletonWithShellRoute<AboutPage, SettingsPageModel>(nameof(AboutPage));
             //builder.Services.AddSingleton<IAuthService, FirebaseAuthService>();
 #if ANDROID
             builder.Services.AddSingleton<IAuthService, Movieverse.Platforms.Android.GoogleAuthService>();

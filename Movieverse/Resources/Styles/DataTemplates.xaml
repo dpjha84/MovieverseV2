@@ -47,7 +47,7 @@
 
             <!-- 1. Backdrop Image -->
             <Image Aspect="AspectFill"
-                   Source="{Binding Backdrop}" />
+                   Source="{Binding Backdrop}"/>
 
             <!-- 2. Dark overlay -->
             <BoxView BackgroundColor="#60000000"
@@ -178,8 +178,8 @@
 
     <DataTemplate x:Key="TopRatedTemplate" x:DataType="models1:WatchableVisualMedia">
         <VerticalStackLayout>
-            <Border Padding="-1" x:Name="" HeightRequest="120"
-               WidthRequest="180"
+            <Border Padding="-1" x:Name="" HeightRequest="150"
+               WidthRequest="250"
                Margin="5, 0"
                Style="{StaticResource BorderCardView}">
                 <!-- per-item animations removed for performance -->
@@ -193,8 +193,8 @@
                 </Border.GestureRecognizers>
                 <Grid RowDefinitions="Auto, Auto">
                     <Image Aspect="AspectFill"
-                       HeightRequest="120"
-                       WidthRequest="180"
+                       HeightRequest="150"
+                       WidthRequest="250"
                        Source="{Binding Backdrop}" />
                     <Border Padding="0"
                        Background="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
@@ -245,7 +245,7 @@
                     </Border>
                 </Grid>
             </Border>
-            <Label MaxLines="2" LineBreakMode="TailTruncation" WidthRequest="180"
+            <Label MaxLines="2" LineBreakMode="TailTruncation" WidthRequest="250"
            Style="{StaticResource SmallLabel}"
            Text="{Binding Name}"/>
         </VerticalStackLayout>
@@ -254,8 +254,8 @@
     <DataTemplate x:Key="MovieListTemplate" x:DataType="models1:WatchableVisualMedia">
         <VerticalStackLayout>
             <Border Padding="-1"
-                    HeightRequest="180"
-                    WidthRequest="120"
+                    HeightRequest="155"
+                    WidthRequest="110"
                     Margin="10,0"
                     Style="{StaticResource BorderCardView}">
                 <Border.GestureRecognizers>
@@ -270,8 +270,8 @@ CommandParameter="{Binding .}" />
                 <Grid RowDefinitions="Auto">
                     <!-- Poster image -->
                     <Image Aspect="AspectFill"
-                           HeightRequest="180"
-                           WidthRequest="120"
+                           HeightRequest="155"
+                           WidthRequest="110"
                            Source="{Binding Image}" />
 
                     <!-- Rating badge — top right -->

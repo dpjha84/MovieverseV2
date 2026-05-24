@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Movieverse.Helpers;
+using Movieverse.Messages;
 using Movieverse.Models;
 using Movieverse.Services;
 using System.Diagnostics;

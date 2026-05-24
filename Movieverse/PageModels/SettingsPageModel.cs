@@ -1,10 +1,10 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Maui.Views;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using Mopups.Services;
+using Movieverse.Messages;
+using Movieverse.Models;
 using System.Collections.ObjectModel;
-using Country = Movieverse.Pages.Country;
-using Language = Movieverse.Pages.Language;
 
 namespace Movieverse.PageModels;
 
@@ -188,13 +188,13 @@ public partial class SettingsPageModel : ObservableObject
         switch (item.Name)
         {
             case "Movie Language Preference":
-                await MopupService.Instance.PushAsync(new LanguagePopup(this, _settingsService));
+                await Shell.Current.CurrentPage.ShowPopupAsync(new LanguagePopup(this, _settingsService));
                 break;
             case "Region":
-                await MopupService.Instance.PushAsync(new CountryPopup(this, _settingsService));
+                await Shell.Current.CurrentPage.ShowPopupAsync(new CountryPopup(this, _settingsService));
                 break;
             case "Image Quality":
-                await MopupService.Instance.PushAsync(new ImageQualityPopup(this, _settingsService));
+                await Shell.Current.CurrentPage.ShowPopupAsync(new ImageQualityPopup(this, _settingsService));
                 break;
             case "Rate us on Play Store":
                 // Best practice for a SETTINGS button: 
@@ -212,7 +212,7 @@ public partial class SettingsPageModel : ObservableObject
                 });
                 break;
             case "About":
-                await MopupService.Instance.PushAsync(new AboutPopup(this));
+                await Shell.Current.GoToAsync(nameof(AboutPage));
                 break;
         }
     }

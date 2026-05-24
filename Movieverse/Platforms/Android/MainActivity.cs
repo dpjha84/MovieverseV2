@@ -15,6 +15,7 @@ namespace Movieverse
     {
         protected override void OnCreate(Bundle savedInstanceState)
         {
+            AndroidX.Core.SplashScreen.SplashScreen.InstallSplashScreen(this);
             WindowCompat.SetDecorFitsSystemWindows(Window!, false);
             base.OnCreate(savedInstanceState); // ← base first
             

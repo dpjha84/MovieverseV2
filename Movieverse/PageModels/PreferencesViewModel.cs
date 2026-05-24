@@ -1,8 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Movieverse.Caching;
-using Country = Movieverse.Pages.Country;
-using Language = Movieverse.Pages.Language;
+using Movieverse.Messages;
+using Movieverse.Models;
 
 namespace Movieverse.PageModels;
 
