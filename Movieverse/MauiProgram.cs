@@ -7,6 +7,8 @@ using TMDbLib.Client;
 using Microsoft.Maui.LifecycleEvents;
 using Movieverse.Caching;
 using Microsoft.Maui.Handlers;
+using DevExpress.Maui;
+
 
 #if ANDROID
 using Movieverse.Platforms.Android;
@@ -29,6 +31,8 @@ namespace Movieverse
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
+                .UseDevExpress()               // 1. Registers core DevExpress services and themes
+                .UseDevExpressCollectionView()
 #if ANDROID
                 .ConfigureLifecycleEvents(events =>
                 {
