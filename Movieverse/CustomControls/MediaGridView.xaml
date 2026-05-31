@@ -7,12 +7,7 @@
                 xmlns:viewModels="clr-namespace:Movieverse.PageModels"
                 x:DataType="models:WatchableVisualMedia"
                 x:Name="this">
-    <!--<CollectionView.Resources>
-        <selectors:MovieListDataTemplateSelector1 x:Key="MovieListDataTemplateSelector1"
-                                                  MovieListTemplate="{StaticResource MovieListTemplate}"
-                                                  VideoTemplate="{StaticResource VideoTemplate}"
-                                                  EpisodeTemplate="{StaticResource SeasonEpisodeTemplate}" />
-    </CollectionView.Resources>-->
+    
     <CollectionView.ItemTemplate>
         <DataTemplate x:DataType="models:WatchableVisualMedia">
         <VerticalStackLayout Margin="5">

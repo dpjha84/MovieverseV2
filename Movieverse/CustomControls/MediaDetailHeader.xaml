@@ -5,6 +5,7 @@
              x:Class="Movieverse.CustomControls.MediaDetailHeader"
              xmlns:customControls="clr-namespace:Movieverse.CustomControls"
              xmlns:models="clr-namespace:Movieverse.Models"
+             xmlns:dx="clr-namespace:DevExpress.Maui.CollectionView;assembly=DevExpress.Maui.CollectionView"
              x:DataType="customControls:MediaDetailHeader"
              x:Name="root">
 
@@ -194,17 +195,15 @@
                    Style="{StaticResource LargeLabel}"
                    Text="Watch On"
                    FontAttributes="Bold" />
-            <CollectionView Grid.Row="1"
+            <dx:DXCollectionView Grid.Row="1"
                             ItemsSource="{Binding Source={x:Reference root}, Path=WatchProviders}"
                             HeightRequest="80"
-                            HorizontalScrollBarVisibility="Never"
-                            VerticalScrollBarVisibility="Never"
+                            IsScrollBarVisible="False"
                             SelectionMode="Single"
-                            SelectionChanged="OnProviderSelected">
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="20" />
-                </CollectionView.ItemsLayout>
-                <CollectionView.ItemTemplate>
+                            SelectionChanged="OnProviderSelected"
+                                 Orientation="Horizontal"
+                                 ItemSpacing="20">
+                <dx:DXCollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:WatchProvider1">
                         <Grid RowDefinitions="56,Auto"
                               RowSpacing="4"
@@ -228,8 +227,8 @@
                                    TextColor="{StaticResource LabelTextDark}" />
                         </Grid>
                     </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+                </dx:DXCollectionView.ItemTemplate>
+            </dx:DXCollectionView>
         </Grid>
 
         <!-- ── Row 4: Tagline ─────────────────────────────────────────── -->

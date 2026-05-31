@@ -275,16 +275,16 @@ public partial class MoviesViewModel : BasePageModel
 
             // Also prefetch detail cache for top trending items
             await _tmdbService.PrefetchAsync(
-                _tmdbService.TrendingMovies.Take(8)
-                .Concat(_tmdbService.NowPlayingMovies.Take(10))
-                .Concat(_tmdbService.UpcomingMovies.Take(10))
-                .Concat(_tmdbService.TopRatedMovies.Take(10))
-                .Concat(_tmdbService.TopRatedTvShows.Take(10))
-                .Concat(_tmdbService.NetflixOriginals.Take(10))
-                .Concat(_tmdbService.AmazonOriginals.Take(10))
-                .Concat(_tmdbService.PopularPeople.Take(10))
-                .Concat(_tmdbService.PopularMovies.Take(10))
-                .Concat(_tmdbService.PopularTvShows.Take(10))
+                _tmdbService.TrendingMovies.Take(12)
+                .Concat(_tmdbService.NowPlayingMovies.Take(20))
+                .Concat(_tmdbService.UpcomingMovies.Take(20))
+                .Concat(_tmdbService.TopRatedMovies.Take(20))
+                .Concat(_tmdbService.TopRatedTvShows.Take(20))
+                .Concat(_tmdbService.NetflixOriginals.Take(20))
+                .Concat(_tmdbService.AmazonOriginals.Take(20))
+                .Concat(_tmdbService.PopularPeople.Take(20))
+                .Concat(_tmdbService.PopularMovies.Take(20))
+                .Concat(_tmdbService.PopularTvShows.Take(20))
                 );
 
             // Wait for enrichment to finish (max 30 seconds)

@@ -38,20 +38,15 @@ public partial class SearchPage : ContentPage
         txtSearch.Text = string.Empty;
         _viewModel.ResetSearch();
 
-        txtSearch.IsEnabled = false;
-        await Task.Delay(50);
-        txtSearch.IsEnabled = true;
-        txtSearch.Focus();
-        await Task.Delay(50);
-#if ANDROID
-        if (Platform.CurrentActivity?.CurrentFocus != null)
-            Platform.CurrentActivity.ShowKeyboard(Platform.CurrentActivity.CurrentFocus);
-#endif
-    }
-
-    protected override void OnDisappearing()
-    {
-        base.OnDisappearing();
+//        txtSearch.IsEnabled = false;
+//        await Task.Delay(50);
+//        txtSearch.IsEnabled = true;
+//        txtSearch.Focus();
+//        await Task.Delay(50);
+//#if ANDROID
+//        if (Platform.CurrentActivity?.CurrentFocus != null)
+//            Platform.CurrentActivity.ShowKeyboard(Platform.CurrentActivity.CurrentFocus);
+//#endif
     }
 
     private void SearchBar_OnTextChanged(object sender, TextChangedEventArgs e)

@@ -8,6 +8,7 @@
              xmlns:selectors="clr-namespace:Movieverse.Selectors"
              xmlns:customControls="clr-namespace:Movieverse.CustomControls"
              x:DataType="viewModels:SeriesDetailsViewModel"
+             xmlns:dx="clr-namespace:DevExpress.Maui.CollectionView;assembly=DevExpress.Maui.CollectionView"
              Shell.TabBarIsVisible="False"
              Shell.NavBarIsVisible="False"
              Shell.BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}"
@@ -36,50 +37,61 @@
                                              ReviewsTemplate="{StaticResource ReviewsListLocalTemplate}"/>-->
     </pages:EdgeToEdgePage.Resources>
     <Grid>
-        <RefreshView
- Command="{Binding RefreshCommand}"
- IsRefreshing="{Binding IsRefreshing}"
-    RefreshColor="{StaticResource PrimaryDark}">
-            <ScrollView VerticalScrollBarVisibility="Never">
-                <VerticalStackLayout>
+        <!-- 1. DevExpress Collection View containing Header content and Movie lists -->
+        <dx:DXCollectionView ItemsSource="{Binding MovieListsToDisplay}"
+                         ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
+                         SelectionMode="None"
+                         IsPullToRefreshEnabled="True"
+                         PullToRefreshCommand="{Binding RefreshCommand}"
+                         IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}"
+                         IsScrollBarVisible="False"
+                         Orientation="Vertical"
+                         ItemSpacing="15">
+
+            <!-- The Header section scrolls naturally along with the collection items underneath -->
+            <dx:DXCollectionView.Header>
+                <VerticalStackLayout Spacing="0">
                     <customControls:MediaDetailHeader MediaId="{Binding Media.Id}"
-                                  Media="{Binding Media}"
-                                  Title="{Binding Media.Name}"
-                                  Image="{Binding Media.PosterPath}"
-                                  Backdrop="{Binding Media.BackdropPath}"
+                                              Media="{Binding Media}"
+                                              Title="{Binding Media.Name}"
+                                              Image="{Binding Media.PosterPath}"
+                                              Backdrop="{Binding Media.BackdropPath}"
                                               Tagline="{Binding Media.Tagline}"
                                               Overview="{Binding Media.Overview}"
-                                  GenreText="{Binding GenreText}"
-                                  Year="{Binding ReleaseYear}"
-                                    TmdbRating="{Binding Media.VoteAverage}"
+                                              GenreText="{Binding GenreText}"
+                                              Year="{Binding ReleaseYear}"
+                                              Duration="{Binding Duration}"
+                                              TmdbRating="{Binding Media.VoteAverage}"
                                               ImdbRating="{Binding ImdbRating}"
                                               ReleaseDate="{Binding ReleaseDate}"
                                               AddToWatchlist="{Binding AddToWatchlistCommand}"
-                                                           AddToHistory="{Binding AddToHistoryCommand}"
-                                                           WatchlistIconSource="{Binding WatchlistIconSource}"
-                                                           HistoryIconSource="{Binding HistoryIconSource}"
-                                                           GotoTmdb="{Binding GoToTmdbCommand}"
-                                                           GotoImdb="{Binding GoToImdbCommand}"
+                                              AddToHistory="{Binding AddToHistoryCommand}"
+                                              WatchlistIconSource="{Binding WatchlistIconSource}"
+                                              HistoryIconSource="{Binding HistoryIconSource}"
+                                              GotoTmdb="{Binding GoToTmdbCommand}"
+                                              GotoImdb="{Binding GoToImdbCommand}"
                                               WatchProviders="{Binding WatchProviders}"
-                                                OpenProvider="{Binding OpenProviderCommand}"/>
-
-                    <!--<Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
-            <Label Text="{Binding Media.Overview}" LineBreakMode="WordWrap" Margin="10"/>-->
+                                              OpenProvider="{Binding OpenProviderCommand}"/>
 
                     <customControls:AdmobControl/>
-                    <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
                 </VerticalStackLayout>
-            </ScrollView>
-        </RefreshView>
+            </dx:DXCollectionView.Header>
+
+        </dx:DXCollectionView>
+
+        <!-- 2. Floating Busy Status Progress Overlay Indicator -->
         <Border Background="LightGray"
-HeightRequest="40"
-WidthRequest="40"
-Padding="5"
-IsVisible="{Binding IsBusy}"
-StrokeShape="RoundRectangle 30">
+            HeightRequest="40"
+            WidthRequest="40"
+            Padding="5"
+            IsVisible="{Binding IsBusy}"
+            HorizontalOptions="Center"
+            VerticalOptions="Center"
+            StrokeShape="RoundRectangle 20">
             <ActivityIndicator Style="{StaticResource Loading}"
-               IsRunning="{Binding IsBusy}"
-               IsVisible="{Binding IsBusy}" />
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}" />
         </Border>
     </Grid>
+
 </pages:EdgeToEdgePage>

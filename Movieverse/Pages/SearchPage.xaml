@@ -8,6 +8,7 @@
              xmlns:selectors="clr-namespace:Movieverse.Selectors"
              xmlns:custom="clr-namespace:Movieverse.CustomControls"
              Shell.NavBarIsVisible="False"
+             xmlns:dx="clr-namespace:DevExpress.Maui.CollectionView;assembly=DevExpress.Maui.CollectionView"
              Shell.TabBarIsVisible="True"
              Shell.BackgroundColor="{StaticResource DarkBackground}"
              x:DataType="viewModels:SearchViewModel">
@@ -56,31 +57,6 @@
                     </SearchBar.Behaviors>
                 </SearchBar>
             </Border>
-
-            <!--<Border Grid.Column="1"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 30"
-                    Padding="0"
-                    HorizontalOptions="Fill"
-                    Style="{StaticResource Searchbar}"
-                    VerticalOptions="Center">
-                <Entry x:Name="txtSearch"
-                       ClearButtonVisibility="WhileEditing"
-                       TextChanged="SearchBar_OnTextChanged"
-                       Style="{StaticResource MediumLabel}"
-                       Placeholder="Search Movie, TV Show or People..."
-                       PlaceholderColor="LightGray"
-                       Margin="10,0">
-                    <Entry.Behaviors>
-                        <toolkit:UserStoppedTypingBehavior
-                            Command="{Binding PerformSearchCommand}"
-                            CommandParameter="{Binding Text, Source={x:Reference txtSearch}}"
-                            StoppedTypingTimeThreshold="800"
-                            MinimumLengthThreshold="0"
-                            ShouldDismissKeyboardAutomatically="true" />
-                    </Entry.Behaviors>
-                </Entry>
-            </Border>-->
         </Grid>
 
         <!-- Row 2: Results / History -->
@@ -102,39 +78,11 @@
             </VerticalStackLayout>
 
              <!-- Single CollectionView with header for recent searches -->
-            <CollectionView x:Name="CvSearchedData"
+            <dx:DXCollectionView x:Name="CvSearchedData"
                             ItemsSource="{Binding MovieListsToDisplay}"
                             ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
-                            VerticalScrollBarVisibility="Never">
-
-                <!--<CollectionView.Header>
-                     --><!--Recent searches — only visible when no active search--><!-- 
-                    <VerticalStackLayout IsVisible="{Binding HasSearchHistory}"
-                                        Padding="0,8,0,0">
-                        <Grid ColumnDefinitions="*,Auto"
-                              Padding="12,0">
-                            <Label Grid.Column="0"
-                                   Text="Recent Searches"
-                                   Style="{StaticResource MediumLabel}"
-                                   VerticalOptions="Center" />
-                            <Button Grid.Column="1"
-                                    x:Name="BtnSearchHistory"
-                                    Clicked="Button_OnClicked"
-                                    WidthRequest="50"
-                                    Padding="0,2"
-                                    FontSize="12"
-                                    VerticalOptions="Center"
-                                    Style="{StaticResource TagButton}"
-                                    Text="Clear" />
-                        </Grid>
-                        <CollectionView x:Name="CvSearchHistory"
-                                        ItemsSource="{Binding SearchHistory}"
-                                        ItemTemplate="{StaticResource SearchHistoryTemplate}"
-                                        VerticalScrollBarVisibility="Never" />
-                    </VerticalStackLayout>
-                </CollectionView.Header>-->
-
-            </CollectionView>
+                            IsScrollBarVisible="False">
+            </dx:DXCollectionView>
         </Grid>
 
         <!-- Row 3: Banner Ad -->

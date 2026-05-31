@@ -7,6 +7,7 @@
              xmlns:selectors="clr-namespace:Movieverse.Selectors"
              xmlns:customControls="clr-namespace:Movieverse.CustomControls"
              x:DataType="viewmodels:MonkeyDetailsViewModel"
+             xmlns:dx="clr-namespace:DevExpress.Maui.CollectionView;assembly=DevExpress.Maui.CollectionView"
              Shell.TabBarIsVisible="False"
              Shell.NavBarIsVisible="False"
              NavigationPage.HasBackButton="True"
@@ -33,18 +34,14 @@
     </pages:EdgeToEdgePage.Resources>
 
     <Grid>
-        <RefreshView Command="{Binding RefreshCommand}"
-                     IsRefreshing="{Binding IsRefreshing}"
-                     RefreshColor="{StaticResource PrimaryDark}">
-
-            <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
+            <dx:DXCollectionView ItemsSource="{Binding MovieListsToDisplay}"
                             ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
                             SelectionMode="None"
-                            VerticalScrollBarVisibility="Never">
-
-                <CollectionView.Header>
+                            IsScrollBarVisible="False"
+                            Orientation="Vertical"
+                            ItemSpacing="15">
+                <dx:DXCollectionView.Header>
                     <VerticalStackLayout Spacing="0">
-
                         <customControls:MediaDetailHeader
                             Media="{Binding Media}"
                             MediaId="{Binding Media.Id}"
@@ -67,31 +64,9 @@
                             GotoImdb="{Binding GoToImdbCommand}"
                             WatchProviders="{Binding WatchProviders}"
                             OpenProvider="{Binding OpenProviderCommand}" />
-
                         <customControls:AdmobControl/>
-
                     </VerticalStackLayout>
-                </CollectionView.Header>
-
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="15" />
-                </CollectionView.ItemsLayout>
-            </CollectionView>
-        </RefreshView>
-
-        <!-- Loading Overlay -->
-        <Border Background="White"
-                HeightRequest="45"
-                WidthRequest="45"
-                IsVisible="{Binding IsBusy}"
-                HorizontalOptions="Center"
-                VerticalOptions="Center"
-                ZIndex="1"
-                StrokeShape="RoundRectangle 22.5">
-            <ActivityIndicator IsRunning="{Binding IsBusy}"
-                               Color="{StaticResource PrimaryDark}"
-                               HeightRequest="30"
-                               WidthRequest="30" />
-        </Border>
+                </dx:DXCollectionView.Header>
+            </dx:DXCollectionView>
     </Grid>
 </pages:EdgeToEdgePage>
