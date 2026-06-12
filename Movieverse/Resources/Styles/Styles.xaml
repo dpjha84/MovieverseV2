@@ -469,7 +469,6 @@
        TargetType="Border">
         <Setter Property="Background"
             Value="{StaticResource DarkSecondaryBackground}" />
-        <Setter Property="HeightRequest" Value="50" />
         <Setter Property="StrokeShape"
             Value="RoundRectangle 40" />
         <!--<Setter Property="WidthRequest" Value="40" />-->

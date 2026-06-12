@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          android:versionCode="426"
-          android:versionName="4.2.6"
+          android:versionCode="427"
+          android:versionName="4.2.7"
           package="com.dpjha.moviebuddy"
           android:installLocation="auto">
 	<uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36"/>
 	<application android:hardwareAccelerated="true"
-                 android:debuggable="false"
+                 android:debuggable="true"
                  android:largeHeap="true"
                  android:allowBackup="false"
                  android:usesCleartextTraffic="true"

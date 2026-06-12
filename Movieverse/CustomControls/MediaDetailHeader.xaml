@@ -200,7 +200,7 @@
                             HeightRequest="80"
                             IsScrollBarVisible="False"
                             SelectionMode="Single"
-                            SelectionChanged="OnProviderSelected"
+                            Tap="OnProviderSelected"
                                  Orientation="Horizontal"
                                  ItemSpacing="20">
                 <dx:DXCollectionView.ItemTemplate>

@@ -19,7 +19,7 @@
                                                MovieListTemplate="{StaticResource MovieListRow}" />
     </ContentPage.Resources>
     
-    <Grid RowDefinitions="Auto,56,*,Auto"
+    <Grid RowDefinitions="Auto,Auto,*,Auto"
           RowSpacing="0"
           BackgroundColor="{StaticResource DarkBackground}">
 

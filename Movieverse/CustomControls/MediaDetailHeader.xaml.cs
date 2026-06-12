@@ -283,13 +283,13 @@ public partial class MediaDetailHeader : ContentView
         (Application.Current.MainPage as AppShell)?.SwitchtoTab(0);
     }
 
-    private void OnProviderSelected(object sender, SelectionChangedEventArgs e)
+    private void OnProviderSelected(object sender, DevExpress.Maui.CollectionView.CollectionViewGestureEventArgs e)
     {
-        if (e.CurrentSelection?.FirstOrDefault() is WatchProvider1 provider)
+        if (e.Item is WatchProvider1 provider)
         {
             OpenProvider?.Execute(provider);
             // Deselect immediately so the same provider remains tappable
-            ((CollectionView)sender).SelectedItem = null;
+            //((CollectionView)sender).SelectedItem = null;
         }
     }
 }

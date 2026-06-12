@@ -38,6 +38,9 @@ public partial class SearchViewModel : BasePageModel
     [RelayCommand]
     private async Task PerformSearch(string query)
     {
+        if (string.IsNullOrWhiteSpace(query))
+            return;
+
         if (IsBusy)
             return;
         IsBusy = true;
