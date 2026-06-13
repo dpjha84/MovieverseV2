@@ -29,6 +29,7 @@ public partial class ImageQualityPopup : Popup
             var quality = rb.Content.ToString();
             await _settingsService.Initialization;
             _settingsService.ImageQuality = quality;
+            _settingsService.LastDataChangedTime = DateTime.Now;
             WeakReferenceMessenger.Default.Send(new ImageQualityChangedMessage(quality));
             await CloseAsync();
         }

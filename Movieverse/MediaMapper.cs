@@ -6,20 +6,21 @@
 /// </summary>
 internal static class MediaMapper
 {
-    internal static string Img(ImageType type, string path)
-        => AppConstants.GetImageSource(AppConstants.GetImagePrefix(type), path);
+    private static ISettingsService SettingsService
+        => App.ServiceProvider.GetRequiredService<ISettingsService>();
 
-    internal static string ImgOrDefault(ImageType type, string path, string fallback)
-        => !string.IsNullOrWhiteSpace(path) ? Img(type, path) : fallback;
+    internal static string Img(string path)
+        => AppConstants.GetImageSource(
+            AppConstants.GetImagePrefix(SettingsService.ImageQuality, "poster"),
+            path);
 
-    /// <summary>
-    /// List cards → w1280 (highRes: false, default)
-    /// Detail pages → original (highRes: true)
-    /// </summary>
+    internal static string ImgOrDefault(string path, string fallback)
+        => !string.IsNullOrWhiteSpace(path) ? Img(path) : fallback;
+
     internal static string Backdrop(string path, bool highRes = false)
         => AppConstants.GetImageSource(
-            highRes ? AppConstants.TmdbImageBackdropPrefixHigh     // original
-                    : AppConstants.TmdbImageBackdropPrefix,  // w1280
+            highRes ? AppConstants.TmdbImageBackdropPrefixHigh
+                    : AppConstants.GetImagePrefix(SettingsService.ImageQuality, "backdrop"),
             path);
 
     internal static string Rating(double voteAverage)

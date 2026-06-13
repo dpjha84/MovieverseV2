@@ -49,7 +49,7 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
             Id = ep.Id,
             Name = ep.Name,
             MediaType = MediaType.Episode,
-            Image = MediaMapper.Img(ImageType.Poster, ep.StillPath),
+            Image = MediaMapper.Img(ep.StillPath),
             Backdrop = MediaMapper.Backdrop(ep.StillPath, highRes: true),
             EpisodeNumber = (int)ep.EpisodeNumber,
             SeasonNumber = ep.SeasonNumber,
@@ -69,7 +69,7 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
         Duration = $"{ep.Runtime} min";
         Overview = ep.Overview;
 
-        Image = MediaMapper.Img(ImageType.Poster, EpPageParams.SeasonPosterPath);
+        Image = MediaMapper.Img(EpPageParams.SeasonPosterPath);
         Backdrop = MediaMapper.Backdrop(ep.StillPath, highRes: true);  // original
 
         //Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster), EpPageParams.SeasonPosterPath);

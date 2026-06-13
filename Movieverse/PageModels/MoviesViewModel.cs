@@ -32,26 +32,6 @@ public partial class MoviesViewModel : BasePageModel
         : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
         _enrichmentService = enrichmentService;
-        //WeakReferenceMessenger.Default
-        //.Register<QuickActionsRequestedMessage>(this, (r, m) =>
-        //{
-        //    var vm = (MoviesViewModel)r;
-        //    vm.SelectedItem = m.Item;
-        //    vm.IsQuickActionsVisible = true;
-        //});
-        //TemplateCommands.ShowQuickActionsCommand = new RelayCommand<WatchableVisualMedia>(item =>
-        //{
-        //    Debug.WriteLine($"ShowQuickActionsCommand hit: {item?.Name}");
-        //    if (item == null) return;
-        //    SelectedItem = item;
-        //    IsQuickActionsVisible = true;
-        //});
-
-        //TemplateCommands.WatchOnCommand = new AsyncRelayCommand<WatchableVisualMedia>(async item =>
-        //{
-        //    if (item == null || item.TopProviderId == 0) return;
-        //    await WatchProviderLauncher.LaunchAsync(item.TopProviderId, item.Name);
-        //});
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
             { PageType.NowPlayingMoviesPage.ToString(),      NowPlayingMovies     },

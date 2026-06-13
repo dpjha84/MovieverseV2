@@ -17,8 +17,8 @@ public static class Extensions
     private static readonly Random rng = new();
 
     // ── Image helpers — thin delegation to shared MediaMapper ──────────────────
-    private static string Img(ImageType t, string p) => MediaMapper.Img(t, p);
-    private static string ImgOrDefault(ImageType t, string p, string fb) => MediaMapper.ImgOrDefault(t, p, fb);
+    private static string Img(ImageType t, string p) => MediaMapper.Img(p);
+    private static string ImgOrDefault(ImageType t, string p, string fb) => MediaMapper.ImgOrDefault(p, fb);
     private static string Backdrop(string p, bool highRes = false) => MediaMapper.Backdrop(p, highRes);
     private static string Rating(double v) => MediaMapper.Rating(v);
 

@@ -611,7 +611,7 @@ public class TmdbService
                 ).ConfigureAwait(false);
             }
 
-            tv.PosterPath = MediaMapper.Img(ImageType.Poster, tv.PosterPath);
+            tv.PosterPath = MediaMapper.Img(tv.PosterPath);
             tv.BackdropPath = MediaMapper.Backdrop(tv.BackdropPath, highRes: true);
             return tv;
         }).ConfigureAwait(false);

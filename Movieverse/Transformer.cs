@@ -12,7 +12,7 @@ public class Transformer
     public static Transformer Instance { get; } = new();
 
     // ── Image helpers — delegated to shared MediaMapper ────────────────────────
-    private static string Img(ImageType t, string p) => MediaMapper.Img(t, p);
+    private static string Img(string p) => MediaMapper.Img(p);
     private static string Backdrop(string p, bool highRes = false) => MediaMapper.Backdrop(p, highRes);
     private static string Rating(double v) => MediaMapper.Rating(v);
 
@@ -45,8 +45,8 @@ public class Transformer
 
     private static string GetPosterSource(SearchBase x) => x switch
     {
-        SearchMovie movie => Img(ImageType.Poster, movie.PosterPath),
-        SearchTv tv => Img(ImageType.Poster, tv.PosterPath),
+        SearchMovie movie => Img(movie.PosterPath),
+        SearchTv tv => Img(tv.PosterPath),
         _ => ""
     };
 
@@ -96,7 +96,7 @@ public class Transformer
             Id = x.id,
             MediaType = MediaType.People,
             Name = x.name,
-            Image = Img(ImageType.Profile, x.profile_path),
+            Image = Img(x.profile_path),
             TmdbRating = ""
         }).ToList();
 
@@ -108,7 +108,7 @@ public class Transformer
             Id = x.id,
             MediaType = MediaType.Tv,
             Name = x.name,
-            Image = Img(ImageType.Poster, x.poster_path),
+            Image = Img(x.poster_path),
             Backdrop = Backdrop(x.backdrop_path),   // w1280
             TmdbRating = Rating(x.vote_average)
         }).ToList();
@@ -123,7 +123,7 @@ public class Transformer
             Overview = x.overview,
             OriginalLanguage = AppConstants.LanguageCodeToName.TryGetValue(x.original_language, out var lang)
                 ? lang : x.original_language,
-            Image = Img(ImageType.Poster, x.poster_path),
+            Image = Img(x.poster_path),
             Backdrop = Backdrop(x.backdrop_path, highRes: true),     // original
             Name = x.name ?? x.original_name,
             Genres = x.genres,
@@ -138,7 +138,7 @@ public class Transformer
             Id = x.Id,
             MediaType = MediaType.Movie,
             Name = x.Title,
-            Image = Img(ImageType.Poster, x.PosterPath),
+            Image = Img(x.PosterPath),
             Backdrop = Backdrop(x.BackdropPath, highRes: true),      // original
             TmdbRating = Rating(x.VoteAverage)
         };
@@ -149,7 +149,7 @@ public class Transformer
             Id = x.Id,
             MediaType = MediaType.Tv,
             Name = x.Name,
-            Image = Img(ImageType.Poster, x.PosterPath),
+            Image = Img(x.PosterPath),
             Backdrop = Backdrop(x.BackdropPath, highRes: true),      // original
             TmdbRating = Rating(x.VoteAverage)
         };
@@ -160,6 +160,6 @@ public class Transformer
             Id = x.Id,
             MediaType = MediaType.People,
             Name = x.Name,
-            Image = Img(ImageType.Profile, x.ProfilePath)
+            Image = Img(x.ProfilePath)
         };
 }

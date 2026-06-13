@@ -40,8 +40,6 @@ public class PersonResult
     public double popularity { get; set; }
     public string profile_path { get; set; }
     public TvCreditsResult tv_credits { get; set; }
-
-    //public string ProfilePath => AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Profile), profile_path);
 }
 
 public class Cast

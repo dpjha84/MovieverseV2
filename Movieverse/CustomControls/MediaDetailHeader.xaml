@@ -20,7 +20,7 @@
             <Image Aspect="AspectFill"                   
                    x:Name="BackdropImage">
                 <Image.Source>
-                    <UriImageSource Uri="{Binding Backdrop}"
+                    <UriImageSource Uri="{Binding Source={x:Reference root}, Path=Backdrop}"
                                     CachingEnabled="True"
                                     CacheValidity="14.00:00:00" />
                 </Image.Source>
@@ -48,7 +48,7 @@
                        WidthRequest="100"
                        Aspect="AspectFill">
                     <Image.Source>
-                        <UriImageSource Uri="{Binding Image}"
+                        <UriImageSource Uri="{Binding Source={x:Reference root}, Path=Image}"
                             CachingEnabled="True"
                             CacheValidity="14.00:00:00" />
                     </Image.Source>

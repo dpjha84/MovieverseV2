@@ -55,7 +55,7 @@ public partial class SeasonDetailsPageModel : DetailViewModel
             SeasonNumber = PageParams.Season.SeasonNumber,
             MediaType = MediaType.Season,
             //Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), PageParams.Season.PosterPath)
-            Image = MediaMapper.Img(ImageType.Poster, PageParams.Season.PosterPath),
+            Image = MediaMapper.Img(PageParams.Season.PosterPath),
             Backdrop = MediaMapper.Backdrop(PageParams.SeriesBackdrop, highRes: true)  // original
         };
     }
@@ -66,17 +66,8 @@ public partial class SeasonDetailsPageModel : DetailViewModel
         ReleaseYear = Media.AirDate.HasValue ? Media.AirDate.Value.Year.ToString() : "";
         ReleaseDate = Media.AirDate.HasValue ? Media.AirDate.Value.ToString("dd-MMM-yyyy") : "";
 
-        Image = MediaMapper.Img(ImageType.Poster, Media.PosterPath);
-        Backdrop = MediaMapper.Backdrop(PageParams.SeriesBackdrop, highRes: true);  // original
-
-        //Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), Media.PosterPath);
-        //Backdrop = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Backdrop.ToString()), PageParams.SeriesBackdrop);
-        //WatchlistIconSource = _storageService.InCollection(GetWatchlistCollection(MediaType.Season), Media.Id).GetAwaiter().GetResult()
-        //    ? "bookmark_filled"
-        //    : "bookmark";
-        //HistoryIconSource = _storageService.InCollection(GetHistoryCollection(MediaType.Season), Media.Id).GetAwaiter().GetResult()
-        //    ? "history_filled"
-        //    : "history";
+        Image = MediaMapper.Img(Media.PosterPath);
+        Backdrop = MediaMapper.Backdrop(PageParams.SeriesBackdrop, highRes: true);
 
         ResetLists();
         var mediaLists = new List<MediaList>();

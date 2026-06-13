@@ -40,7 +40,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
             Id = Media.Id,
             Name = Media.Name,
             MediaType = MediaType.Tv,
-            Image = MediaMapper.Img(ImageType.Poster, Media.PosterPath),
+            Image = MediaMapper.Img(Media.PosterPath),
             Backdrop = MediaMapper.Backdrop(Media.BackdropPath, highRes: true)  // original
         };
     }
@@ -171,6 +171,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
         Videos.Clear();
         Recommended.Clear();
         Similar.Clear();
+        WatchProviders.Clear();
     }
 
     [RelayCommand]

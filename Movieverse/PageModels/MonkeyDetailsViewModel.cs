@@ -88,7 +88,7 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
         if (Media == null) return;
 
         // ── Phase 1 — instant, main thread, no mapping ─────────────────
-        Image = MediaMapper.Img(ImageType.Poster, Media.PosterPath);
+        Image = MediaMapper.Img(Media.PosterPath);
         Backdrop = MediaMapper.Backdrop(Media.BackdropPath, highRes: true);
 
         try
