@@ -145,12 +145,18 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="CustomControls\GestureHintView.xaml.cs">
+	    <DependentUpon>GestureHintView.xaml</DependentUpon>
+	  </Compile>
 	  <Compile Update="Pages\AboutPage.xaml.cs">
 	    <DependentUpon>AboutPage.xaml</DependentUpon>
 	  </Compile>
 	</ItemGroup>
 
 	<ItemGroup>
+	  <MauiXaml Update="CustomControls\GestureHintView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Pages\AboutPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

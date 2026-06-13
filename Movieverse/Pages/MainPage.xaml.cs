@@ -16,6 +16,24 @@ namespace Movieverse.Pages
             this.googleService = googleService;
         }
 
+        protected override async void OnAppearing()
+        {
+            base.OnAppearing();
+
+            // Show swipe hint only on very first launch
+            //if (!Preferences.Get("swipe_hint_shown", false))
+            //{
+                await Task.Delay(1500); // Wait for content to load first
+                await SwipeHint.ShowAsync();
+                //Preferences.Set("swipe_hint_shown", true);
+            //}
+        }
+
+        private async void OnHintTapped(object sender, TappedEventArgs e)
+        {
+            await SwipeHint.DismissAsync();
+        }
+
         protected override bool OnBackButtonPressed()
         {
             // Fire and forget the async dialog

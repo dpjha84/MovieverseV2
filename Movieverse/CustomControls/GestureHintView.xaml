@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Movieverse.CustomControls.GestureHintView"
+             IsVisible="False">
+
+    <Grid>
+        <!-- Semi-transparent overlay -->
+        <BoxView Color="#80000000" />
+
+        <VerticalStackLayout VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             Spacing="16">
+
+            <Label x:Name="HandLabel"
+                   Text="👆"
+                   FontSize="64"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center" />
+
+            <Label x:Name="HintLabel"
+                   Text="Swipe to explore"
+                   TextColor="White"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center" />
+
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>

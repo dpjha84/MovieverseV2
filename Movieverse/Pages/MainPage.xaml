@@ -44,6 +44,15 @@
             <!-- Fixed: Fill replaces FillAndExpand -->
         </dx:DXCollectionView>
 
+        <customControls:GestureHintView x:Name="SwipeHint"
+                                HintType="swipe"
+                                HintText="Swipe to explore trending"
+                                ZIndex="99">
+            <customControls:GestureHintView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnHintTapped" />
+            </customControls:GestureHintView.GestureRecognizers>
+        </customControls:GestureHintView>
+
         <!-- Scrim Background Overlay — tapping outside dismisses the sheet -->
         <BoxView IsVisible="{Binding IsQuickActionsVisible}"
              BackgroundColor="#80000000"
