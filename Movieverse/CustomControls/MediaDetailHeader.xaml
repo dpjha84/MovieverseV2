@@ -17,9 +17,14 @@
               x:Name="BackdropGrid"
               HeightRequest="250">
 
-            <Image Aspect="AspectFill"
-                   Source="{Binding Source={x:Reference root}, Path=Backdrop}"
-                   x:Name="BackdropImage" />
+            <Image Aspect="AspectFill"                   
+                   x:Name="BackdropImage">
+                <Image.Source>
+                    <UriImageSource Uri="{Binding Backdrop}"
+                                    CachingEnabled="True"
+                                    CacheValidity="14.00:00:00" />
+                </Image.Source>
+            </Image>
 
             <BoxView>
                 <BoxView.Background>
@@ -39,10 +44,15 @@
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="10" />
                 </Border.StrokeShape>
-                <Image Source="{Binding Source={x:Reference root}, Path=Image}"
-                       HeightRequest="150"
+                <Image HeightRequest="150"
                        WidthRequest="100"
-                       Aspect="AspectFill" />
+                       Aspect="AspectFill">
+                    <Image.Source>
+                        <UriImageSource Uri="{Binding Image}"
+                            CachingEnabled="True"
+                            CacheValidity="14.00:00:00" />
+                    </Image.Source>
+                </Image>
             </Border>
 
             <customControls:BackButton x:Name="BackButtonControl"
@@ -213,10 +223,16 @@
                                     Stroke="Transparent"
                                     HeightRequest="56"
                                     WidthRequest="56">
-                                <Image Source="{Binding LogoUrl}"
+                                <Image
                                        Aspect="AspectFill"
                                        HeightRequest="56"
-                                       WidthRequest="56" />
+                                       WidthRequest="56">
+                                    <Image.Source>
+                                        <UriImageSource Uri="{Binding LogoUrl}"
+        CachingEnabled="True"
+        CacheValidity="14.00:00:00" />
+                                    </Image.Source>
+                                </Image>
                             </Border>
                             <Label Grid.Row="1"
                                    Text="{Binding ProviderName}"

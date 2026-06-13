@@ -31,11 +31,16 @@
                                           CommandParameter="{Binding .}" />-->
                 </Border.GestureRecognizers>
                 <Grid RowDefinitions="Auto, Auto">
-                    <Image Aspect="AspectFill"
+                        <Image Aspect="AspectFill"
                            HeightRequest="160"
-                           WidthRequest="110"
-                           Source="{Binding Image}" />
-                    <Border
+                           WidthRequest="110">
+                            <Image.Source>
+                                <UriImageSource Uri="{Binding Image}"
+        CachingEnabled="True"
+        CacheValidity="14.00:00:00" />
+                            </Image.Source>
+                        </Image>
+                        <Border
                                 Background="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
                                 HeightRequest="30"
                                 WidthRequest="25"
