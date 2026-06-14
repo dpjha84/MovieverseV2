@@ -453,6 +453,12 @@
         <Setter Property="HorizontalOptions" Value="Start" />
         <Setter Property="VerticalOptions"  Value="Center" />
     </Style>
+    <Style x:Key="AppButton" TargetType="Button">
+        <Setter Property="TextColor" Value="Black" />
+        <Setter Property="HeightRequest" Value="50" />
+        <Setter Property="CornerRadius" Value="25" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
     <Style x:Key="RoundBorder"
            TargetType="Border">
         <Setter Property="Background"

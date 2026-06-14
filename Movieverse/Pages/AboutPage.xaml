@@ -10,7 +10,15 @@
              Shell.NavBarIsVisible="True">
     
     <VerticalStackLayout Spacing="10" Margin="10">
-        <Image Source="icon" Margin="20" />
+        <Border Grid.Column="1" Padding="0"
+VerticalOptions="Center" 
+HorizontalOptions="Center"
+StrokeShape="RoundRectangle 50" 
+HeightRequest="100"
+WidthRequest="100">
+            <Image x:Name="imgUser" Source="icon1"
+   Aspect="AspectFill" />
+        </Border>
         <Label HorizontalOptions="Center" Text="{Binding AppName}" />
         <Label HorizontalOptions="Center"
            Style="{StaticResource MediumLabel}"

@@ -292,10 +292,10 @@ CacheValidity="14.00:00:00" />
                 <HorizontalStackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
                     <Label FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource LightOnDarkBackground}, Dark={StaticResource LightOnDarkBackground}}" Text="{Binding Title}" Style="{StaticResource MediumLabel}" VerticalOptions="Center" />
                     <Border IsVisible="{Binding ExtraInfo1, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Background="{StaticResource PrimaryDark}" Padding="6,2" StrokeThickness="0" StrokeShape="RoundRectangle 10" VerticalOptions="Center">
-                        <Label Text="{Binding ExtraInfo1}" FontSize="10" FontAttributes="Bold" TextColor="White" />
+                        <Label Text="{Binding ExtraInfo1}" FontSize="10" FontAttributes="Bold" TextColor="Black" />
                     </Border>
                     <Border IsVisible="{Binding ExtraInfo2, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Background="{StaticResource PrimaryDark}" Padding="6,2" StrokeThickness="0" StrokeShape="RoundRectangle 10" VerticalOptions="Center">
-                        <Label Text="{Binding ExtraInfo2}" FontSize="10" FontAttributes="Bold" TextColor="White" />
+                        <Label Text="{Binding ExtraInfo2}" FontSize="10" FontAttributes="Bold" TextColor="Black" />
                     </Border>
                 </HorizontalStackLayout>
 

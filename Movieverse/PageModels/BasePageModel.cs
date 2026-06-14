@@ -128,7 +128,11 @@ public abstract partial class BasePageModel : ObservableObject
     }
 
     [RelayCommand]
-    public virtual void NavigatedTo() => _isNavigatedTo = true;
+    public virtual void NavigatedTo()
+    {
+        _isNavigatedTo = true;
+        Shell.SetTabBarIsVisible(Shell.Current, true);
+    }
 
     [RelayCommand]
     public virtual void NavigatedFrom() => _isNavigatedTo = false;
@@ -195,6 +199,9 @@ public abstract partial class BasePageModel : ObservableObject
         IsBusy = true;
         try
         {
+            Shell.SetTabBarIsVisible(Shell.Current, false);
+            await Task.Yield();
+
             SentryHelper.Send(() => SentrySdk.CaptureMessage($"GoToDetails: {monkey.MediaType} : {monkey.Name}"));
             WeakReferenceMessenger.Default.Send(new NavigatingToDetailMessage());
             switch (monkey.MediaType)

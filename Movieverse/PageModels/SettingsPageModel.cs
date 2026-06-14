@@ -88,6 +88,7 @@ public partial class SettingsPageModel : ObservableObject
         Settings.Add(new SettingsItem { Name = "Image Quality", Value = _settingsService.ImageQuality });
         Settings.Add(new SettingsItem { Name = "Rate us on Play Store" });
         Settings.Add(new SettingsItem { Name = "Share the App" });
+        Settings.Add(new SettingsItem { Name = "Join Reddit Community" });
         Settings.Add(new SettingsItem { Name = "About" });
 
         foreach (var language in AppConstants.LanguageMap.Keys.OrderBy(x => x))
@@ -197,9 +198,6 @@ public partial class SettingsPageModel : ObservableObject
                 await Shell.Current.CurrentPage.ShowPopupAsync(new ImageQualityPopup(this, _settingsService));
                 break;
             case "Rate us on Play Store":
-                // Best practice for a SETTINGS button: 
-                // Use the direct store link because the native popup often hits quotas
-                // and won't show when the user explicitly clicks a "Rate" button.
                 await _reviewService.OpenPlayStoreRatingAsync();
                 break;
 
@@ -211,6 +209,11 @@ public partial class SettingsPageModel : ObservableObject
                     Text = "Hey! I'm using Movieverse to track my movies and series. Check it out on the Play Store:"
                 });
                 break;
+
+            case "Join Reddit Community":
+                await Browser.Default.OpenAsync($"https://www.reddit.com/r/MovieverseApp/", BrowserLaunchMode.SystemPreferred);
+                break;
+
             case "About":
                 await Shell.Current.GoToAsync(nameof(AboutPage));
                 break;

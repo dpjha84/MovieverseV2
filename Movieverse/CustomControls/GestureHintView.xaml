@@ -2,29 +2,62 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Movieverse.CustomControls.GestureHintView"
-             IsVisible="False">
+             IsVisible="False"
+             BackgroundColor="Transparent">
 
-    <Grid>
-        <!-- Semi-transparent overlay -->
-        <BoxView Color="#80000000" />
+    <Grid BackgroundColor="Transparent">
 
-        <VerticalStackLayout VerticalOptions="Center"
-                             HorizontalOptions="Center"
-                             Spacing="16">
+        <!-- Swipe hint — pinned to top -->
+        <Border x:Name="SwipeContainer"
+                VerticalOptions="Start"
+                HorizontalOptions="Center"
+                Margin="0,300,0,0"
+                IsVisible="False"
+                Background="#80000000"
+                StrokeShape="RoundRectangle 20"
+                StrokeThickness="0"
+                Padding="24,16">
+            <VerticalStackLayout Spacing="8"
+                                 HorizontalOptions="Center">
+                <Label x:Name="HandLabel"
+                       Text="👆"
+                       FontSize="40"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center" />
+                <Label x:Name="HintLabel"
+                       Text="Swipe to explore"
+                       TextColor="White"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Border>
 
-            <Label x:Name="HandLabel"
-                   Text="👆"
-                   FontSize="64"
-                   HorizontalOptions="Center"
-                   HorizontalTextAlignment="Center" />
+        <!-- Scroll hint — pinned to bottom -->
+        <Border x:Name="ScrollContainer"
+                VerticalOptions="End"
+                HorizontalOptions="Center"
+                Margin="0,0,0,120"
+                IsVisible="False"
+                Background="#80000000"
+                StrokeShape="RoundRectangle 20"
+                StrokeThickness="0"
+                Padding="24,16">
+            <VerticalStackLayout Spacing="8"
+                                 HorizontalOptions="Center">
+                <Label x:Name="ScrollHandLabel"
+                       Text="👇"
+                       FontSize="40"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center" />
+                <Label x:Name="ScrollHintLabel"
+                       Text="Scroll for more"
+                       TextColor="White"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Border>
 
-            <Label x:Name="HintLabel"
-                   Text="Swipe to explore"
-                   TextColor="White"
-                   FontSize="16"
-                   FontAttributes="Bold"
-                   HorizontalTextAlignment="Center" />
-
-        </VerticalStackLayout>
     </Grid>
 </ContentView>

@@ -42,7 +42,7 @@
                 </CollectionView.ItemTemplate>
     </CollectionView>
     </VerticalStackLayout>
-        <Button TextColor="Black" FontAttributes="Bold" Margin="20" Text="Continue" Clicked="Button_OnClicked"
+        <Button Style="{StaticResource AppButton}" Margin="20" Text="Continue" Clicked="Button_OnClicked"
             VerticalOptions="End"></Button>
     
         </Grid>

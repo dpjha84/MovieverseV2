@@ -70,8 +70,8 @@
                    Style="{StaticResource MediumLabel}"
                    TextColor="Gray" />
         </VerticalStackLayout>
-        <Button TextColor="Black"
-                Text="Got it" FontAttributes="Bold" Grid.Row="5" Grid.ColumnSpan="2" Clicked="Button_OnClicked" VerticalOptions="End" Margin="10"></Button>
+        <Button Style="{StaticResource AppButton}"
+                Text="Got it" Grid.Row="5" Grid.ColumnSpan="2" Clicked="Button_OnClicked" VerticalOptions="End" Margin="10"></Button>
     </Grid>
         
 </ContentPage>

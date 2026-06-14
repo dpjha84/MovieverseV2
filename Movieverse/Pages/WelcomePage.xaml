@@ -13,24 +13,33 @@
         <toolkit:EventToCommandBehavior EventName="Appearing"
                                         Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>
-    <Grid Margin="20" ColumnDefinitions="*,2*,*" RowDefinitions="*,2*,3*">
-        <Image Source="icon1" Grid.Column="1" Grid.Row="1"
-               Aspect="AspectFit"  VerticalOptions="Start" HorizontalOptions="Center" />
+    <Grid Margin="20" ColumnDefinitions="*,2*,*" RowDefinitions="2*,*,2*">
+        <Border Grid.Column="1" Padding="0"
+Grid.Row="0"
+VerticalOptions="Center" 
+HorizontalOptions="Center"
+StrokeThickness="0"
+Stroke="Transparent"
+StrokeShape="RoundRectangle 75" 
+HeightRequest="150"
+WidthRequest="150">
+            <Image Source="icon1"
+   Aspect="AspectFill" />
+        </Border>
 
         <Label Grid.Row="1"
-               Text="Movieverse" HorizontalOptions="Center" VerticalOptions="Center"
-                   Style="{StaticResource BoldLargeLabel}"
+               Text="Movieverse" HorizontalOptions="Center" VerticalOptions="Center" FontSize="40"
                    FontAttributes="Bold"
                    Grid.ColumnSpan="3" />
 
             <Label Grid.Row="2"
                    Text="Discover, track and Enjoy: Your ultimate Movie and TV shows Tracker"
                    HorizontalOptions="Center"
-                   Style="{StaticResource MediumLabel}"
+                   Style="{StaticResource LargeLabel}"
                    FontAttributes="Bold"
                    Grid.ColumnSpan="3" />
 
-        <Button Text="Get started" TextColor="Black" FontAttributes="Bold" Grid.Row="2" Grid.ColumnSpan="3" Clicked="Button_OnClicked" VerticalOptions="End" Margin="10"></Button>
+        <Button Text="Get started" Style="{StaticResource AppButton}" Grid.Row="2" Grid.ColumnSpan="3" Clicked="Button_OnClicked" VerticalOptions="End" Margin="10"></Button>
     </Grid>
         
 </ContentPage>

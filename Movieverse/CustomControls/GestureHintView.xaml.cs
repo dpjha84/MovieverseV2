@@ -18,7 +18,6 @@ public partial class GestureHintView : ContentView
         set => SetValue(HintTextProperty, value);
     }
 
-    // "swipe" or "scroll"
     public string HintType
     {
         get => (string)GetValue(HintTypeProperty);
@@ -28,17 +27,30 @@ public partial class GestureHintView : ContentView
     public GestureHintView()
     {
         InitializeComponent();
+        BackgroundColor = Colors.Transparent;
     }
 
     public async Task ShowAsync()
     {
         _cts = new CancellationTokenSource();
-        HintLabel.Text = HintText;
-        HandLabel.Text = HintType == "scroll" ? "👇" : "👆";
         IsVisible = true;
         Opacity = 0;
 
-        await this.FadeTo(1, 300);
+        // Show correct container based on hint type
+        if (HintType == "scroll")
+        {
+            ScrollHintLabel.Text = HintText;
+            ScrollContainer.IsVisible = true;
+            SwipeContainer.IsVisible = false;
+        }
+        else
+        {
+            HintLabel.Text = HintText;
+            SwipeContainer.IsVisible = true;
+            ScrollContainer.IsVisible = false;
+        }
+
+        await this.FadeToAsync(1, 300);
         await RunAnimation(_cts.Token);
         await DismissAsync();
     }
@@ -46,10 +58,13 @@ public partial class GestureHintView : ContentView
     public async Task DismissAsync()
     {
         _cts?.Cancel();
-        await this.FadeTo(0, 300);
+        await this.FadeToAsync(0, 300);
         IsVisible = false;
+
+        // Reset positions
         HandLabel.TranslationX = 0;
         HandLabel.TranslationY = 0;
+        ScrollHandLabel.TranslationY = 0;
     }
 
     private async Task RunAnimation(CancellationToken ct)
@@ -69,17 +84,18 @@ public partial class GestureHintView : ContentView
 
     private async Task AnimateSwipe(CancellationToken ct)
     {
-        HandLabel.TranslationX = 40;
-        await HandLabel.TranslateTo(-40, 0, 600, Easing.CubicInOut);
+        // ✅ Left to right — start from left, move to right
+        HandLabel.TranslationX = -40;
+        await HandLabel.TranslateToAsync(40, 0, 600, Easing.CubicInOut);
         await Task.Delay(200);
-        HandLabel.TranslationX = 40;
+        HandLabel.TranslationX = -40;
     }
 
     private async Task AnimateScrollDown(CancellationToken ct)
     {
-        HandLabel.TranslationY = -20;
-        await HandLabel.TranslateTo(0, 30, 600, Easing.CubicInOut);
+        ScrollHandLabel.TranslationY = -10;
+        await ScrollHandLabel.TranslateToAsync(0, 20, 600, Easing.CubicInOut);
         await Task.Delay(200);
-        HandLabel.TranslationY = -20;
+        ScrollHandLabel.TranslationY = -10;
     }
 }

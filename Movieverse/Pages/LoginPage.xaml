@@ -17,9 +17,19 @@
 
         <!-- Branding Section -->
         <VerticalStackLayout Grid.Row="0" VerticalOptions="Center" Spacing="15">
-            <Image Source="icon1" 
-                   HeightRequest="120" 
-                   HorizontalOptions="Center" />
+            <Border Grid.Column="1" Padding="0"
+        Grid.Row="1"
+        VerticalOptions="Start" 
+        HorizontalOptions="Center"
+        StrokeThickness="0"
+        Stroke="Transparent"
+        StrokeShape="RoundRectangle 50" 
+        HeightRequest="100"
+        WidthRequest="100">
+                <Image Source="icon1"
+           Aspect="AspectFill" />
+            </Border>
+
 
             <Label Text="Welcome to Movieverse" 
                    Style="{StaticResource BoldLargeLabel}" 
@@ -36,13 +46,8 @@
         <VerticalStackLayout Grid.Row="1" Spacing="15" Margin="0,0,0,40">
 
             <!-- Google Sign-In Button -->
-            <Button Text="Sign in with Google" 
-                    Command="{Binding SignInWithGoogleCommand}"
-                    BackgroundColor="White" 
-                    TextColor="Black" 
-                    FontAttributes="Bold" 
-                    HeightRequest="50" 
-                    CornerRadius="25" />
+            <Button Text="Sign in with Google" Style="{StaticResource AppButton}"
+                    Command="{Binding SignInWithGoogleCommand}"/>
 
             <!-- Guest Mode Button -->
             <!--<Button Text="Continue as Guest" 

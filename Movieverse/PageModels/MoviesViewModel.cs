@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.Messaging;
 using Movieverse.Helpers;
 using Movieverse.Messages;
 using Movieverse.Models;
-using Movieverse.Services;
 using System.Diagnostics;
 
 namespace Movieverse.PageModels;
@@ -133,13 +132,13 @@ public partial class MoviesViewModel : BasePageModel
         _allMediaLists = new List<MediaList>
         {
             // Phase 1 — available immediately
-            new() { Title = "Trending movies",    Page = nameof(PageType.TrendingMoviesPage),   Container = TrendingMovies,    Items = _tmdbService.TrendingMovies   },
+            new() { Title = "Trending movies",    Page = nameof(PageType.TrendingMoviesPage),   Container = TrendingMovies,    Items = [.. _tmdbService.TrendingMovies.Take(10)]   },
 
             // Watchable Now — populated after enrichment runs (Phase 3)
             // Starts with null Items so it renders as empty and gets skipped
             //new() { Title = "Watchable Now",                                                     Container = WatchableNow,      Items = null },
 
-            new() { Title = "Now playing movies", Page = nameof(PageType.NowPlayingMoviesPage), Container = NowPlayingMovies,  Items = _tmdbService.NowPlayingMovies, ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang },
+            new() { Title = "Now playing movies", Page = nameof(PageType.NowPlayingMoviesPage), Container = NowPlayingMovies,  Items = [.. _tmdbService.NowPlayingMovies.Take(10)], ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang },
 
             // Phase 2 — populated after initTask completes
             new() { Title = "Upcoming movies",    Page = nameof(PageType.UpcomingMoviesPage),       Container = UpcomingMovies,       Items = null, ExtraInfo1 = reg, ExtraInfo2 = lang == "All" ? "" : lang },
@@ -207,15 +206,15 @@ public partial class MoviesViewModel : BasePageModel
         _enrichmentService.StampWatchlistState(NowPlayingMovies, MediaType.Movie);
 
         // ── Populate and render Phase 2 sections in batches ──────────────────
-        _allMediaLists[2].Items = _tmdbService.UpcomingMovies;
+        _allMediaLists[2].Items = [.. _tmdbService.UpcomingMovies.Take(10)];
         _allMediaLists[3].Items = _tmdbService.Genres;
-        _allMediaLists[4].Items = _tmdbService.NetflixOriginals;
-        _allMediaLists[5].Items = _tmdbService.AmazonOriginals;
-        _allMediaLists[6].Items = _tmdbService.TopRatedMovies;
-        _allMediaLists[7].Items = _tmdbService.TopRatedTvShows;
-        _allMediaLists[8].Items = _tmdbService.PopularPeople;
-        _allMediaLists[9].Items = _tmdbService.PopularMovies;
-        _allMediaLists[10].Items = _tmdbService.PopularTvShows;
+        _allMediaLists[4].Items = [.. _tmdbService.NetflixOriginals.Take(10)];
+        _allMediaLists[5].Items = [.. _tmdbService.AmazonOriginals.Take(10)];
+        _allMediaLists[6].Items = [.. _tmdbService.TopRatedMovies.Take(10)];
+        _allMediaLists[7].Items = [.. _tmdbService.TopRatedTvShows.Take(10)];
+        _allMediaLists[8].Items = [.. _tmdbService.PopularPeople.Take(10)];
+        _allMediaLists[9].Items = [.. _tmdbService.PopularMovies.Take(10)];
+        _allMediaLists[10].Items = [.. _tmdbService.PopularTvShows.Take(10)];
 
         // Stamp enrichment + watchlist state on Phase 2 items
         await _enrichmentService.StampFromCacheAsync(_tmdbService.PopularMovies);
@@ -240,71 +239,33 @@ public partial class MoviesViewModel : BasePageModel
             _loadedSectionCount += batch.Length;
             await Task.Delay(32); // ~2 frames at 60fps
         }
+        const int itemsToPrefetch = 10;
         _ = Task.Run(async () =>
         {
             // Small delay so the UI fully settles before background work starts
             await Task.Delay(1500);
 
             // Enqueue top items for provider enrichment
-            var itemsToEnrich = _tmdbService.TrendingMovies.Take(10)
-                .Concat(_tmdbService.NowPlayingMovies.Take(8))
-                .Concat(_tmdbService.PopularMovies.Take(5))
+            var itemsToEnrich = _tmdbService.TrendingMovies.Take(itemsToPrefetch)
+                .Concat(_tmdbService.NowPlayingMovies.Take(itemsToPrefetch))
+                .Concat(_tmdbService.PopularMovies.Take(itemsToPrefetch))
                 .ToList();
 
             _enrichmentService.Enqueue(itemsToEnrich);
 
             // Also prefetch detail cache for top trending items
             await _tmdbService.PrefetchAsync(
-                _tmdbService.TrendingMovies.Take(12)
-                .Concat(_tmdbService.NowPlayingMovies.Take(5))
-                .Concat(_tmdbService.UpcomingMovies.Take(5))
-                .Concat(_tmdbService.TopRatedMovies.Take(5))
-                .Concat(_tmdbService.TopRatedTvShows.Take(5))
-                .Concat(_tmdbService.NetflixOriginals.Take(5))
-                .Concat(_tmdbService.AmazonOriginals.Take(5))
-                .Concat(_tmdbService.PopularPeople.Take(5))
-                .Concat(_tmdbService.PopularMovies.Take(5))
-                .Concat(_tmdbService.PopularTvShows.Take(5))
+                _tmdbService.TrendingMovies.Take(itemsToPrefetch)
+                .Concat(_tmdbService.NowPlayingMovies.Take(itemsToPrefetch))
+                .Concat(_tmdbService.UpcomingMovies.Take(itemsToPrefetch))
+                .Concat(_tmdbService.TopRatedMovies.Take(itemsToPrefetch))
+                .Concat(_tmdbService.TopRatedTvShows.Take(itemsToPrefetch))
+                .Concat(_tmdbService.NetflixOriginals.Take(itemsToPrefetch))
+                .Concat(_tmdbService.AmazonOriginals.Take(itemsToPrefetch))
+                .Concat(_tmdbService.PopularPeople.Take(itemsToPrefetch))
+                .Concat(_tmdbService.PopularMovies.Take(itemsToPrefetch))
+                .Concat(_tmdbService.PopularTvShows.Take(itemsToPrefetch))
                 );
-
-            // Wait for enrichment to finish (max 30 seconds)
-            // then build Watchable Now from enriched items
-            //var timeout = Task.Delay(TimeSpan.FromSeconds(30));
-            // Poll every 2 seconds to check if enriched items are available
-            //while (!timeout.IsCompleted)
-            //{
-            //    await Task.Delay(2000);
-
-            //    var watchable = itemsToEnrich
-            //        .Where(x => x.IsWatchable)
-            //        .Take(12)
-            //        .ToList();
-
-            //    if (watchable.Count >= 3) // Only show section if we have meaningful data
-            //    {
-            //        await MainThread.InvokeOnMainThreadAsync(() =>
-            //        {
-            //            // Update the Watchable Now collection
-            //            WatchableNow.Clear();
-            //            WatchableNow.AddRange(watchable);
-
-            //            // Insert Watchable Now section into display list if not already there
-            //            var watchableSection = _allMediaLists[1];
-            //            if (!MovieListsToDisplay.Contains(watchableSection))
-            //            {
-            //                // Insert after Trending (index 1 in display list)
-            //                var trendingIndex = MovieListsToDisplay.IndexOf(_allMediaLists[0]);
-            //                if (trendingIndex >= 0 && trendingIndex + 1 <= MovieListsToDisplay.Count)
-            //                    MovieListsToDisplay.Insert(trendingIndex + 1, watchableSection);
-            //                else
-            //                    MovieListsToDisplay.Add(watchableSection);
-            //            }
-            //        });
-            //        break; // Got enough watchable items — stop polling
-            //    }
-
-            //    if (timeout.IsCompleted) break;
-            //}
         });
     }
 

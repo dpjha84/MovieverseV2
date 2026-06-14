@@ -12,30 +12,35 @@
         <toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>
 
-    <Grid RowDefinitions="Auto,50,*,Auto"
+    <Grid RowDefinitions="Auto,0,*,Auto"
           RowSpacing="0"
-          BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}">
+          BackgroundColor="{StaticResource DarkBackground}">
             
-        <VerticalStackLayout Spacing="20" Margin="20,10">
+        <VerticalStackLayout Spacing="10" Margin="20,10">
             <HorizontalStackLayout Spacing="20">
-                <Image x:Name="imgUser" Source="{Binding UserImageUrl}" HeightRequest="50"/>
-                <VerticalStackLayout>
+                <Border Grid.Column="1" Padding="0"
+VerticalOptions="Center" 
+HorizontalOptions="Center"
+StrokeShape="RoundRectangle 25" 
+HeightRequest="50"
+WidthRequest="50">
+                    <Image x:Name="imgUser" Source="{Binding UserImageUrl}"
+   Aspect="AspectFill" />
+                </Border>
+                <VerticalStackLayout VerticalOptions="End">
                     <Label x:Name="lblUser" Text="{Binding UserName}" Style="{StaticResource BoldLargeLabel}"/>
                     <Label x:Name="loginText" Text="{Binding LoginDescription}" Style="{StaticResource MediumLabel}"/>  
                 </VerticalStackLayout>
             </HorizontalStackLayout>
-            <Button x:Name="btnSignIn" Grid.Row="1" Text="{Binding LoginText}" HeightRequest="40"  Command="{Binding SignInWithGoogleCommand}"/>
+            <Button x:Name="btnSignIn" Grid.Row="1" Text="{Binding LoginText}" Style="{StaticResource AppButton}" Command="{Binding SignInWithGoogleCommand}"/>
             
         </VerticalStackLayout>
         
-        <Label Margin="10,20,0,0" Grid.Row="1"
-       Text="Settings"
-       Style="{StaticResource BoldLargeLabel}" />
-        
+               
         <CollectionView ItemsSource="{Binding Settings}" Grid.Row="2">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="viewModels:SettingsItem">
-                    <Border Background="Transparent" Margin="0,5">
+                    <Border Margin="5">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer
                         Command="{Binding x:DataType='viewModels:SettingsPageModel', Source={RelativeSource AncestorType={x:Type viewModels:SettingsPageModel}}, Path=ItemSelectedCommand}"
@@ -44,7 +49,7 @@
                         <VerticalStackLayout>
                             <Label Text="{Binding Name}" Style="{StaticResource MediumLabel}"
                            TextColor="{StaticResource LabelTextDark}" />
-                            <Label Text="{Binding Value}" Style="{StaticResource SmallLabel}" TextColor="Gray" />
+                            <Label IsVisible="{Binding Value, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Text="{Binding Value}" Style="{StaticResource SmallLabel}" TextColor="Gray" />
                         </VerticalStackLayout>
                     </Border>
                 </DataTemplate>

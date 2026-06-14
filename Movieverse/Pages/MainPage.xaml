@@ -45,8 +45,6 @@
         </dx:DXCollectionView>
 
         <customControls:GestureHintView x:Name="SwipeHint"
-                                HintType="swipe"
-                                HintText="Swipe to explore trending"
                                 ZIndex="99">
             <customControls:GestureHintView.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnHintTapped" />

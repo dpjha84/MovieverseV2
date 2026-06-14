@@ -269,28 +269,6 @@ public class TmdbService
         return trailers;
     }
 
-    // -------------------------------------------------------------------------
-    // Movie lists
-    // -------------------------------------------------------------------------
-    //public async Task<List<WatchableVisualMedia>> GetTrendingAsync(int page = 1)
-    //{
-    //    try
-    //    {
-    //        var data = await _cacheRepo.Default.GetOrCreateAsync($"trendingAll-{page}", async () =>
-    //        {
-    //            var movies = await _tClient.GetTrendingAllAsync(TimeWindow.Week, page).ConfigureAwait(false);
-    //            return Transformer.Instance.ToMediaList(movies.Results).ToList();
-    //        }).ConfigureAwait(false);
-
-    //        return data.Shuffle().Take(8).OrderByDescending(x => x.TmdbRating).ToList();
-    //    }
-    //    catch (Exception ex)
-    //    {
-    //        try { SentryHelper.SendException(ex); } catch { }
-    //        return new();
-    //    }
-    //}
-
     public async Task<List<WatchableVisualMedia>> GetTrendingAsync(string lang = null, string region = null, int page = 1)
     {
         try
@@ -369,7 +347,7 @@ public class TmdbService
                 movies.WhereOriginalLanguageIs(_settingsService.LangCode);
                 var today = DateTime.UtcNow;
                 movies.WherePrimaryReleaseDateIsAfter(today.AddDays(-15));
-                movies.WherePrimaryReleaseDateIsBefore(today.AddDays(5));
+                movies.WherePrimaryReleaseDateIsBefore(today.AddDays(2));
                 movies.OrderBy(DiscoverMovieSortBy.PrimaryReleaseDateDesc);
                 result = await movies.Query(page).ConfigureAwait(false);
             }
@@ -398,7 +376,7 @@ public class TmdbService
                 movies.WhereOriginalLanguageIs(_settingsService.LangCode);
                 movies.WhereReleaseDateIsInRegion(_settingsService.RegionCode);
                 var today = DateTime.UtcNow;
-                movies.WherePrimaryReleaseDateIsAfter(today.AddDays(6));
+                movies.WherePrimaryReleaseDateIsAfter(today.AddDays(15));
                 movies.OrderBy(DiscoverMovieSortBy.PrimaryReleaseDate);
                 result = await movies.Query(page).ConfigureAwait(false);
             }
@@ -414,7 +392,7 @@ public class TmdbService
         {
             var items = await _tClient.GetMoviePopularListAsync(page: page).ConfigureAwait(false);
             if (items == null) return new();
-            return items.ToMediaList();
+            return items.Results.ToMediaList();
         }).ConfigureAwait(false);
     }
 
@@ -424,7 +402,7 @@ public class TmdbService
         {
             var items = await _tClient.GetMovieTopRatedListAsync(page: page).ConfigureAwait(false);
             if (items == null) return new();
-            return items.ToMediaList();
+            return items.Results.ToMediaList();
         }).ConfigureAwait(false);
     }
 
@@ -499,7 +477,7 @@ public class TmdbService
         {
             var items = await _tClient.GetPersonPopularListAsync(page).ConfigureAwait(false);
             if (items == null) return new();
-            return items.ToMediaList();
+            return items.Results.ToMediaList();
         }).ConfigureAwait(false);
     }
 
@@ -635,25 +613,6 @@ public class TmdbService
             tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
             var items = await tvs.Query(page).ConfigureAwait(false);
             if (items == null) return new();
-            return items.Results.ToMediaList();
-        }).ConfigureAwait(false);
-    }
-
-    public async Task<List<WatchableVisualMedia>> GetTvShowsAiringTodayAsync(int page = 1)
-    {
-        var key = _settingsService.LangCode == null
-            ? $"tv_airing_today-{_settingsService.RegionCode}-all-{page}"
-            : $"tv_airing_today-{_settingsService.RegionCode}-{_settingsService.LangCode}-{page}";
-
-        return await _cacheRepo.Default.GetOrCreateAsync(key, async () =>
-        {
-            var tvs = _tClient.DiscoverTvShowsAsync();
-            tvs.WhereAirDateIsAfter(DateTime.Now);
-            tvs.WhereAirDateIsBefore(DateTime.Now.AddDays(1));
-            tvs.WhereOriginalLanguageIs(_settingsService.LangCode);
-            tvs.OrderBy(DiscoverTvShowSortBy.PrimaryReleaseDateDesc);
-            var items = await tvs.Query(page).ConfigureAwait(false);
-            if (items?.Results == null) return new();
             return items.Results.ToMediaList();
         }).ConfigureAwait(false);
     }
