@@ -1,5 +1,6 @@
 ﻿using Movieverse.Caching;
 using Movieverse.Models;
+using System.Collections.Concurrent;
 using Newtonsoft.Json;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
@@ -70,6 +71,12 @@ public class TmdbService
     private bool _isInitialized;
     private readonly SemaphoreSlim _initLock = new(1, 1);
     private TaskCompletionSource _phase1Tcs = new();
+    private readonly ConcurrentDictionary<string, List<WatchableVisualMedia>> _completedHomeFeedSections = new();
+
+    public event Action<string, List<WatchableVisualMedia>>? HomeFeedSectionLoaded;
+
+    public IReadOnlyDictionary<string, List<WatchableVisualMedia>> GetCompletedHomeFeedSections() =>
+        new Dictionary<string, List<WatchableVisualMedia>>(_completedHomeFeedSections);
 
     /// <summary>
     /// Awaiting this means Trending + NowPlaying are ready — enough to render
@@ -82,6 +89,7 @@ public class TmdbService
         _isInitialized = false;
         _initTask = null;
         _phase1Tcs = new TaskCompletionSource();
+        _completedHomeFeedSections.Clear();
     }
 
     public async Task Init(bool forceRefresh = false)
@@ -100,6 +108,7 @@ public class TmdbService
                 _isInitialized = false;
                 _initTask = null;
                 _phase1Tcs = new TaskCompletionSource();
+                _completedHomeFeedSections.Clear();
                 await _cacheRepo.ClearHomePageCachesAsync().ConfigureAwait(false);
             }
 
@@ -136,13 +145,16 @@ public class TmdbService
             // ── Phase 1 — Trending + NowPlaying only ─────────────────────────
             // These are enough to render the first two visible sections.
             // ViewModel awaits Phase1Complete before proceeding to render.
-            var trendingTask = Safe(() => GetTrendingAsync());
-            var nowPlayingTask = Safe(() => GetNowPlayingMoviesAsync());
+            var trendingTask = PublishHomeFeedSectionAsync(
+                "Trending movies",
+                Safe(() => GetTrendingAsync()),
+                items => TrendingMovies = items);
+            var nowPlayingTask = PublishHomeFeedSectionAsync(
+                "Now playing movies",
+                Safe(() => GetNowPlayingMoviesAsync()),
+                items => NowPlayingMovies = items);
 
             await Task.WhenAll(trendingTask, nowPlayingTask).ConfigureAwait(false);
-
-            TrendingMovies = await trendingTask;
-            NowPlayingMovies = await nowPlayingTask;
 
             // Signal ViewModel — Phase 1 data is ready, render can start
             _phase1Tcs.TrySetResult();
@@ -158,21 +170,22 @@ public class TmdbService
             var popularMoviesTask = Safe(() => GetPopularMoviesAsync());
             var popularPeopleTask = Safe(() => GetPopularPeopleAsync());
 
-            await Task.WhenAll(
-                genresTask, upcomingTask, topRatedTask, popularMoviesTask,
-                popularPeopleTask, netflixTask, primeTask,
-                popularTvTask, topRatedTvTask
-            ).ConfigureAwait(false);
+            var publishedSectionTasks = new[]
+            {
+                PublishHomeFeedSectionAsync("Upcoming movies", upcomingTask, items => UpcomingMovies = items),
+                PublishHomeFeedSectionAsync("Discover by Genre", genresTask, items => Genres = items),
+                PublishHomeFeedSectionAsync("Netflix originals", netflixTask, items => NetflixOriginals = items),
+                PublishHomeFeedSectionAsync("Prime Originals", primeTask, items => AmazonOriginals = items),
+                PublishHomeFeedSectionAsync("Top rated movies", topRatedTask, items => TopRatedMovies = items),
+                PublishHomeFeedSectionAsync("Top rated TV shows", topRatedTvTask, items => TopRatedTvShows = items),
+                PublishHomeFeedSectionAsync("Popular TV shows", popularTvTask, items => PopularTvShows = items),
+                PublishHomeFeedSectionAsync("Popular movies", popularMoviesTask, items => PopularMovies = items),
+                PublishHomeFeedSectionAsync("Popular people", popularPeopleTask, items => PopularPeople = items)
+            };
 
-            Genres = await genresTask;
-            UpcomingMovies = await upcomingTask;
-            TopRatedMovies = await topRatedTask;
-            PopularMovies = await popularMoviesTask;
-            PopularPeople = await popularPeopleTask;
-            NetflixOriginals = await netflixTask;
-            AmazonOriginals = await primeTask;
-            PopularTvShows = await popularTvTask;
-            TopRatedTvShows = await topRatedTvTask;
+            await Task.WhenAll(
+                publishedSectionTasks
+            ).ConfigureAwait(false);
 
             _isInitialized = true;
         }
@@ -190,6 +203,17 @@ public class TmdbService
             _phase1Tcs.TrySetResult();
             _isInitialized = true;
         }
+    }
+
+    private async Task PublishHomeFeedSectionAsync(
+        string title,
+        Task<List<WatchableVisualMedia>> sectionTask,
+        Action<List<WatchableVisualMedia>> assign)
+    {
+        var items = await sectionTask.ConfigureAwait(false);
+        assign(items);
+        _completedHomeFeedSections[title] = items;
+        HomeFeedSectionLoaded?.Invoke(title, items);
     }
 
     // -------------------------------------------------------------------------
@@ -535,9 +559,12 @@ public class TmdbService
         }).ConfigureAwait(false);
     }
 
-    public async Task<SearchContainer<SearchBase>> SearchMovies(string query, int page = 1)
+    public async Task<SearchContainer<SearchBase>> SearchMovies(
+        string query,
+        int page = 1,
+        CancellationToken cancellationToken = default)
     {
-        return await _tClient.SearchMultiAsync(query, page).ConfigureAwait(false);
+        return await _tClient.SearchMultiAsync(query, page, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     // -------------------------------------------------------------------------

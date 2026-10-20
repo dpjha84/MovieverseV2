@@ -40,7 +40,7 @@ WidthRequest="50">
         <CollectionView ItemsSource="{Binding Settings}" Grid.Row="2">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="viewModels:SettingsItem">
-                    <Border Margin="5">
+                    <Border Margin="5" Background="{StaticResource DarkSecondaryBackground}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer
                         Command="{Binding x:DataType='viewModels:SettingsPageModel', Source={RelativeSource AncestorType={x:Type viewModels:SettingsPageModel}}, Path=ItemSelectedCommand}"
@@ -49,7 +49,7 @@ WidthRequest="50">
                         <VerticalStackLayout>
                             <Label Text="{Binding Name}" Style="{StaticResource MediumLabel}"
                            TextColor="{StaticResource LabelTextDark}" />
-                            <Label IsVisible="{Binding Value, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Text="{Binding Value}" Style="{StaticResource SmallLabel}" TextColor="Gray" />
+                            <Label IsVisible="{Binding Value, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Text="{Binding Value}" Style="{StaticResource SmallLabel}" TextColor="{StaticResource LightOnDarkBackground}" />
                         </VerticalStackLayout>
                     </Border>
                 </DataTemplate>

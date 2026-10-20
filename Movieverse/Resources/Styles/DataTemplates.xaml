@@ -252,13 +252,6 @@ CommandParameter="{Binding .}" />
     <DataTemplate x:Key="SeasonEpisodeTemplate" x:DataType="models1:WatchableVisualMedia">
         <VerticalStackLayout>
             <Border HeightRequest="100" Margin="5,0" Style="{StaticResource BorderCardView}">
-                <Border.Behaviors>
-                    <behaviors:AnimationBehavior>
-                        <behaviors:AnimationBehavior.AnimationType>
-                            <behaviors:FadeAnimation Opacity="0.3" Length="50" />
-                        </behaviors:AnimationBehavior.AnimationType>
-                    </behaviors:AnimationBehavior>
-                </Border.Behaviors>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}" CommandParameter="{Binding .}" />
                 </Border.GestureRecognizers>
@@ -301,7 +294,7 @@ CacheValidity="14.00:00:00" />
 
                 <ImageButton Grid.Column="2" IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Source="{StaticResource IconMore}" Padding="10" Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" HorizontalOptions="End" VerticalOptions="Center" HeightRequest="35" WidthRequest="35" />
             </Grid>
-            <dx:DXCollectionView ItemsSource="{Binding Container}" ItemTemplate="{StaticResource MovieListTemplate}" Orientation="Horizontal" HeightRequest="215" IsScrollBarVisible="False" ItemSpacing="0" />
+            <dx:DXCollectionView ItemsSource="{Binding Container}" ItemTemplate="{StaticResource MovieListTemplate}" Orientation="Horizontal" ItemSize="130" HeightRequest="215" IsScrollBarVisible="False" ItemSpacing="0" />
         </VerticalStackLayout>
     </DataTemplate>
 
@@ -323,7 +316,7 @@ CacheValidity="14.00:00:00" />
                 <ImageButton Grid.Column="2" IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Source="{StaticResource IconMore}" Padding="10" Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" HorizontalOptions="End" VerticalOptions="Center" HeightRequest="35" WidthRequest="35" />
             </Grid>
 
-            <dx:DXCollectionView ItemsSource="{Binding Container}" Margin="10,0" ItemTemplate="{StaticResource TopRatedTemplate}" Orientation="Horizontal" HeightRequest="210" IsScrollBarVisible="False" ItemSpacing="0" />
+            <dx:DXCollectionView ItemsSource="{Binding Container}" Margin="10,0" ItemTemplate="{StaticResource TopRatedTemplate}" Orientation="Horizontal" ItemSize="260" HeightRequest="210" IsScrollBarVisible="False" ItemSpacing="0" />
         </VerticalStackLayout>
     </DataTemplate>
 
@@ -341,7 +334,7 @@ CacheValidity="14.00:00:00" />
                 <ImageButton Grid.Column="2" IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Source="{StaticResource IconMore}" Padding="10" Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" HorizontalOptions="End" VerticalOptions="Center" HeightRequest="35" WidthRequest="35" />
             </Grid>
 
-            <dx:DXCollectionView ItemsSource="{Binding Container}" Orientation="Horizontal" ItemTemplate="{StaticResource PeopleListTemplate}" HeightRequest="170" IsScrollBarVisible="False" ItemSpacing="0" />
+            <dx:DXCollectionView ItemsSource="{Binding Container}" Orientation="Horizontal" ItemSize="120" ItemTemplate="{StaticResource PeopleListTemplate}" HeightRequest="170" IsScrollBarVisible="False" ItemSpacing="0" />
         </VerticalStackLayout>
     </DataTemplate>
 
@@ -355,7 +348,7 @@ CacheValidity="14.00:00:00" />
                 <Label FontAttributes="Bold" Grid.Column="1" TextColor="{AppThemeBinding Light={StaticResource LightOnDarkBackground}, Dark={StaticResource LightOnDarkBackground}}" Text="{Binding Title}" Style="{StaticResource MediumLabel}" VerticalOptions="Center" />
                 <ImageButton Grid.Column="2" IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Source="{StaticResource IconMore}" Padding="10" Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" HorizontalOptions="End" VerticalOptions="Center" HeightRequest="35" WidthRequest="35" />
             </Grid>
-            <dx:DXCollectionView ItemsSource="{Binding Container}" Orientation="Horizontal" ItemTemplate="{StaticResource VideoTemplate}" HeightRequest="190" IsScrollBarVisible="False" />
+            <dx:DXCollectionView ItemsSource="{Binding Container}" Orientation="Horizontal" ItemSize="270" ItemTemplate="{StaticResource VideoTemplate}" HeightRequest="190" IsScrollBarVisible="False" />
         </VerticalStackLayout>
     </DataTemplate>
 

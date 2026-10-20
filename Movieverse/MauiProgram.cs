@@ -166,7 +166,7 @@ namespace Movieverse
             builder.Services.AddSingleton<TMDbClient>(_ =>
             {
                 var client = new TMDbClient(TmdbService.ApiKey);
-                client.Timeout = TimeSpan.FromSeconds(15);
+                client.Timeout = TimeSpan.FromSeconds(10);
                 return client;
             });
             //builder.Services.AddTransient<TmdbDateFixHandler>();

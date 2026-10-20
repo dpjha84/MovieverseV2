@@ -73,4 +73,43 @@ public class StorageServiceTests
         Assert.True(exists);
         _mockAuth.Verify(a => a.GetDocuments("test-col"), Times.Once);
     }
+
+    [Fact]
+    public async Task Init_WhenCalledConcurrently_LoadsEachCollectionOnce()
+    {
+        _mockAuth.Setup(a => a.UserLoggedIn).Returns(false);
+        _mockCache.Setup(cache => cache.GetAsync(It.IsAny<string>())).ReturnsAsync((string?)null);
+
+        await Task.WhenAll(_service.Init(forceRefresh: true), _service.Init());
+
+        foreach (var collection in new[]
+                 {
+                     StorageService.WatchlistMovie,
+                     StorageService.WatchlistSeries,
+                     StorageService.WatchlistSeason,
+                     StorageService.WatchlistEpisode,
+                     StorageService.HistoryMovie,
+                     StorageService.HistorySeries,
+                     StorageService.HistorySeason,
+                     StorageService.HistoryEpisode,
+                     StorageService.FavoritePeople
+                 })
+        {
+            _mockCache.Verify(cache => cache.GetAsync(collection), Times.Once);
+        }
+    }
+
+    [Fact]
+    public async Task InCollection_WhenStorageIsInitialized_UsesLoadedData()
+    {
+        var cachedData = JsonSerializer.Serialize(new List<WatchableVisualMedia> { new() { Id = 99 } });
+        _mockAuth.Setup(a => a.UserLoggedIn).Returns(false);
+        _mockCache.Setup(cache => cache.GetAsync(It.IsAny<string>())).ReturnsAsync(cachedData);
+        await _service.Init(forceRefresh: true);
+
+        var exists = await _service.InCollection(StorageService.WatchlistMovie, 99);
+
+        Assert.True(exists);
+        _mockCache.Verify(cache => cache.GetAsync(StorageService.WatchlistMovie), Times.Once);
+    }
 }

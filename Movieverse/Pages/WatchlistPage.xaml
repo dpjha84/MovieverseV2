@@ -34,7 +34,8 @@
                                                SeasonEpisodeTemplate="{StaticResource SeasonEpisodeListRow}"/>
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="*,Auto">
+    <Grid RowDefinitions="*,Auto"
+          BackgroundColor="{StaticResource DarkBackground}">
 
         <!-- FIXED: Removed ScrollView and ContentView nesting. 
              Added Mode=TwoWay to IsRefreshing. -->

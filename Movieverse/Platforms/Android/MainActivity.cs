@@ -25,8 +25,9 @@ namespace Movieverse
 
         private void EnableEdgeToEdge()
         {
-            Window.SetStatusBarColor(Android.Graphics.Color.ParseColor("#17171a"));
-            Window.SetNavigationBarColor(Android.Graphics.Color.ParseColor("#17171a"));
+            var backgroundColor = Android.Graphics.Color.ParseColor("#17171a");
+            Window.SetStatusBarColor(backgroundColor);
+            Window.SetNavigationBarColor(backgroundColor);
 
             if (OperatingSystem.IsAndroidVersionAtLeast(29))
             {

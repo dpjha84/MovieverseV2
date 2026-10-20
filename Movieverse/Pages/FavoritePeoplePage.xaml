@@ -31,11 +31,7 @@
      Command="{Binding RefreshCommand}"
      IsRefreshing="{Binding IsRefreshing}"
     RefreshColor="{StaticResource PrimaryDark}">
-            <ContentView>
-                <ScrollView>
-                    <custom:MediaGridView ItemsSource="{Binding FavoritePeople}" />
-                </ScrollView>
-            </ContentView>
+            <custom:MediaGridView ItemsSource="{Binding FavoritePeople}" />
         </RefreshView>
         <custom:AdmobControl Grid.Row="1" />
         <Border Background="White"

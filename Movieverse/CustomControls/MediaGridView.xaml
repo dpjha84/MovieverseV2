@@ -1,8 +1,6 @@
 <CollectionView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                 xmlns:models="clr-namespace:Movieverse.Models"
-                xmlns:behaviors="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
                 x:Class="Movieverse.CustomControls.MediaGridView"
                 xmlns:viewModels="clr-namespace:Movieverse.PageModels"
                 x:DataType="models:WatchableVisualMedia"
@@ -12,19 +10,11 @@
         <DataTemplate x:DataType="models:WatchableVisualMedia">
         <VerticalStackLayout Margin="5">
             <Border x:Name=""
-                   HeightRequest="160"
-                   WidthRequest="110"
-                   Margin="5, 0"
-                   Style="{StaticResource BorderCardView}">
-                <Border.Behaviors>
-                    <toolkit:AnimationBehavior>
-                        <toolkit:AnimationBehavior.AnimationType>
-                            <behaviors:FadeAnimation Opacity="0.3"
-                                                     Length="50" />
-                        </toolkit:AnimationBehavior.AnimationType>
-                    </toolkit:AnimationBehavior>
-                </Border.Behaviors>
-                    <Border.GestureRecognizers>
+               HeightRequest="160"
+               WidthRequest="110"
+               Margin="5, 0"
+               Style="{StaticResource BorderCardView}">
+                <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
                                           CommandParameter="{Binding .}" />
                     <!--<TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
@@ -64,16 +54,7 @@
                        LineBreakMode="TailTruncation"
                        WidthRequest="110"
                        Style="{StaticResource SmallLabel}"
-                       Text="{Binding Name}">
-                    <Label.Behaviors>
-                        <toolkit:AnimationBehavior>
-                            <toolkit:AnimationBehavior.AnimationType>
-                                <behaviors:FadeAnimation Opacity="0.3"
-                                                         Length="50" />
-                            </toolkit:AnimationBehavior.AnimationType>
-                        </toolkit:AnimationBehavior>
-                    </Label.Behaviors>
-                </Label>
+                       Text="{Binding Name}" />
                 <Label MaxLines="2"
                        LineBreakMode="TailTruncation"
                        WidthRequest="110"

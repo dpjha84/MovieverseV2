@@ -278,20 +278,10 @@
             <ScrollView Orientation="Horizontal"
                         HorizontalScrollBarVisibility="Never"
                         Margin="0,0,0,6">
-                <BindableLayout.ItemsSource>
-                    <x:Array Type="{x:Type x:String}" />
-                </BindableLayout.ItemsSource>
-                <HorizontalStackLayout x:Name="GenreChipsLayout"
-                                       Spacing="8"
-                                       Padding="16,0">
-                    <!-- Genre chips built in code-behind from ViewModel.Genres -->
-                    <CollectionView ItemsSource="{Binding Genres}"
-                                    SelectionMode="None">
-                        <CollectionView.ItemsLayout>
-                            <LinearItemsLayout Orientation="Horizontal"
-                                               ItemSpacing="8" />
-                        </CollectionView.ItemsLayout>
-                        <CollectionView.ItemTemplate>
+                <HorizontalStackLayout Spacing="8"
+                                       Padding="16,0"
+                                       BindableLayout.ItemsSource="{Binding Genres}">
+                    <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="models:GenreItem">
                                 <Border StrokeThickness="1"
                                         StrokeShape="RoundRectangle 20"
@@ -332,8 +322,7 @@
                                     </Label>
                                 </Border>
                             </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
+                    </BindableLayout.ItemTemplate>
                 </HorizontalStackLayout>
             </ScrollView>
 
@@ -392,14 +381,9 @@
                 <ScrollView Grid.Column="1"
                             Orientation="Horizontal"
                             HorizontalScrollBarVisibility="Never">
-                    <HorizontalStackLayout Spacing="8">
-                        <CollectionView ItemsSource="{Binding SortOptions}"
-                                        SelectionMode="None">
-                            <CollectionView.ItemsLayout>
-                                <LinearItemsLayout Orientation="Horizontal"
-                                                   ItemSpacing="8" />
-                            </CollectionView.ItemsLayout>
-                            <CollectionView.ItemTemplate>
+                    <HorizontalStackLayout Spacing="8"
+                                           BindableLayout.ItemsSource="{Binding SortOptions}">
+                        <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="models:SortOption">
                                     <Border StrokeThickness="1"
                                             StrokeShape="RoundRectangle 20"
@@ -440,8 +424,7 @@
                                         </Label>
                                     </Border>
                                 </DataTemplate>
-                            </CollectionView.ItemTemplate>
-                        </CollectionView>
+                        </BindableLayout.ItemTemplate>
                     </HorizontalStackLayout>
                 </ScrollView>
             </Grid>

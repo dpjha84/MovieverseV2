@@ -185,10 +185,9 @@ public abstract partial class DetailViewModel : BasePageModel
         WatchlistIconSource = watchlistTask.Result ? "bookmark_filled" : "bookmark";
         HistoryIconSource = historyTask.Result ? "history_filled" : "history";
 
-        var providers = await Task.Run(() =>
-            providersTask.Result
-                .Where(p => WatchProviderLauncher.IsSupported(p.ProviderId))
-                .ToList());
+        var providers = providersTask.Result
+            .Where(p => WatchProviderLauncher.IsSupported(p.ProviderId))
+            .ToList();
 
         //if (providers.Count > 0)
         //{

@@ -27,7 +27,8 @@ public class StorageService
 
     private readonly IAuthService _firebaseService;
     private readonly ILocalCache _localCache;
-    private bool _isInitialized;
+    private static bool _isInitialized;
+    private static readonly SemaphoreSlim _initLock = new(1, 1);
 
     public const string WatchlistMovie = "watchlist-movie";
     public const string WatchlistSeries = "watchlist-series";
@@ -68,22 +69,30 @@ public class StorageService
 
     public async Task Init(bool forceRefresh = false)
     {
-        if (_isInitialized && !forceRefresh)
-            return;
+        await _initLock.WaitAsync();
+        try
+        {
+            if (_isInitialized && !forceRefresh)
+                return;
 
-        await Task.WhenAll(
-            LoadFromStorage(WatchlistMovie, _movieWatchList),
-            LoadFromStorage(WatchlistSeries, _tvShowWatchList),
-            LoadFromStorage(WatchlistSeason, _seasonWatchList),
-            LoadFromStorage(WatchlistEpisode, _episodeWatchList),
-            LoadFromStorage(HistoryMovie, _movieHistory),
-            LoadFromStorage(HistorySeries, _tvShowHistory),
-            LoadFromStorage(HistorySeason, _seasonHistory),
-            LoadFromStorage(HistoryEpisode, _episodeHistory),
-            LoadFromStorage(FavoritePeople, _favPeople)
-        );
+            await Task.WhenAll(
+                LoadFromStorage(WatchlistMovie, _movieWatchList),
+                LoadFromStorage(WatchlistSeries, _tvShowWatchList),
+                LoadFromStorage(WatchlistSeason, _seasonWatchList),
+                LoadFromStorage(WatchlistEpisode, _episodeWatchList),
+                LoadFromStorage(HistoryMovie, _movieHistory),
+                LoadFromStorage(HistorySeries, _tvShowHistory),
+                LoadFromStorage(HistorySeason, _seasonHistory),
+                LoadFromStorage(HistoryEpisode, _episodeHistory),
+                LoadFromStorage(FavoritePeople, _favPeople)
+            );
 
-        _isInitialized = true;
+            _isInitialized = true;
+        }
+        finally
+        {
+            _initLock.Release();
+        }
     }
 
     // ── Fast HashSet lookups — O(1) per item ─────────────────────────────────
@@ -123,11 +132,31 @@ public class StorageService
     // ── Per-item check (used on detail pages) ────────────────────────────────
     public async Task<bool> InCollection(string collection, int mediaId)
     {
+        if (_isInitialized && GetCachedCollection(collection) is { } cachedItems)
+            return cachedItems.Any(item => item.Id == mediaId);
+
         var docs = _firebaseService.UserLoggedIn
             ? await _firebaseService.GetDocuments(collection)
             : await Get<WatchableVisualMedia>(collection);
 
         return docs.Any(x => x.Id == mediaId);
+    }
+
+    private static IEnumerable<WatchableVisualMedia>? GetCachedCollection(string collection)
+    {
+        return collection switch
+        {
+            WatchlistMovie => _movieWatchList,
+            WatchlistSeries => _tvShowWatchList,
+            WatchlistSeason => _seasonWatchList,
+            WatchlistEpisode => _episodeWatchList,
+            HistoryMovie => _movieHistory,
+            HistorySeries => _tvShowHistory,
+            HistorySeason => _seasonHistory,
+            HistoryEpisode => _episodeHistory,
+            FavoritePeople => _favPeople,
+            _ => null
+        };
     }
 
     // ── Mutation ──────────────────────────────────────────────────────────────

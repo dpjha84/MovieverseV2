@@ -7,6 +7,7 @@ namespace Movieverse.Caching;
 public class Cache<T>
 {
     private ConcurrentDictionary<string, CacheItem<T>> _cache = new();
+    private readonly ConcurrentDictionary<string, Lazy<Task<T>>> _pendingLoads = new();
     private readonly string _cacheName;
     private readonly bool _noExpiry;
     private readonly int _expiryHours;
@@ -63,10 +64,27 @@ public class Cache<T>
             return entry.Data;
         }
 
+        var pendingLoad = _pendingLoads.GetOrAdd(
+            key,
+            _ => new Lazy<Task<T>>(
+                () => CreateAndCacheAsync(key, createItem),
+                LazyThreadSafetyMode.ExecutionAndPublication));
+
+        try
+        {
+            return await pendingLoad.Value.ConfigureAwait(false);
+        }
+        finally
+        {
+            ((ICollection<KeyValuePair<string, Lazy<Task<T>>>>)_pendingLoads)
+                .Remove(new KeyValuePair<string, Lazy<Task<T>>>(key, pendingLoad));
+        }
+    }
+
+    private async Task<T> CreateAndCacheAsync(string key, Func<Task<T>> createItem)
+    {
         Debug.WriteLine($"Movieverse: Cache MISS [{_cacheName}] key={key} — fetching");
-
         var newValue = await createItem().ConfigureAwait(false);
-
         _cache[key] = new CacheItem<T>
         {
             Data = newValue,
@@ -75,7 +93,6 @@ public class Cache<T>
 
         _isDirty = true;
         _ = BackgroundSaveAsync();
-
         return newValue;
     }
 

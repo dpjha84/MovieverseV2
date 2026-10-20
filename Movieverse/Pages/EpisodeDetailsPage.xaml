@@ -39,8 +39,9 @@
 Command="{Binding RefreshCommand}"
 IsRefreshing="{Binding IsRefreshing}"
    RefreshColor="{StaticResource PrimaryDark}">
-            <ScrollView VerticalScrollBarVisibility="Never">
-        <VerticalStackLayout>
+            <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}">
+                <CollectionView.Header>
+                    <VerticalStackLayout>
                     <customControls:MediaDetailHeader MediaId="{Binding EpPageParams.Episode.Id}"
                                   Media="{Binding EpPageParams.Episode}"
                                   Title="{Binding EpPageParams.Episode.Name}"
@@ -62,9 +63,9 @@ IsRefreshing="{Binding IsRefreshing}"
             <Label Text="{Binding Media.Title}" LineBreakMode="WordWrap" Margin="10"/>-->
 
             <customControls:AdmobControl/>
-            <CollectionView ItemsSource="{Binding MovieListsToDisplay}" ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
-        </VerticalStackLayout>
-    </ScrollView>
+                    </VerticalStackLayout>
+                </CollectionView.Header>
+            </CollectionView>
         </RefreshView>
         <Border Background="LightGray"
 HeightRequest="40"

@@ -39,7 +39,9 @@
                      Command="{Binding RefreshCommand}"
                      IsRefreshing="{Binding IsRefreshing}"
                      RefreshColor="{StaticResource PrimaryDark}">
-            <ScrollView VerticalScrollBarVisibility="Never">
+            <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
+                            ItemTemplate="{StaticResource DefaultDataTemplateSelector}">
+                <CollectionView.Header>
                     <VerticalStackLayout>
                         <Grid Background="Red" x:Name="Grid" RowDefinitions="250,Auto, Auto, *, Auto">
                             <Image Aspect="AspectFit"
@@ -102,11 +104,9 @@
                                Text="{Binding Person.Biography }"
                                TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResourceExtension LabelTextDark}}" />
 
-                        <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
-                                        ItemTemplate="{StaticResource DefaultDataTemplateSelector}" />
-
                     </VerticalStackLayout>
-                </ScrollView>
+                </CollectionView.Header>
+            </CollectionView>
         </RefreshView>
         <Border Background="LightGray" Grid.RowSpan="2"
 HeightRequest="40"

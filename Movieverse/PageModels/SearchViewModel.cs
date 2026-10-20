@@ -13,6 +13,7 @@ public partial class SearchViewModel : BasePageModel
     [ObservableProperty] private bool _searchCompleted;
     [ObservableProperty]
     private bool isEntryFocused;
+    private CancellationTokenSource? _searchCancellation;
 
     public SearchViewModel(TmdbService tmdbService, StorageService storageService, IConnectivity connectivity,
         OClient oClient, ISettingsService settingsService)
@@ -39,38 +40,54 @@ public partial class SearchViewModel : BasePageModel
     private async Task PerformSearch(string query)
     {
         if (string.IsNullOrWhiteSpace(query))
+        {
+            _searchCancellation?.Cancel();
+            _searchCancellation = null;
+            ResetLists();
+            IsBusy = false;
+            IsEmpty = true;
             return;
+        }
 
-        if (IsBusy)
-            return;
+        _searchCancellation?.Cancel();
+        var searchCancellation = new CancellationTokenSource();
+        _searchCancellation = searchCancellation;
+        var cancellationToken = searchCancellation.Token;
         IsBusy = true;
+        SearchQuery = query;
+        ResetLists();
+        IsEmpty = false;
+
         try
         {
-            SearchQuery = query;
-            await FillMediaLists();
+            var data = await _tmdbService.SearchMovies(query, cancellationToken: cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            FillMediaLists(data);
             SentryHelper.Send(() => SentrySdk.CaptureMessage($"PerformSearch query: {query}"));
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
         }
         finally
         {
-            WeakReferenceMessenger.Default.Send(new DismissKeyboardMessage());
-            IsBusy = false;
+            if (ReferenceEquals(_searchCancellation, searchCancellation))
+            {
+                _searchCancellation = null;
+                IsBusy = false;
+                WeakReferenceMessenger.Default.Send(new DismissKeyboardMessage());
+            }
+
+            searchCancellation.Dispose();
         }
     }
 
-    private async Task FillMediaLists()
+    private void FillMediaLists(TMDbLib.Objects.General.SearchContainer<SearchBase> data)
     {
-        if (string.IsNullOrWhiteSpace(SearchQuery))
-            return;
-
-        ResetLists();
-        var data = await _tmdbService.SearchMovies(SearchQuery);
         IsEmpty = data.TotalResults == 0;
         if (IsEmpty)
             return;
 
-        var m = data.Results.OfType<SearchMovie>();
-        var mediaLists = new List<MediaList>();
-        mediaLists = new List<MediaList>
+        var mediaLists = new List<MediaList>
         {
             new()
             {
@@ -100,7 +117,10 @@ public partial class SearchViewModel : BasePageModel
 
     public void ResetSearch()
     {
+        _searchCancellation?.Cancel();
+        _searchCancellation = null;
         SearchQuery = string.Empty;
+        IsBusy = false;
         IsEmpty = true;
         SearchCompleted = false;
         ResetLists();
