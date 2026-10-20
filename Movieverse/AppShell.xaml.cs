@@ -57,6 +57,25 @@ namespace Movieverse
             });
         }
 
+        public void OpenWatchlist()
+        {
+            OpenUserCollection(0);
+        }
+
+        public void OpenHistory()
+        {
+            OpenUserCollection(1);
+        }
+
+        private void OpenUserCollection(int collectionIndex)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                shelltab_3.CurrentItem = shelltab_3.Items[collectionIndex];
+                shelltabbar.CurrentItem = shelltab_3;
+            });
+        }
+
         //protected override void OnNavigating(ShellNavigatingEventArgs args)
         //{
         //    base.OnNavigating(args);

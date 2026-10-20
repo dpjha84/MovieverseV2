@@ -191,6 +191,7 @@ namespace Movieverse
             builder.Services.AddTransientWithShellRoute<TrailersPage, TrailersPageModel>(nameof(TrailersPage));
             builder.Services.AddTransientWithShellRoute<WatchlistPage, WatchlistPageModel>(nameof(WatchlistPage));
             builder.Services.AddTransientWithShellRoute<HistoryPage, HistoryPageModel>(nameof(HistoryPage));
+            builder.Services.AddTransientWithShellRoute<MyListsPage, MyListsPageModel>(nameof(MyListsPage));
             builder.Services.AddTransientWithShellRoute<FavoritePeoplePage, FavoritePeoplePageModel>(nameof(FavoritePeoplePage));
             builder.Services.AddTransientWithShellRoute<LoadingPage, LoadingPageModel>(nameof(LoadingPage));
             builder.Services.AddTransientWithShellRoute<LoginPage, LoginPageModel>(nameof(LoginPage));

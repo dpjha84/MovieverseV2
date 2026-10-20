@@ -20,23 +20,75 @@ public class StorageServiceTests
     }
 
     [Fact]
-    public async Task AddToStorage_WhenLoggedOut_SavesToLocalCache()
+    public async Task AddToStorage_WhenNotGoogleAuthenticated_RejectsWrite()
     {
-        // Arrange
         var movie = new WatchableVisualMedia { Id = 1, Name = "Inception" };
         _mockAuth.Setup(a => a.UserLoggedIn).Returns(false);
-        _mockCache.Setup(c => c.GetAsync(StorageService.WatchlistMovie)).ReturnsAsync(string.Empty);
+        _mockAuth.Setup(a => a.CanWrite).Returns(false);
 
-        // Act
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => _service.AddToStorage(StorageService.WatchlistMovie, movie));
+
+        _mockCache.Verify(c => c.SetAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        _mockAuth.Verify(a => a.AddToCollection(It.IsAny<string>(), It.IsAny<WatchableVisualMedia>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RemoveFromStorage_WhenNotGoogleAuthenticated_RejectsWrite()
+    {
+        _mockAuth.Setup(a => a.CanWrite).Returns(false);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => _service.RemoveFromStorage(StorageService.WatchlistMovie, new WatchableVisualMedia { Id = 1 }));
+
+        _mockAuth.Verify(a => a.RemoveFromCollection(It.IsAny<string>(), It.IsAny<int>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task AddToStorage_WhenGoogleAuthenticated_WritesToFirebase()
+    {
+        _mockAuth.Setup(a => a.CanWrite).Returns(true);
+        var movie = new WatchableVisualMedia { Id = 1, Name = "Inception" };
+
         await _service.AddToStorage(StorageService.WatchlistMovie, movie);
 
-        // Assert: Verify LocalCache.Set was called with a JSON string containing the ID
-        _mockCache.Verify(c =>
-            c.SetAsync(StorageService.WatchlistMovie, It.Is<string>(s => s.Contains("\"Id\":1"))),
-            Times.Once);
+        _mockAuth.Verify(a => a.AddToCollection(StorageService.WatchlistMovie, movie), Times.Once);
+        _mockCache.Verify(c => c.SetAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+    }
 
-        // Verify Firebase was NOT called
-        _mockAuth.Verify(a => a.AddToCollection(It.IsAny<string>(), It.IsAny<WatchableVisualMedia>()), Times.Never);
+    [Fact]
+    public async Task CreateCustomMediaList_WhenNotGoogleAuthenticated_RejectsWrite()
+    {
+        _mockAuth.Setup(a => a.CanWrite).Returns(false);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => _service.CreateCustomMediaList("Weekend picks"));
+
+        _mockAuth.Verify(a => a.CreateCustomMediaList(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task GetCustomMediaListItems_WhenGoogleAuthenticated_LoadsItemsFromFirebase()
+    {
+        var items = new List<WatchableVisualMedia> { new() { Id = 7, Name = "Arrival" } };
+        _mockAuth.Setup(a => a.CanWrite).Returns(true);
+        _mockAuth.Setup(a => a.GetDocuments("custom-list-list-123")).ReturnsAsync(items);
+
+        var result = await _service.GetCustomMediaListItems("list-123");
+
+        Assert.Same(items, result);
+        _mockAuth.Verify(a => a.GetDocuments("custom-list-list-123"), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetCustomMediaListItems_WhenNotGoogleAuthenticated_RejectsRead()
+    {
+        _mockAuth.Setup(a => a.CanWrite).Returns(false);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => _service.GetCustomMediaListItems("list-123"));
+
+        _mockAuth.Verify(a => a.GetDocuments(It.IsAny<string>()), Times.Never);
     }
 
     [Fact]
@@ -47,6 +99,7 @@ public class StorageServiceTests
             new WatchableVisualMedia { Id = 99 }
         });
         _mockAuth.Setup(a => a.UserLoggedIn).Returns(false);
+        _mockAuth.Setup(a => a.CanWrite).Returns(false);
         _mockCache.Setup(c => c.GetAsync(It.IsAny<string>())).ReturnsAsync(cachedData);
 
         // Act
@@ -63,6 +116,7 @@ public class StorageServiceTests
     {
         // Arrange
         _mockAuth.Setup(a => a.UserLoggedIn).Returns(true);
+        _mockAuth.Setup(a => a.CanWrite).Returns(true);
         _mockAuth.Setup(a => a.GetDocuments("test-col"))
                  .ReturnsAsync(new List<WatchableVisualMedia> { new() { Id = 10 } });
 
@@ -78,6 +132,7 @@ public class StorageServiceTests
     public async Task Init_WhenCalledConcurrently_LoadsEachCollectionOnce()
     {
         _mockAuth.Setup(a => a.UserLoggedIn).Returns(false);
+        _mockAuth.Setup(a => a.CanWrite).Returns(false);
         _mockCache.Setup(cache => cache.GetAsync(It.IsAny<string>())).ReturnsAsync((string?)null);
 
         await Task.WhenAll(_service.Init(forceRefresh: true), _service.Init());
@@ -104,6 +159,7 @@ public class StorageServiceTests
     {
         var cachedData = JsonSerializer.Serialize(new List<WatchableVisualMedia> { new() { Id = 99 } });
         _mockAuth.Setup(a => a.UserLoggedIn).Returns(false);
+        _mockAuth.Setup(a => a.CanWrite).Returns(false);
         _mockCache.Setup(cache => cache.GetAsync(It.IsAny<string>())).ReturnsAsync(cachedData);
         await _service.Init(forceRefresh: true);
 

@@ -91,6 +91,10 @@ public partial class LoginPageModel : ObservableObject
         catch (Exception ex)
         {
             SentryHelper.Send(() => SentrySdk.CaptureException(ex));
+            await Application.Current.MainPage.DisplayAlertAsync(
+                "Guest mode unavailable",
+                "Could not start guest mode. Please check your connection and try again.",
+                "OK");
         }
         finally
         {

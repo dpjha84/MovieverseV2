@@ -119,6 +119,9 @@ public partial class CastDetailsViewModel : BasePageModel
     [RelayCommand]
     private async Task AddToFavorite()
     {
+        if (!await RequireWriteAccessAsync())
+            return;
+
         var media = Transformer.Instance.ToWatchableVisualMedia(Person);
         bool isFav = await _storageService.InCollection(StorageService.FavoritePeople, Person.Id);
 

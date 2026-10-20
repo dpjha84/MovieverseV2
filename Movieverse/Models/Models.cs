@@ -151,6 +151,7 @@ public class MediaList
 {
     public int MediaId { get; set; }
     public string Title { get; set; }
+    public string ListId { get; set; }
     public string ExtraInfo1 { get; set; }
     public string ExtraInfo2 { get; set; }
     public string Tag { get; set; }
@@ -158,6 +159,9 @@ public class MediaList
     public int PageNumber { get; set; } = 1;
     public ObservableRangeCollection<WatchableVisualMedia> Container { get; set; }
     public List<WatchableVisualMedia> Items { get; set; } = new();
+    public bool IsEmpty => Items == null || Items.Count == 0;
+    public bool HasItems => !IsEmpty;
+    public int ContentHeight => IsEmpty ? 52 : 215;
     public Func<Task<List<WatchableVisualMedia>>> Action { get; set; }
     public Func<Task<List<WatchableVisualMedia>>> Acion2 { get; set; }
 
@@ -337,6 +341,15 @@ public class EnrichedMediaData
         item.TopProviderLogo = item.TopProviderLogo;
         return item;
     }
+}
+
+public class CustomMediaList
+{
+    [FirestoreDocumentId]
+    public string Id { get; set; }
+
+    [FirestoreProperty("name")]
+    public string Name { get; set; }
 }
 
 public partial class WatchableVisualMedia : ObservableObject

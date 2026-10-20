@@ -9,11 +9,17 @@ namespace Movieverse.PageModels;
 public partial class SearchViewModel : BasePageModel
 {
     [ObservableProperty] private string _searchQuery;
-    [ObservableProperty] private bool _isEmpty = true;
+    [ObservableProperty] private bool _isEmpty;
     [ObservableProperty] private bool _searchCompleted;
+    [ObservableProperty] private bool _hasSearched;
+    [ObservableProperty] private bool _hasSearchSuggestions;
     [ObservableProperty]
     private bool isEntryFocused;
     private CancellationTokenSource? _searchCancellation;
+
+    public bool IsLandingVisible => !HasSearched;
+    public bool IsNoResultsVisible => HasSearched && IsEmpty && !IsBusy;
+    public bool IsSearchResultsVisible => HasSearched && !IsEmpty;
 
     public SearchViewModel(TmdbService tmdbService, StorageService storageService, IConnectivity connectivity,
         OClient oClient, ISettingsService settingsService)
@@ -27,6 +33,32 @@ public partial class SearchViewModel : BasePageModel
 
     public ObservableRangeCollection<WatchableVisualMedia> SearchedPersons { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> SearchHistory { get; } = new();
+    public ObservableRangeCollection<WatchableVisualMedia> SearchSuggestions { get; } = new();
+
+    partial void OnHasSearchedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsLandingVisible));
+        OnPropertyChanged(nameof(IsNoResultsVisible));
+        OnPropertyChanged(nameof(IsSearchResultsVisible));
+    }
+
+    partial void OnIsEmptyChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsNoResultsVisible));
+        OnPropertyChanged(nameof(IsSearchResultsVisible));
+    }
+
+    public async Task LoadSearchSuggestionsAsync()
+    {
+        var suggestions = await _tmdbService.GetCachedSearchSuggestionsAsync().ConfigureAwait(false);
+        await MainThread.InvokeOnMainThreadAsync(() =>
+        {
+            SearchSuggestions.Clear();
+            SearchSuggestions.AddRange(suggestions.Take(6));
+            HasSearchSuggestions = SearchSuggestions.Count > 0;
+        });
+    }
+
     protected override void ResetLists()
     {
         base.ResetLists();
@@ -44,8 +76,9 @@ public partial class SearchViewModel : BasePageModel
             _searchCancellation?.Cancel();
             _searchCancellation = null;
             ResetLists();
-            IsBusy = false;
-            IsEmpty = true;
+            HasSearched = false;
+            SetSearchBusy(false);
+            IsEmpty = false;
             return;
         }
 
@@ -53,7 +86,8 @@ public partial class SearchViewModel : BasePageModel
         var searchCancellation = new CancellationTokenSource();
         _searchCancellation = searchCancellation;
         var cancellationToken = searchCancellation.Token;
-        IsBusy = true;
+        SetSearchBusy(true);
+        HasSearched = true;
         SearchQuery = query;
         ResetLists();
         IsEmpty = false;
@@ -73,7 +107,7 @@ public partial class SearchViewModel : BasePageModel
             if (ReferenceEquals(_searchCancellation, searchCancellation))
             {
                 _searchCancellation = null;
-                IsBusy = false;
+                SetSearchBusy(false);
                 WeakReferenceMessenger.Default.Send(new DismissKeyboardMessage());
             }
 
@@ -120,10 +154,17 @@ public partial class SearchViewModel : BasePageModel
         _searchCancellation?.Cancel();
         _searchCancellation = null;
         SearchQuery = string.Empty;
-        IsBusy = false;
-        IsEmpty = true;
+        SetSearchBusy(false);
+        HasSearched = false;
+        IsEmpty = false;
         SearchCompleted = false;
         ResetLists();
+    }
+
+    private void SetSearchBusy(bool isBusy)
+    {
+        IsBusy = isBusy;
+        OnPropertyChanged(nameof(IsNoResultsVisible));
     }
 
     protected override Task LoadData(bool isForceRefresh = false)

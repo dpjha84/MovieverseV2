@@ -49,6 +49,28 @@ public abstract partial class BasePageModel : ObservableObject
 
     public bool IsNotBusy => !IsBusy;
 
+    protected async Task<bool> RequireWriteAccessAsync()
+    {
+        if (_storageService.CanWrite)
+            return true;
+
+        var shell = Shell.Current;
+        if (shell?.CurrentPage == null)
+            return false;
+
+        var logIn = await MainThread.InvokeOnMainThreadAsync(() =>
+            shell.CurrentPage.DisplayAlertAsync(
+                "Save your picks?",
+                "Log in to sync your watchlist, history, and favorites.",
+                "Log in",
+                "Not now"));
+
+        if (logIn)
+            await MainThread.InvokeOnMainThreadAsync(() => shell.GoToAsync(nameof(LoginPage), true));
+
+        return false;
+    }
+
     protected virtual void ResetLists()
     {
         MovieListsToDisplay.Clear();

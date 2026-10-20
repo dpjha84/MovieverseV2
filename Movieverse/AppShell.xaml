@@ -35,6 +35,8 @@
             <ShellContent Title="History"
                           Icon="tv"
                           ContentTemplate="{DataTemplate pages:HistoryPage}" />
+            <ShellContent Title="My Lists"
+                          ContentTemplate="{DataTemplate pages:MyListsPage}" />
             <ShellContent Title="Favorite People"
                           Icon="tv"
                           ContentTemplate="{DataTemplate pages:FavoritePeoplePage}" />

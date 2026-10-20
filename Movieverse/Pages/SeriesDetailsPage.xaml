@@ -66,6 +66,7 @@
                                               ReleaseDate="{Binding ReleaseDate}"
                                               AddToWatchlist="{Binding AddToWatchlistCommand}"
                                               AddToHistory="{Binding AddToHistoryCommand}"
+                                              ManageCustomLists="{Binding ManageCustomListsCommand}"
                                               WatchlistIconSource="{Binding WatchlistIconSource}"
                                               HistoryIconSource="{Binding HistoryIconSource}"
                                               GotoTmdb="{Binding GoToTmdbCommand}"

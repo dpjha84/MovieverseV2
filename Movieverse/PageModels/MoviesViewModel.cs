@@ -286,6 +286,11 @@ public partial class MoviesViewModel : BasePageModel
     private async Task QuickToggleWatchlist()
     {
         if (SelectedItem == null) return;
+        if (!await RequireWriteAccessAsync())
+        {
+            IsQuickActionsVisible = false;
+            return;
+        }
 
         var item = SelectedItem;
         var collection = item.MediaType == MediaType.Tv
@@ -327,6 +332,11 @@ public partial class MoviesViewModel : BasePageModel
     private async Task QuickToggleHistory()
     {
         if (SelectedItem == null) return;
+        if (!await RequireWriteAccessAsync())
+        {
+            IsQuickActionsVisible = false;
+            return;
+        }
 
         var item = SelectedItem;
         var collection = item.MediaType == MediaType.Tv
@@ -339,13 +349,13 @@ public partial class MoviesViewModel : BasePageModel
             {
                 await _storageService.RemoveFromStorage(collection, item);
                 _enrichmentService.UpdateHistoryState(item, isOnHistory: false);
-                ShowSnackbar($"'{item.Name}' removed from history");
+                ShowSnackbar($"'{item.Name}' removed from history", showHistory: true);
             }
             else
             {
                 await _storageService.AddToStorage(collection, item);
                 _enrichmentService.UpdateHistoryState(item, isOnHistory: true);
-                ShowSnackbar($"'{item.Name}' added to history");
+                ShowSnackbar($"'{item.Name}' added to history", showHistory: true);
             }
 
             _settingsService.LastDataChangedTime = DateTime.Now;
@@ -385,14 +395,23 @@ public partial class MoviesViewModel : BasePageModel
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private void ShowSnackbar(string message)
+    private void ShowSnackbar(string message, bool showHistory = false)
     {
         MainThread.BeginInvokeOnMainThread(async () =>
         {
             var snackbar = Snackbar.Make(
                 message,
                 actionButtonText: "VIEW",
-                action: () => { (Application.Current.MainPage as AppShell)?.SwitchtoTab(2); },
+                action: () =>
+                {
+                    if (Application.Current.MainPage is AppShell shell)
+                    {
+                        if (showHistory)
+                            shell.OpenHistory();
+                        else
+                            shell.OpenWatchlist();
+                    }
+                },
                 duration: TimeSpan.FromSeconds(3),
                 visualOptions: new SnackbarOptions { CornerRadius = new CornerRadius(10) });
 

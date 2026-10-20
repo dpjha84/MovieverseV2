@@ -35,7 +35,7 @@
             <custom:BackButton/>
             <Label Margin="10,10,0,10"
                    VerticalTextAlignment="Center"
-                   Text="All items"
+                   Text="{Binding ItemsTitle}"
                    Style="{StaticResource BoldLargeLabel}" />
         </HorizontalStackLayout>
         <custom:AdmobControl Grid.Row="2" />

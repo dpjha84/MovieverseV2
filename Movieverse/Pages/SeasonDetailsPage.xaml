@@ -50,7 +50,12 @@ IsRefreshing="{Binding IsRefreshing}"
                                   Backdrop="{Binding PageParams.SeriesBackdrop}"
                                   Year="{Binding ReleaseYear}"
                                     ReleaseDate="{Binding ReleaseDate}"
-                                    Overview="{Binding PageParams.Season.Overview}"/>
+                                      Overview="{Binding PageParams.Season.Overview}"
+                                      AddToWatchlist="{Binding AddToWatchlistCommand}"
+                                      AddToHistory="{Binding AddToHistoryCommand}"
+                                      ManageCustomLists="{Binding ManageCustomListsCommand}"
+                                      WatchlistIconSource="{Binding WatchlistIconSource}"
+                                      HistoryIconSource="{Binding HistoryIconSource}"/>
 
                     <!--<Label Text="{Binding Media.Tagline}" LineBreakMode="WordWrap" Margin="10" FontAttributes="Bold"/>
             <Label Text="{Binding Media.Overview}" LineBreakMode="WordWrap" Margin="10"/>-->

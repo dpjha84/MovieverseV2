@@ -54,6 +54,9 @@ public abstract partial class DetailViewModel : BasePageModel
     [RelayCommand]
     protected virtual async Task AddToWatchlist()
     {
+        if (!await RequireWriteAccessAsync())
+            return;
+
         try
         {
             var media = CreateWatchableMedia();
@@ -88,6 +91,9 @@ public abstract partial class DetailViewModel : BasePageModel
     [RelayCommand]
     protected virtual async Task AddToHistory()
     {
+        if (!await RequireWriteAccessAsync())
+            return;
+
         try
         {
             var media = CreateWatchableMedia();
@@ -99,7 +105,7 @@ public abstract partial class DetailViewModel : BasePageModel
             {
                 await _storageService.AddToStorage(collection, media);
                 HistoryIconSource = "history_filled";
-                ShowSnackBar($"'{media.Name}' added to history");
+                ShowSnackBar($"'{media.Name}' added to history", showHistory: true);
 
                 // User just marked something as watched — ideal moment to ask for review.
                 // InAppReviewHelper handles throttling so this won't show every time.
@@ -109,7 +115,7 @@ public abstract partial class DetailViewModel : BasePageModel
             {
                 await _storageService.RemoveFromStorage(collection, media);
                 HistoryIconSource = "history";
-                ShowSnackBar($"'{media.Name}' removed from history");
+                ShowSnackBar($"'{media.Name}' removed from history", showHistory: true);
             }
 
             //await _settingsService.Initialization;
@@ -122,19 +128,102 @@ public abstract partial class DetailViewModel : BasePageModel
         }
     }
 
-    protected void ShowSnackBar(string message)
+    [RelayCommand]
+    protected async Task ManageCustomLists()
+    {
+        if (!await RequireWriteAccessAsync())
+            return;
+
+        try
+        {
+            var media = CreateWatchableMedia();
+            var lists = await _storageService.GetCustomMediaLists();
+            const string createListOption = "+ Create a list";
+            var listOptions = new Dictionary<string, (CustomMediaList List, bool ContainsMedia)>();
+
+            foreach (var list in lists)
+            {
+                var isInList = await _storageService.IsInCustomMediaList(list.Id, media.Id);
+                var action = isInList ? "Remove from" : "Add to";
+                listOptions[$"{action} {list.Name}"] = (list, isInList);
+            }
+
+            var options = new[] { createListOption }.Concat(listOptions.Keys).ToArray();
+            var selected = await Shell.Current.DisplayActionSheetAsync("My Lists", "Cancel", null, options);
+
+            if (selected == createListOption)
+            {
+                var name = await Shell.Current.DisplayPromptAsync(
+                    "Create a list",
+                    "Give your list a name",
+                    "Create",
+                    "Cancel",
+                    "e.g. Weekend watchlist",
+                    maxLength: 40);
+
+                if (string.IsNullOrWhiteSpace(name))
+                    return;
+
+                var createdList = await _storageService.CreateCustomMediaList(name);
+                await _storageService.AddToCustomMediaList(createdList.Id, media);
+                await Toast.Make($"Created “{createdList.Name}” and added {media.Name}").Show();
+                _settingsService.LastDataChangedTime = DateTime.Now;
+                return;
+            }
+
+            if (selected == "Cancel" || selected is null ||
+                !listOptions.TryGetValue(selected, out var selectedList))
+                return;
+
+            if (selectedList.ContainsMedia)
+            {
+                await _storageService.RemoveFromCustomMediaList(selectedList.List.Id, media.Id);
+                await Toast.Make($"Removed from “{selectedList.List.Name}”").Show();
+            }
+            else
+            {
+                await _storageService.AddToCustomMediaList(selectedList.List.Id, media);
+                await Toast.Make($"Added to “{selectedList.List.Name}”").Show();
+            }
+
+            _settingsService.LastDataChangedTime = DateTime.Now;
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("already exists", StringComparison.OrdinalIgnoreCase))
+        {
+            await Shell.Current.DisplayAlertAsync("List already exists", "Choose another name for your list.", "OK");
+        }
+        catch (Exception ex)
+        {
+            SentryHelper.Send(() => SentrySdk.CaptureException(ex));
+            await Shell.Current.DisplayAlertAsync("Error", "Could not update your list.", "OK");
+        }
+    }
+
+    protected void ShowSnackBar(string message, bool showHistory = false)
     {
         MainThread.BeginInvokeOnMainThread(async () =>
         {
             var snackbarOptions = new SnackbarOptions
             {
-                CornerRadius = new CornerRadius(10)
+                CornerRadius = new CornerRadius(10),
+                BackgroundColor = Color.FromArgb("#3A3A3F"),
+                TextColor = Colors.White,
+                ActionButtonTextColor = Color.FromArgb("#00C8F8")
             };
 
             var snackBar = Snackbar.Make(
                 message,
                 actionButtonText: "VIEW",
-                action: () => { ((AppShell)App.Current.MainPage).SwitchtoTab(2); },
+                action: () =>
+                {
+                    if (App.Current.MainPage is AppShell shell)
+                    {
+                        if (showHistory)
+                            shell.OpenHistory();
+                        else
+                            shell.OpenWatchlist();
+                    }
+                },
                 duration: TimeSpan.FromSeconds(3),
                 visualOptions: snackbarOptions);
 

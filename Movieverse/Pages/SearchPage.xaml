@@ -4,6 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Name="Sp"
              xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+             xmlns:models="clr-namespace:Movieverse.Models"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:selectors="clr-namespace:Movieverse.Selectors"
              xmlns:custom="clr-namespace:Movieverse.CustomControls"
@@ -61,8 +62,78 @@
 
         <!-- Row 2: Results / History -->
         <Grid Grid.Row="2">
+            <ScrollView IsVisible="{Binding IsLandingVisible}">
+                <VerticalStackLayout Padding="24,32" Spacing="20">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Explore Movieverse"
+                               FontSize="24"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource LabelTextDark}" />
+                        <Label Text="Find your next favorite movie, series, or actor."
+                               FontSize="15"
+                               TextColor="{StaticResource LightOnDarkBackground}" />
+                    </VerticalStackLayout>
 
-            <VerticalStackLayout IsVisible="{Binding IsEmpty}"
+                    <VerticalStackLayout IsVisible="{Binding HasSearchSuggestions}" Spacing="12">
+                        <Label Text="Trending now"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource LabelTextDark}" />
+                        <CollectionView ItemsSource="{Binding SearchSuggestions}"
+                                        HeightRequest="570"
+                                        SelectionMode="None">
+                            <CollectionView.ItemsLayout>
+                                <GridItemsLayout Orientation="Vertical"
+                                                 Span="2"
+                                                 HorizontalItemSpacing="8"
+                                                 VerticalItemSpacing="8" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:WatchableVisualMedia">
+                                    <Border Padding="0"
+                                            HeightRequest="180"
+                                            Background="{StaticResource DarkSecondaryBackground}"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 12">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Grid>
+                                            <Image
+                                                   Aspect="AspectFill"
+                                                   HeightRequest="180">
+                                                <Image.Source>
+                                                    <UriImageSource Uri="{Binding Image}"
+                                                                    CachingEnabled="True"
+                                                                    CacheValidity="14.00:00:00" />
+                                                </Image.Source>
+                                            </Image>
+                                            <VerticalStackLayout Padding="10,8"
+                                                                 Spacing="2"
+                                                                 BackgroundColor="#B3000000"
+                                                                 VerticalOptions="End">
+                                                <Label Text="{Binding Name}"
+                                                       FontSize="13"
+                                                       FontAttributes="Bold"
+                                                       MaxLines="1"
+                                                       LineBreakMode="TailTruncation"
+                                                       TextColor="{StaticResource LabelTextDark}" />
+                                                <Label Text="{Binding MediaType}"
+                                                       FontSize="11"
+                                                       TextColor="{StaticResource LightOnDarkBackground}" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <VerticalStackLayout IsVisible="{Binding IsNoResultsVisible}"
                                  VerticalOptions="Center"
                                  HorizontalOptions="Center"
                                  Spacing="12"
@@ -79,7 +150,8 @@
 
              <!-- Single CollectionView with header for recent searches -->
             <dx:DXCollectionView x:Name="CvSearchedData"
-                            ItemsSource="{Binding MovieListsToDisplay}"
+                           IsVisible="{Binding IsSearchResultsVisible}"
+                           ItemsSource="{Binding MovieListsToDisplay}"
                             ItemTemplate="{StaticResource DefaultDataTemplateSelector}"
                             IsScrollBarVisible="False">
             </dx:DXCollectionView>

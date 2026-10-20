@@ -91,6 +91,9 @@ public partial class MediaDetailHeader : ContentView
     public static readonly BindableProperty AddToHistoryProperty =
         BindableProperty.Create(nameof(AddToHistory), typeof(ICommand), typeof(MediaDetailHeader));
 
+    public static readonly BindableProperty ManageCustomListsProperty =
+        BindableProperty.Create(nameof(ManageCustomLists), typeof(ICommand), typeof(MediaDetailHeader));
+
     public static readonly BindableProperty GotoImdbProperty =
         BindableProperty.Create(nameof(GotoImdb), typeof(ICommand), typeof(MediaDetailHeader));
 
@@ -257,6 +260,7 @@ public partial class MediaDetailHeader : ContentView
 
     public ICommand AddToWatchlist { get => (ICommand)GetValue(AddToWatchlistProperty); set => SetValue(AddToWatchlistProperty, value); }
     public ICommand AddToHistory { get => (ICommand)GetValue(AddToHistoryProperty); set => SetValue(AddToHistoryProperty, value); }
+    public ICommand ManageCustomLists { get => (ICommand)GetValue(ManageCustomListsProperty); set => SetValue(ManageCustomListsProperty, value); }
     public ICommand GotoImdb { get => (ICommand)GetValue(GotoImdbProperty); set => SetValue(GotoImdbProperty, value); }
     public ICommand GotoTmdb { get => (ICommand)GetValue(GotoTmdbProperty); set => SetValue(GotoTmdbProperty, value); }
     public ICommand ShareMedia { get => (ICommand)GetValue(ShareMediaProperty); set => SetValue(ShareMediaProperty, value); }

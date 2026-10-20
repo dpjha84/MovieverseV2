@@ -40,6 +40,10 @@
                    HorizontalOptions="Center" 
                    HorizontalTextAlignment="Center" 
                    TextColor="Gray" />
+            <Label Text="Or browse as a guest. Log in to save your watchlist, history, and favorites."
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center"
+                   TextColor="Gray" />
         </VerticalStackLayout>
 
         <!-- Action Buttons Section -->
@@ -47,17 +51,18 @@
 
             <!-- Google Sign-In Button -->
             <Button Text="Sign in with Google" Style="{StaticResource AppButton}"
+                    IsEnabled="{Binding IsNotBusy}"
                     Command="{Binding SignInWithGoogleCommand}"/>
 
-            <!-- Guest Mode Button -->
-            <!--<Button Text="Continue as Guest" 
+            <Button Text="Continue as Guest"
                     Command="{Binding ContinueAsGuestCommand}" 
                     BackgroundColor="Transparent" 
                     TextColor="{StaticResource PrimaryDark}" 
                     BorderColor="{StaticResource PrimaryDark}" 
                     BorderWidth="1" 
                     HeightRequest="50" 
-                    CornerRadius="25" />-->
+                    CornerRadius="25"
+                    IsEnabled="{Binding IsNotBusy}" />
 
         </VerticalStackLayout>
 

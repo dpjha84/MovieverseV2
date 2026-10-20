@@ -48,11 +48,13 @@ public class StorageService
         _localCache = localCache;
     }
 
+    public bool CanWrite => _firebaseService.CanWrite;
+
     public void ResetInitialization() => _isInitialized = false;
 
     private async Task LoadFromStorage(string collection, List<WatchableVisualMedia> list)
     {
-        var items = _firebaseService.UserLoggedIn
+        var items = _firebaseService.CanWrite
             ? await _firebaseService.GetDocuments(collection)
             : await Get<WatchableVisualMedia>(collection);
 
@@ -135,7 +137,7 @@ public class StorageService
         if (_isInitialized && GetCachedCollection(collection) is { } cachedItems)
             return cachedItems.Any(item => item.Id == mediaId);
 
-        var docs = _firebaseService.UserLoggedIn
+        var docs = _firebaseService.CanWrite
             ? await _firebaseService.GetDocuments(collection)
             : await Get<WatchableVisualMedia>(collection);
 
@@ -162,36 +164,64 @@ public class StorageService
     // ── Mutation ──────────────────────────────────────────────────────────────
     public async Task AddToStorage(string collection, WatchableVisualMedia media)
     {
-        if (_firebaseService.UserLoggedIn)
-        {
-            await _firebaseService.AddToCollection(collection, media);
-        }
-        else
-        {
-            var list = GetListByCollection(collection);
-            if (!list.Any(x => x.Id == media.Id))
-            {
-                list.Add(media);
-                await _localCache.SetAsync(collection, Serialize(list));
-            }
-        }
+        EnsureWriteAccess();
+        await _firebaseService.AddToCollection(collection, media);
         _isInitialized = false;
     }
 
     public async Task RemoveFromStorage(string collection, WatchableVisualMedia media)
     {
-        if (_firebaseService.UserLoggedIn)
-        {
-            await _firebaseService.RemoveFromCollection(collection, media.Id);
-        }
-        else
-        {
-            var list = GetListByCollection(collection);
-            var itemToRemove = list.FirstOrDefault(x => x.Id == media.Id);
-            if (itemToRemove != null && list.Remove(itemToRemove))
-                await _localCache.SetAsync(collection, Serialize(list));
-        }
+        EnsureWriteAccess();
+        await _firebaseService.RemoveFromCollection(collection, media.Id);
         _isInitialized = false;
+    }
+
+    public Task<List<CustomMediaList>> GetCustomMediaLists()
+    {
+        EnsureWriteAccess();
+        return _firebaseService.GetCustomMediaLists();
+    }
+
+    public Task<List<WatchableVisualMedia>> GetCustomMediaListItems(string listId)
+    {
+        EnsureWriteAccess();
+        return _firebaseService.GetDocuments($"custom-list-{listId}");
+    }
+
+    public async Task<CustomMediaList> CreateCustomMediaList(string name)
+    {
+        EnsureWriteAccess();
+        var normalizedName = name.Trim();
+        var lists = await _firebaseService.GetCustomMediaLists();
+        if (lists.Any(list => string.Equals(list.Name, normalizedName, StringComparison.CurrentCultureIgnoreCase)))
+            throw new InvalidOperationException("A list with that name already exists.");
+
+        return await _firebaseService.CreateCustomMediaList(normalizedName);
+    }
+
+    public async Task<bool> IsInCustomMediaList(string listId, int mediaId)
+    {
+        EnsureWriteAccess();
+        var items = await _firebaseService.GetDocuments($"custom-list-{listId}");
+        return items.Any(item => item.Id == mediaId);
+    }
+
+    public Task AddToCustomMediaList(string listId, WatchableVisualMedia media)
+    {
+        EnsureWriteAccess();
+        return _firebaseService.AddToCustomMediaList(listId, media);
+    }
+
+    public Task RemoveFromCustomMediaList(string listId, int mediaId)
+    {
+        EnsureWriteAccess();
+        return _firebaseService.RemoveFromCustomMediaList(listId, mediaId);
+    }
+
+    private void EnsureWriteAccess()
+    {
+        if (!CanWrite)
+            throw new UnauthorizedAccessException("Log in to manage your watchlist, history, favorites, and custom lists.");
     }
 
     // ── Read-only accessors ───────────────────────────────────────────────────
@@ -224,22 +254,6 @@ public class StorageService
     public void ClearSearchHistory() { }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
-    private List<WatchableVisualMedia> GetListByCollection(string collection)
-    {
-        return collection switch
-        {
-            WatchlistMovie => _movieWatchList,
-            WatchlistSeries => _tvShowWatchList,
-            WatchlistEpisode => _episodeWatchList,
-            HistoryMovie => _movieHistory,
-            HistorySeries => _tvShowHistory,
-            HistoryEpisode => _episodeHistory,
-            FavoritePeople => _favPeople,
-            _ => throw new ArgumentOutOfRangeException(nameof(collection), $"Unsupported collection: {collection}")
-        };
-    }
-
-    private static string Serialize<T>(T obj) => JsonSerializer.Serialize(obj, options);
     private static T Deserialize<T>(string value) => JsonSerializer.Deserialize<T>(value, options);
 
     private async Task<List<T>> Get<T>(string key)

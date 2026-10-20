@@ -9,6 +9,7 @@ public interface IAuthService
     Task<IFirebaseUser> LoginAsGuestAsync();
     Task LogOutAsync();
     bool UserLoggedIn { get; }
+    bool CanWrite { get; }
     string UserName { get; }
     string PhotoUrl { get; }
     //Task StoreDataAsync(string data);
@@ -16,6 +17,10 @@ public interface IAuthService
     //Task RemoveFromCollection(string collectionName, WatchableVisualMedia media);
     Task RemoveFromCollection(string collectionName, int id);
     Task<List<WatchableVisualMedia>> GetDocuments(string collectionName);
+    Task<List<CustomMediaList>> GetCustomMediaLists();
+    Task<CustomMediaList> CreateCustomMediaList(string name);
+    Task AddToCustomMediaList(string listId, WatchableVisualMedia media);
+    Task RemoveFromCustomMediaList(string listId, int mediaId);
 }
 
 //public class FirebaseAuthService : IAuthService

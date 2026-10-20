@@ -351,6 +351,19 @@ public class TmdbService
         }
     }
 
+    public async Task<List<WatchableVisualMedia>> GetCachedSearchSuggestionsAsync()
+    {
+        var suggestions = TrendingMovies
+            .Concat(PopularTvShows)
+            .DistinctBy(item => (item.MediaType, item.Id))
+            .ToList();
+        if (suggestions.Count > 0)
+            return suggestions;
+
+        var cacheKey = $"trendingAll-{_settingsService.LangCode}--1";
+        return await _cacheRepo.Default.TryGetAsync(cacheKey).ConfigureAwait(false) ?? new();
+    }
+
     public async Task<List<WatchableVisualMedia>> GetNowPlayingMoviesAsync(int page = 1)
     {
         var key = _settingsService.LangCode == null

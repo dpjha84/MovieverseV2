@@ -37,6 +37,7 @@ public partial class SearchPage : ContentPage
 
         txtSearch.Text = string.Empty;
         _viewModel.ResetSearch();
+        await _viewModel.LoadSearchSuggestionsAsync();
 
 //        txtSearch.IsEnabled = false;
 //        await Task.Delay(50);

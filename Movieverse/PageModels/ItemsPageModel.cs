@@ -4,9 +4,11 @@ using Movieverse.Models;
 namespace Movieverse.PageModels;
 
 [QueryProperty("Items", nameof(Items))]
+[QueryProperty("ItemsTitle", nameof(ItemsTitle))]
 public partial class ItemsPageModel : BasePageModel
 {
     [ObservableProperty] private ObservableRangeCollection<WatchableVisualMedia> _items = new();
+    [ObservableProperty] private string _itemsTitle = "All items";
 
     public ItemsPageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
         StorageService storageService, ISettingsService settingsService) : base(

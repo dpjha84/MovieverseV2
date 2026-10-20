@@ -120,7 +120,7 @@
 
         <!-- ── Row 2: Action Buttons ──────────────────────────────────── -->
         <Grid Grid.Row="2"
-              ColumnDefinitions="*,*,*,*"
+              ColumnDefinitions="*,*,*,*,*"
               ColumnSpacing="25"
               Margin="10,10,10,0">
 
@@ -193,6 +193,23 @@
                        TextColor="{StaticResource LabelTextDark}"
                        Style="{StaticResource SmallLabel}"
                        Text="{Binding Source={x:Reference root}, Path=ImdbRating}" />
+            </Grid>
+
+            <Grid Grid.Column="4"
+                  RowDefinitions="40,Auto"
+                  RowSpacing="5">
+                <Border Grid.Row="0" Style="{StaticResource RoundBorderWithImageIcon}">
+                    <ImageButton Padding="8"
+                                 HeightRequest="22"
+                                 Source="{StaticResource IconProjects}"
+                                 Command="{Binding Source={x:Reference root}, Path=ManageCustomLists}" />
+                </Border>
+                <Label Grid.Row="1"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource LabelTextDark}"
+                       Style="{StaticResource SmallLabel}"
+                       Text="My Lists" />
             </Grid>
         </Grid>
 

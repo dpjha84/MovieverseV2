@@ -58,7 +58,7 @@ public partial class SettingsPageModel : ObservableObject
     [RelayCommand]
     private async Task Appearing()
     {
-        if (_authService.UserLoggedIn)
+        if (_authService.CanWrite)
         {
             UserName = _authService.UserName;
             LoginDescription = string.Empty;
@@ -146,7 +146,7 @@ public partial class SettingsPageModel : ObservableObject
 
         try
         {
-            if (_authService.UserLoggedIn)
+            if (_authService.CanWrite)
             {
                 await Shell.Current.GoToAsync(nameof(ProfilePage), true);
                 return;
@@ -157,6 +157,7 @@ public partial class SettingsPageModel : ObservableObject
             if (user != null)
             {
                 await _settingsService.Initialization;
+                App.ServiceProvider.GetRequiredService<StorageService>().ResetInitialization();
                 _settingsService.LastLoginTime = DateTime.Now;
                 UserName = user.DisplayName;
                 LoginDescription = string.Empty;

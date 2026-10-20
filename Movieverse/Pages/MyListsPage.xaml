@@ -1,0 +1,115 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+             xmlns:models="using:Movieverse.Models"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:custom="clr-namespace:Movieverse.CustomControls"
+             x:Class="Movieverse.Pages.MyListsPage"
+             x:Name="MyListsRoot"
+             x:DataType="viewModels:MyListsPageModel"
+             Shell.TabBarIsVisible="True"
+             Shell.NavBarIsVisible="False">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior
+            EventName="NavigatedTo"
+            Command="{Binding NavigatedToCommand}" />
+        <toolkit:EventToCommandBehavior
+            EventName="NavigatedFrom"
+            Command="{Binding NavigatedFromCommand}" />
+        <toolkit:EventToCommandBehavior
+            EventName="Appearing"
+            Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <ContentPage.Resources>
+        <DataTemplate x:Key="CustomMediaListRow" x:DataType="models:MediaList">
+            <VerticalStackLayout Spacing="0">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto"
+                      Padding="10,5,20,5"
+                      HeightRequest="40">
+                    <BoxView Grid.Column="0"
+                             WidthRequest="3"
+                             HeightRequest="24"
+                             Margin="0,0,10,0"
+                             VerticalOptions="Center"
+                             BackgroundColor="{StaticResource PrimaryDark}" />
+                    <Label Grid.Column="1"
+                           Text="{Binding Title}"
+                           Style="{StaticResource MediumLabel}"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource LightOnDarkBackground}"
+                           VerticalOptions="Center"
+                           LineBreakMode="TailTruncation" />
+                    <Border Grid.Column="2"
+                            Padding="7,2"
+                            Margin="8,0"
+                            Background="{StaticResource PrimaryDark}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 10"
+                            VerticalOptions="Center">
+                        <Label Text="{Binding ExtraInfo1}"
+                               FontSize="10"
+                               FontAttributes="Bold"
+                               TextColor="Black" />
+                    </Border>
+                    <Button Grid.Column="3"
+                            Text="See all"
+                            Padding="4,0"
+                            HeightRequest="40"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource PrimaryDark}"
+                            IsVisible="{Binding HasItems}"
+                            Command="{Binding Source={x:Reference MyListsRoot}, Path=BindingContext.OpenListCommand}"
+                            CommandParameter="{Binding .}" />
+                </Grid>
+
+                <Grid HeightRequest="{Binding ContentHeight}">
+                    <CollectionView ItemsSource="{Binding Container}"
+                                    ItemTemplate="{StaticResource MovieListTemplate}"
+                                    ItemsLayout="HorizontalList"
+                                    HeightRequest="{Binding ContentHeight}"
+                                    SelectionMode="None" />
+                    <Label Text="No titles yet"
+                           IsVisible="{Binding IsEmpty}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           TextColor="#999999"
+                           FontSize="13" />
+                </Grid>
+            </VerticalStackLayout>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto"
+          BackgroundColor="{StaticResource DarkBackground}">
+        <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
+                        ItemTemplate="{StaticResource CustomMediaListRow}"
+                        IsVisible="{Binding HasLists}"
+                        SelectionMode="None" />
+
+        <Label Text="{Binding EmptyMessage}"
+               IsVisible="{Binding ShowEmptyMessage}"
+               HorizontalOptions="Center"
+               VerticalOptions="Center"
+               HorizontalTextAlignment="Center"
+               Margin="32"
+               TextColor="#999999"
+               FontSize="15" />
+
+        <custom:AdmobControl Grid.Row="1" />
+
+        <Border Background="White"
+                HeightRequest="40"
+                WidthRequest="40"
+                Padding="5"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                IsVisible="{Binding IsBusy}"
+                StrokeShape="RoundRectangle 30">
+            <ActivityIndicator Style="{StaticResource Loading}"
+                               IsRunning="{Binding IsBusy}"
+                               Color="{StaticResource PrimaryDark}" />
+        </Border>
+    </Grid>
+</ContentPage>
