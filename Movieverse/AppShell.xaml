@@ -29,17 +29,8 @@
         <Tab Title="Your stuff"
              Icon="{StaticResource IconWatchlist}"
              x:Name="shelltab_3">
-            <ShellContent Title="Watchlist"
-                          Icon="{StaticResource IconWatchlist}"
-                          ContentTemplate="{DataTemplate pages:WatchlistPage}" />
-            <ShellContent Title="History"
-                          Icon="tv"
-                          ContentTemplate="{DataTemplate pages:HistoryPage}" />
-            <ShellContent Title="My Lists"
+            <ShellContent Title="Your stuff"
                           ContentTemplate="{DataTemplate pages:MyListsPage}" />
-            <ShellContent Title="Favorite People"
-                          Icon="tv"
-                          ContentTemplate="{DataTemplate pages:FavoritePeoplePage}" />
         </Tab>
 
         <Tab Title="Profile"

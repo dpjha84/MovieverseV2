@@ -59,19 +59,19 @@ namespace Movieverse
 
         public void OpenWatchlist()
         {
-            OpenUserCollection(0);
+            OpenUserCollection();
         }
 
         public void OpenHistory()
         {
-            OpenUserCollection(1);
+            OpenUserCollection();
         }
 
-        private void OpenUserCollection(int collectionIndex)
+        private void OpenUserCollection()
         {
             MainThread.BeginInvokeOnMainThread(() =>
             {
-                shelltab_3.CurrentItem = shelltab_3.Items[collectionIndex];
+                shelltab_3.CurrentItem = shelltab_3.Items[0];
                 shelltabbar.CurrentItem = shelltab_3;
             });
         }

@@ -91,7 +91,6 @@
                             <CollectionView.ItemTemplate>
                                 <DataTemplate x:DataType="models:WatchableVisualMedia">
                                     <Border Padding="0"
-                                            HeightRequest="180"
                                             Background="{StaticResource DarkSecondaryBackground}"
                                             StrokeThickness="0"
                                             StrokeShape="RoundRectangle 12">
@@ -100,8 +99,9 @@
                                                 Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
                                                 CommandParameter="{Binding .}" />
                                         </Border.GestureRecognizers>
-                                        <Grid>
+                                        <Grid RowDefinitions="180,Auto">
                                             <Image
+                                                   Grid.Row="0"
                                                    Aspect="AspectFill"
                                                    HeightRequest="180">
                                                 <Image.Source>
@@ -110,15 +110,13 @@
                                                                     CacheValidity="14.00:00:00" />
                                                 </Image.Source>
                                             </Image>
-                                            <VerticalStackLayout Padding="10,8"
-                                                                 Spacing="2"
-                                                                 BackgroundColor="#B3000000"
-                                                                 VerticalOptions="End">
+                                            <VerticalStackLayout Grid.Row="1"
+                                                                 Padding="10,8"
+                                                                 Spacing="2">
                                                 <Label Text="{Binding Name}"
                                                        FontSize="13"
                                                        FontAttributes="Bold"
-                                                       MaxLines="1"
-                                                       LineBreakMode="TailTruncation"
+                                                       LineBreakMode="WordWrap"
                                                        TextColor="{StaticResource LabelTextDark}" />
                                                 <Label Text="{Binding MediaType}"
                                                        FontSize="11"

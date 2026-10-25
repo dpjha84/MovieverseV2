@@ -120,8 +120,8 @@
 
         <!-- ── Row 2: Action Buttons ──────────────────────────────────── -->
         <Grid Grid.Row="2"
-              ColumnDefinitions="*,*,*,*,*"
-              ColumnSpacing="25"
+              ColumnDefinitions="*,*,*,*,*,*"
+              ColumnSpacing="8"
               Margin="10,10,10,0">
 
             <Grid Grid.Column="0"
@@ -198,6 +198,13 @@
             <Grid Grid.Column="4"
                   RowDefinitions="40,Auto"
                   RowSpacing="5">
+                <Grid.Triggers>
+                    <DataTrigger TargetType="Grid"
+                                 Binding="{Binding Source={x:Reference root}, Path=HasReleaseReminderOption}"
+                                 Value="False">
+                        <Setter Property="Grid.ColumnSpan" Value="2" />
+                    </DataTrigger>
+                </Grid.Triggers>
                 <Border Grid.Row="0" Style="{StaticResource RoundBorderWithImageIcon}">
                     <ImageButton Padding="8"
                                  HeightRequest="22"
@@ -211,12 +218,39 @@
                        Style="{StaticResource SmallLabel}"
                        Text="My Lists" />
             </Grid>
+
+            <Grid Grid.Column="5"
+                  RowDefinitions="40,Auto"
+                  RowSpacing="5"
+                  IsVisible="{Binding Source={x:Reference root}, Path=HasReleaseReminderOption}">
+                <Border Grid.Row="0" Style="{StaticResource RoundBorderWithImageIcon}">
+                    <Label Text="{Binding Source={x:Reference root}, Path=ReleaseReminderGlyph}"
+                           FontFamily="FluentUI"
+                           FontSize="22"
+                           TextColor="{StaticResource PrimaryDark}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={x:Reference root}, Path=ToggleReleaseReminder}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Border>
+                <Label Grid.Row="1"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource LabelTextDark}"
+                       Style="{StaticResource SmallLabel}"
+                       FontSize="9"
+                       Text="{Binding Source={x:Reference root}, Path=ReleaseReminderActionText}"
+                       LineBreakMode="WordWrap" />
+            </Grid>
         </Grid>
 
         <!-- ── Row 3: Watch Providers ─────────────────────────────────── -->
         <Grid Grid.Row="3"
-              RowDefinitions="30,100"
-              Padding="10,20,10,0"
+              RowDefinitions="30,130"
+              Padding="12,20,12,0"
               IsVisible="{Binding Source={x:Reference root}, Path=HasWatchProviders}">
             <Label Grid.Row="0"
                    Style="{StaticResource LargeLabel}"
@@ -224,7 +258,7 @@
                    FontAttributes="Bold" />
             <dx:DXCollectionView Grid.Row="1"
                             ItemsSource="{Binding Source={x:Reference root}, Path=WatchProviders}"
-                            HeightRequest="80"
+                            HeightRequest="110"
                             IsScrollBarVisible="False"
                             SelectionMode="Single"
                             Tap="OnProviderSelected"
@@ -234,7 +268,7 @@
                     <DataTemplate x:DataType="models:WatchProvider1">
                         <Grid RowDefinitions="56,Auto"
                               RowSpacing="4"
-                              WidthRequest="60">
+                              WidthRequest="90">
                             <Border Grid.Row="0"
                                     StrokeShape="RoundRectangle 12"
                                     Stroke="Transparent"
@@ -255,8 +289,7 @@
                                    Text="{Binding ProviderName}"
                                    FontSize="10"
                                    HorizontalTextAlignment="Center"
-                                   LineBreakMode="TailTruncation"
-                                   MaxLines="1"
+                                   LineBreakMode="WordWrap"
                                    TextColor="{StaticResource LabelTextDark}" />
                         </Grid>
                     </DataTemplate>
@@ -267,19 +300,39 @@
         <!-- ── Row 4: Tagline ─────────────────────────────────────────── -->
         <Label Grid.Row="4"
                Style="{StaticResource MediumLabel}"
-               Margin="10,8,10,10"
+               Margin="12,8,12,10"
                IsVisible="{Binding Source={x:Reference root}, Path=HasTagline}"
                Text="{Binding Source={x:Reference root}, Path=Tagline}"
                LineBreakMode="WordWrap"
                FontAttributes="Bold" />
 
         <!-- ── Row 5: Overview ────────────────────────────────────────── -->
-        <Label Grid.Row="5"
-               Style="{StaticResource MediumLabel}"
-               Margin="10,8,10,0"
-               IsVisible="{Binding Source={x:Reference root}, Path=HasOverview}"
-               Text="{Binding Source={x:Reference root}, Path=Overview}"
-               LineBreakMode="WordWrap" />
+        <VerticalStackLayout Grid.Row="5"
+                             Margin="12,8,12,0"
+                             Spacing="4"
+                             IsVisible="{Binding Source={x:Reference root}, Path=HasOverview}">
+            <Label Style="{StaticResource MediumLabel}"
+                   Text="{Binding Source={x:Reference root}, Path=Overview}"
+                   LineBreakMode="WordWrap"
+                   MaxLines="4">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label"
+                                 Binding="{Binding Source={x:Reference root}, Path=IsOverviewExpanded}"
+                                 Value="True">
+                        <Setter Property="MaxLines" Value="-1" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+            <Button Text="{Binding Source={x:Reference root}, Path=OverviewToggleText}"
+                    IsVisible="{Binding Source={x:Reference root}, Path=HasLongOverview}"
+                    Clicked="ToggleOverview_OnClicked"
+                    Padding="0"
+                    HeightRequest="32"
+                    HorizontalOptions="Start"
+                    BackgroundColor="Transparent"
+                    TextColor="{StaticResource PrimaryDark}"
+                    FontSize="13" />
+        </VerticalStackLayout>
 
     </Grid>
 </ContentView>

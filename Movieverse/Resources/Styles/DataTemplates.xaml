@@ -1,7 +1,6 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:behaviors="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:models1="clr-namespace:Movieverse.Models"
     xmlns:viewModels="clr-namespace:Movieverse.PageModels"
     xmlns:dx="clr-namespace:DevExpress.Maui.CollectionView;assembly=DevExpress.Maui.CollectionView"
@@ -59,10 +58,9 @@
 
     <DataTemplate x:Key="TopRatedTemplate" x:DataType="models1:WatchableVisualMedia">
         <VerticalStackLayout>
-            <Border Padding="-1" HeightRequest="150" WidthRequest="250" Margin="5,0" Style="{StaticResource BorderCardView}">
+            <Border Padding="0" HeightRequest="150" WidthRequest="250" Margin="5,0" Style="{StaticResource BorderCardView}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}" CommandParameter="{Binding .}" />
-                    <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}" CommandParameter="{Binding .}" />
                 </Border.GestureRecognizers>
                 <Grid RowDefinitions="Auto, Auto">
                     <Image Aspect="AspectFill" HeightRequest="150" WidthRequest="250">
@@ -90,13 +88,19 @@
                     </Border>
                 </Grid>
             </Border>
-            <Label MaxLines="2" LineBreakMode="TailTruncation" WidthRequest="250" Style="{StaticResource SmallLabel}" Text="{Binding Name}"/>
+            <VerticalStackLayout WidthRequest="250" Spacing="3">
+                <Label LineBreakMode="WordWrap" Style="{StaticResource SmallLabel}" Text="{Binding Name}" />
+                <Label Text="{Binding ExtraInfo}"
+                       IsVisible="{Binding ExtraInfo, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                       LineBreakMode="WordWrap"
+                       Style="{StaticResource ExtraInfoLabel}" />
+            </VerticalStackLayout>
         </VerticalStackLayout>
     </DataTemplate>
 
     <DataTemplate x:Key="MovieListTemplate" x:DataType="models1:WatchableVisualMedia">
         <VerticalStackLayout>
-            <Border Padding="-1"
+            <Border Padding="0"
                     HeightRequest="155"
                     WidthRequest="110"
                     Margin="10,0"
@@ -104,9 +108,6 @@
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer
 Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}"
-CommandParameter="{Binding .}" />
-                    <TapGestureRecognizer
-Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowMovieImageCommand}"
 CommandParameter="{Binding .}" />
                 </Border.GestureRecognizers>
 
@@ -177,17 +178,15 @@ CommandParameter="{Binding .}" />
             </Border>
 
             <!-- Title + extra info below poster -->
-            <Grid Margin="10,5,0,20"
+            <Grid Margin="5,5,0,20"
                   WidthRequest="120"
                   RowSpacing="3"
                   RowDefinitions="Auto,Auto">
-                <Label MaxLines="2"
-                       LineBreakMode="TailTruncation"
+                <Label LineBreakMode="WordWrap"
                        WidthRequest="110"
                        Style="{StaticResource SmallLabel}"
                        Text="{Binding Name}" />
-                <Label MaxLines="2"
-                       LineBreakMode="TailTruncation"
+                <Label LineBreakMode="WordWrap"
                        WidthRequest="110"
                        Grid.Row="1"
                        IsVisible="{Binding ExtraInfo, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
@@ -210,7 +209,6 @@ CommandParameter="{Binding .}" />
                 </Image.Clip>
                 <Image.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToDetailsCommand}" CommandParameter="{Binding .}" />
-                    <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=ShowImageCommand}" CommandParameter="{Binding .}" />
                 </Image.GestureRecognizers>
             </Image>
             <Label Grid.Row="1" Margin="0,0,0,0" WidthRequest="120" HorizontalTextAlignment="Center" Style="{StaticResource SmallLabel}" Text="{Binding Name}" />
@@ -224,7 +222,7 @@ CommandParameter="{Binding .}" />
 
     <DataTemplate x:Key="VideoTemplate" x:DataType="models1:WatchableVisualMedia">
         <VerticalStackLayout>
-            <Border Padding="-1" HeightRequest="150" WidthRequest="250" Margin="10,0" StrokeShape="RoundRectangle 10">
+            <Border Padding="0" HeightRequest="150" WidthRequest="250" Margin="10,0" StrokeShape="RoundRectangle 10">
                 <Grid>
                     <Image Aspect="AspectFill">
                         <Image.Source>
@@ -241,7 +239,7 @@ CommandParameter="{Binding .}" />
                     </Border>
                 </Grid>
             </Border>
-            <Label Text="{Binding ExtraInfo}" MaxLines="2" MaximumWidthRequest="250" LineBreakMode="TailTruncation" Style="{StaticResource MediumLabel}" />
+            <Label Text="{Binding ExtraInfo}" MaximumWidthRequest="250" LineBreakMode="WordWrap" Style="{StaticResource MediumLabel}" />
         </VerticalStackLayout>
     </DataTemplate>
 
@@ -266,16 +264,16 @@ CacheValidity="14.00:00:00" />
                 </Grid>
             </Border>
             <Grid Margin="0,5,0,20" RowSpacing="5" WidthRequest="120" RowDefinitions="Auto,Auto">
-                <Label MaxLines="2" LineBreakMode="TailTruncation" WidthRequest="120" Style="{StaticResource SmallLabel}" Text="{Binding Name}" />
-                <Label MaxLines="2" LineBreakMode="TailTruncation" WidthRequest="120" Grid.Row="1" IsVisible="{Binding ExtraInfo, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Style="{StaticResource ExtraInfoLabel}" Text="{Binding ExtraInfo}" />
+                <Label LineBreakMode="WordWrap" WidthRequest="120" Style="{StaticResource SmallLabel}" Text="{Binding Name}" />
+                <Label LineBreakMode="WordWrap" WidthRequest="120" Grid.Row="1" IsVisible="{Binding ExtraInfo, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Style="{StaticResource ExtraInfoLabel}" Text="{Binding ExtraInfo}" />
             </Grid>
         </VerticalStackLayout>
     </DataTemplate>
 
     <DataTemplate x:Key="MovieListRow" x:DataType="models1:MediaList">
-        <VerticalStackLayout Spacing="0">
+        <VerticalStackLayout Spacing="0" HeightRequest="300">
             <!-- Category Header Segment -->
-            <Grid ColumnDefinitions="Auto, *, Auto" Padding="10,5,20,5" RowDefinitions="40" BackgroundColor="Transparent">
+            <Grid ColumnDefinitions="Auto, *, Auto" Padding="12,5,12,5" RowDefinitions="40" BackgroundColor="Transparent">
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" />
                 </Grid.GestureRecognizers>
@@ -294,13 +292,13 @@ CacheValidity="14.00:00:00" />
 
                 <ImageButton Grid.Column="2" IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Source="{StaticResource IconMore}" Padding="10" Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" HorizontalOptions="End" VerticalOptions="Center" HeightRequest="35" WidthRequest="35" />
             </Grid>
-            <dx:DXCollectionView ItemsSource="{Binding Container}" ItemTemplate="{StaticResource MovieListTemplate}" Orientation="Horizontal" ItemSize="130" HeightRequest="215" IsScrollBarVisible="False" ItemSpacing="0" />
+            <dx:DXCollectionView ItemsSource="{Binding Container}" Margin="7,0" ItemTemplate="{StaticResource MovieListTemplate}" Orientation="Horizontal" ItemSize="130" HeightRequest="300" IsScrollBarVisible="False" ItemSpacing="0" />
         </VerticalStackLayout>
     </DataTemplate>
 
     <DataTemplate x:Key="TopRatedListRow" x:DataType="models1:MediaList">
-        <VerticalStackLayout Spacing="0">
-            <Grid ColumnDefinitions="Auto, *, Auto" Padding="10,5,20,5" RowDefinitions="40" BackgroundColor="Transparent">
+        <VerticalStackLayout Spacing="0" HeightRequest="280">
+            <Grid ColumnDefinitions="Auto, *, Auto" Padding="12,5,12,5" RowDefinitions="40" BackgroundColor="Transparent">
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" />
                 </Grid.GestureRecognizers>
@@ -316,13 +314,13 @@ CacheValidity="14.00:00:00" />
                 <ImageButton Grid.Column="2" IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Source="{StaticResource IconMore}" Padding="10" Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" HorizontalOptions="End" VerticalOptions="Center" HeightRequest="35" WidthRequest="35" />
             </Grid>
 
-            <dx:DXCollectionView ItemsSource="{Binding Container}" Margin="10,0" ItemTemplate="{StaticResource TopRatedTemplate}" Orientation="Horizontal" ItemSize="260" HeightRequest="210" IsScrollBarVisible="False" ItemSpacing="0" />
+            <dx:DXCollectionView ItemsSource="{Binding Container}" Margin="12,0" ItemTemplate="{StaticResource TopRatedTemplate}" Orientation="Horizontal" ItemSize="260" HeightRequest="320" IsScrollBarVisible="False" ItemSpacing="0" />
         </VerticalStackLayout>
     </DataTemplate>
 
     <DataTemplate x:Key="PeopleListRow" x:DataType="models1:MediaList">
-        <VerticalStackLayout Spacing="0">
-            <Grid ColumnDefinitions="Auto, *, Auto" Padding="10,5,20,5" RowDefinitions="40" BackgroundColor="Transparent">
+        <VerticalStackLayout Spacing="0" HeightRequest="250">
+            <Grid ColumnDefinitions="Auto, *, Auto" Padding="12,5,12,5" RowDefinitions="40" BackgroundColor="Transparent">
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" />
                 </Grid.GestureRecognizers>
@@ -334,13 +332,13 @@ CacheValidity="14.00:00:00" />
                 <ImageButton Grid.Column="2" IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Source="{StaticResource IconMore}" Padding="10" Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" HorizontalOptions="End" VerticalOptions="Center" HeightRequest="35" WidthRequest="35" />
             </Grid>
 
-            <dx:DXCollectionView ItemsSource="{Binding Container}" Orientation="Horizontal" ItemSize="120" ItemTemplate="{StaticResource PeopleListTemplate}" HeightRequest="170" IsScrollBarVisible="False" ItemSpacing="0" />
+            <dx:DXCollectionView ItemsSource="{Binding Container}" Margin="17,0" Orientation="Horizontal" ItemSize="120" ItemTemplate="{StaticResource PeopleListTemplate}" HeightRequest="260" IsScrollBarVisible="False" ItemSpacing="0" />
         </VerticalStackLayout>
     </DataTemplate>
 
     <DataTemplate x:Key="VideoListRow" x:DataType="models1:MediaList">
         <VerticalStackLayout Margin="0,0,0,20">
-            <Grid ColumnDefinitions="Auto, *, Auto" Padding="10,5,20,5" RowDefinitions="40" BackgroundColor="Transparent">
+            <Grid ColumnDefinitions="Auto, *, Auto" Padding="12,5,12,5" RowDefinitions="40" BackgroundColor="Transparent">
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" />
                 </Grid.GestureRecognizers>
@@ -348,30 +346,23 @@ CacheValidity="14.00:00:00" />
                 <Label FontAttributes="Bold" Grid.Column="1" TextColor="{AppThemeBinding Light={StaticResource LightOnDarkBackground}, Dark={StaticResource LightOnDarkBackground}}" Text="{Binding Title}" Style="{StaticResource MediumLabel}" VerticalOptions="Center" />
                 <ImageButton Grid.Column="2" IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Source="{StaticResource IconMore}" Padding="10" Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" HorizontalOptions="End" VerticalOptions="Center" HeightRequest="35" WidthRequest="35" />
             </Grid>
-            <dx:DXCollectionView ItemsSource="{Binding Container}" Orientation="Horizontal" ItemSize="270" ItemTemplate="{StaticResource VideoTemplate}" HeightRequest="190" IsScrollBarVisible="False" />
+            <dx:DXCollectionView ItemsSource="{Binding Container}" Margin="7,0" Orientation="Horizontal" ItemSize="270" ItemTemplate="{StaticResource VideoTemplate}" HeightRequest="260" IsScrollBarVisible="False" />
         </VerticalStackLayout>
     </DataTemplate>
 
     <DataTemplate x:Key="DiscoverIemsRow" x:DataType="models1:MediaList">
-        <VerticalStackLayout Spacing="0">
-            <Grid ColumnDefinitions="Auto, *" Padding="10,5,20,5" RowDefinitions="40" BackgroundColor="Transparent">
+        <VerticalStackLayout Spacing="0" HeightRequest="120">
+            <Grid ColumnDefinitions="Auto, *" Padding="12,5,12,5" RowDefinitions="40" BackgroundColor="Transparent">
                 <BoxView Grid.Column="0" HorizontalOptions="Start" VerticalOptions="Center" BackgroundColor="{StaticResource PrimaryDark}" WidthRequest="3" HeightRequest="24" Margin="0,0,10,0" />
                 <Label FontAttributes="Bold" Grid.Column="1" TextColor="{StaticResource LightOnDarkBackground}" Text="{Binding Title}" Style="{StaticResource MediumLabel}" VerticalOptions="Center" />
             </Grid>
-            <dx:DXCollectionView Margin="10,0" ItemsSource="{Binding Container}" ItemTemplate="{StaticResource DiscoverItemTemplate}" Orientation="Horizontal" HeightRequest="55" IsScrollBarVisible="False" ItemSpacing="8" />
+            <dx:DXCollectionView Margin="12,0" ItemsSource="{Binding Container}" ItemTemplate="{StaticResource DiscoverItemTemplate}" Orientation="Horizontal" HeightRequest="55" IsScrollBarVisible="False" ItemSpacing="8" />
         </VerticalStackLayout>
     </DataTemplate>
 
     <DataTemplate x:Key="SeasonEpisodeListRow" x:DataType="models1:MediaList">
         <VerticalStackLayout>
-            <Grid ColumnDefinitions="Auto, *, Auto" Padding="10,5,20,5" RowDefinitions="40" BackgroundColor="Transparent">
-                <Grid.Behaviors>
-                    <behaviors:AnimationBehavior>
-                        <behaviors:AnimationBehavior.AnimationType>
-                            <behaviors:FadeAnimation Opacity="0.3" Length="50" />
-                        </behaviors:AnimationBehavior.AnimationType>
-                    </behaviors:AnimationBehavior>
-                </Grid.Behaviors>
+            <Grid ColumnDefinitions="Auto, *, Auto" Padding="12,5,12,5" RowDefinitions="40" BackgroundColor="Transparent">
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding x:DataType='viewModels:BasePageModel', Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" />
                 </Grid.GestureRecognizers>
@@ -379,7 +370,7 @@ CacheValidity="14.00:00:00" />
                 <Label FontAttributes="Bold" Grid.Column="1" TextColor="{AppThemeBinding Light={StaticResource LabelTextDark}, Dark={StaticResource LabelTextDark}}" Text="{Binding Title}" Style="{StaticResource MediumLabel}" VerticalOptions="Center" />
                 <ImageButton Grid.Column="2" IsVisible="{Binding Page, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Source="{StaticResource IconMore}" Padding="10" Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BasePageModel}}, Path=GoToPageCommand}" CommandParameter="{Binding Page}" HorizontalOptions="End" VerticalOptions="Center" HeightRequest="35" WidthRequest="35" />
             </Grid>
-            <dx:DXCollectionView ItemsSource="{Binding Container}" ItemTemplate="{StaticResource SeasonEpisodeTemplate}" Orientation="Horizontal" HeightRequest="160" IsScrollBarVisible="False" />
+            <dx:DXCollectionView ItemsSource="{Binding Container}" Margin="12,0" ItemTemplate="{StaticResource SeasonEpisodeTemplate}" Orientation="Horizontal" HeightRequest="220" IsScrollBarVisible="False" />
         </VerticalStackLayout>
     </DataTemplate>
 

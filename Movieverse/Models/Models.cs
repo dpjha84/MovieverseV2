@@ -143,27 +143,36 @@ public enum MediaType
     Episode,
     Genre
 }
-public enum MediaListType { Default, Video, Episode, Review, Discover, FullScreen, People, TopRated, Trending,
+public enum MediaListType { Default, Video, Episode, Review, Discover, FullScreen, People, TopRated, Trending, Recommendations,
     WatchNow
 }
 
-public class MediaList
+public partial class MediaList : ObservableObject
 {
     public int MediaId { get; set; }
     public string Title { get; set; }
     public string ListId { get; set; }
-    public string ExtraInfo1 { get; set; }
+    [ObservableProperty] private string _extraInfo1;
     public string ExtraInfo2 { get; set; }
     public string Tag { get; set; }
     public string Page { get; set; }
     public int PageNumber { get; set; } = 1;
     public ObservableRangeCollection<WatchableVisualMedia> Container { get; set; }
-    public List<WatchableVisualMedia> Items { get; set; } = new();
+    [ObservableProperty] private List<WatchableVisualMedia> _items = new();
     public bool IsEmpty => Items == null || Items.Count == 0;
     public bool HasItems => !IsEmpty;
-    public int ContentHeight => IsEmpty ? 52 : 215;
+    public bool IsPeopleList => ListType == MediaListType.People;
+    public bool IsMediaList => !IsPeopleList;
+    public int ContentHeight => IsEmpty ? 52 : IsPeopleList ? 200 : 250;
     public Func<Task<List<WatchableVisualMedia>>> Action { get; set; }
     public Func<Task<List<WatchableVisualMedia>>> Acion2 { get; set; }
+
+    partial void OnItemsChanged(List<WatchableVisualMedia> value)
+    {
+        OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(HasItems));
+        OnPropertyChanged(nameof(ContentHeight));
+    }
 
     public MediaListType ListType => DetermineListType();
 
@@ -182,7 +191,9 @@ public class MediaList
             titleLower.Contains("stars") || titleLower.Contains("crew")) return MediaListType.People;
         //if (titleLower.Contains("watch")) return MediaListType.WatchNow;
         if (titleLower.Contains("trending")) return MediaListType.Trending;
+        if (titleLower.Contains("new from your tv watchlist")) return MediaListType.TopRated;
         if (titleLower.Contains("top rated")) return MediaListType.TopRated;
+        if (titleLower.Contains("what should i watch")) return MediaListType.Recommendations;
 
         return MediaListType.Default;
     }
@@ -350,6 +361,18 @@ public class CustomMediaList
 
     [FirestoreProperty("name")]
     public string Name { get; set; }
+
+    [FirestoreProperty("description")]
+    public string Description { get; set; }
+}
+
+public class FavoritePreference
+{
+    public int Id { get; set; }
+    public MediaType MediaType { get; set; }
+    public string Name { get; set; }
+    public string Image { get; set; }
+    public List<int> GenreIds { get; set; } = new();
 }
 
 public partial class WatchableVisualMedia : ObservableObject
@@ -376,6 +399,9 @@ public partial class WatchableVisualMedia : ObservableObject
 
     [FirestoreProperty("image")]
     public string Image { get; set; }
+
+    [FirestoreProperty("genreIds")]
+    public List<int> GenreIds { get; set; } = new();
 
     [FirestoreProperty("backdrop")]
     public string Backdrop { get; set; }
@@ -406,6 +432,9 @@ public partial class WatchableVisualMedia : ObservableObject
 
     [ObservableProperty]
     private bool _isOnHistory;
+
+    [ObservableProperty]
+    private string _recommendationReason;
 
     public bool IsExpired => DateTime.Now - LastEnriched > TimeSpan.FromHours(48);
     public string WatchlistActionText => IsOnWatchlist ? "Remove from Watchlist" : "Add to Watchlist";

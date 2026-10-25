@@ -16,6 +16,11 @@ public partial class CastDetailsViewModel : BasePageModel
     [ObservableProperty] private string _favoriteIconSource = "heart";
     [ObservableProperty] private string _image;
     [ObservableProperty] private Person _person;
+    [ObservableProperty] private bool _isBiographyExpanded;
+
+    public bool HasBiography => !string.IsNullOrWhiteSpace(Person?.Biography);
+    public bool HasLongBiography => (Person?.Biography?.Length ?? 0) > 180;
+    public string BiographyToggleText => IsBiographyExpanded ? "See less" : "See more";
 
     public CastDetailsViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
         StorageService storageService, ISettingsService settingsService) : base(tmdbService, connectivity, oClient, storageService, settingsService)
@@ -36,6 +41,15 @@ public partial class CastDetailsViewModel : BasePageModel
     public ObservableRangeCollection<WatchableVisualMedia> CastMovies { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> CastTvShows { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> CastImages { get; } = new();
+
+    partial void OnPersonChanged(Person value)
+    {
+        OnPropertyChanged(nameof(HasBiography));
+        OnPropertyChanged(nameof(HasLongBiography));
+    }
+
+    partial void OnIsBiographyExpandedChanged(bool value) =>
+        OnPropertyChanged(nameof(BiographyToggleText));
 
     protected override async Task LoadData(bool isForceRefresh = false)
     {
@@ -151,6 +165,9 @@ public partial class CastDetailsViewModel : BasePageModel
             await snackBar.Show();
         });
     }
+
+    [RelayCommand]
+    private void ToggleBiography() => IsBiographyExpanded = !IsBiographyExpanded;
 
     protected override void ResetLists()
     {

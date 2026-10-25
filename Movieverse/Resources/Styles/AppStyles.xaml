@@ -87,6 +87,11 @@
                      FontFamily="{x:Static f:FluentUI.FontFamily}"
                      Color="{AppThemeBinding Light={StaticResource LightOnDarkBackground}, Dark={StaticResource LightOnDarkBackground}}"
                      Size="{StaticResource IconSize}" />
+    <FontImageSource x:Key="IconWatchlistAdd"
+                 Glyph="{x:Static f:FluentUI.bookmark_add_24_regular}"
+                 FontFamily="{x:Static f:FluentUI.FontFamily}"
+                 Color="{AppThemeBinding Light={StaticResource LightOnDarkBackground}, Dark={StaticResource LightOnDarkBackground}}"
+                 Size="{StaticResource IconSize}" />
     <FontImageSource x:Key="IconUser"
                  Glyph="{x:Static f:FluentUI.person_24_regular}"
                  FontFamily="{x:Static f:FluentUI.FontFamily}"

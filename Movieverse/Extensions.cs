@@ -77,6 +77,7 @@ public static class Extensions
             Image = Img(ImageType.Poster, x.PosterPath),
             Backdrop = Backdrop(x.BackdropPath, highResBackdrop),
             TmdbRating = Rating(x.VoteAverage),
+            GenreIds = x.GenreIds ?? new List<int>(),
             ExtraInfo = showDescription && x.ReleaseDate.HasValue
                 ? x.ReleaseDate.Value.ToString("dd-MMM-yyyy") : ""
         }).ToList();
@@ -91,6 +92,7 @@ public static class Extensions
             Image = Img(ImageType.Poster, x.PosterPath),
             Backdrop = Backdrop(x.BackdropPath, highResBackdrop),
             TmdbRating = Rating(x.VoteAverage),
+            GenreIds = x.GenreIds ?? new List<int>(),
             ExtraInfo = showDescription && x.FirstAirDate.HasValue
                 ? x.FirstAirDate.Value.Year.ToString("dd-MMM-yyyy") : ""
         }).ToList();

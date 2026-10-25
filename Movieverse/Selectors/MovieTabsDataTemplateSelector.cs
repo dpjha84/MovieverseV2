@@ -35,6 +35,7 @@ public class DefaultDataTemplateSelector : DataTemplateSelector
     public DataTemplate PeopleListTemplate { get; set; }
     public DataTemplate PeopleFullScreenListTemplate { get; set; }
     public DataTemplate TrendingMoviesTemplate { get; set; }
+    public DataTemplate RecommendationsTemplate { get; set; }
     public DataTemplate TopRatedListTemplate { get; set; }
     public DataTemplate VideoTemplate { get; set; }
     public DataTemplate DiscoverTemplate { get; set; }
@@ -58,6 +59,7 @@ public class DefaultDataTemplateSelector : DataTemplateSelector
             MediaListType.FullScreen => PeopleFullScreenListTemplate,
             MediaListType.People => PeopleListTemplate,
             MediaListType.Trending => TrendingMoviesTemplate,
+            MediaListType.Recommendations => RecommendationsTemplate,
             MediaListType.TopRated => TopRatedListTemplate,
             _ => MovieListTemplate
         } ?? MovieListTemplate; // Fallback if specific template is missing

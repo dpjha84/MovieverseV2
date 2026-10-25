@@ -4,6 +4,7 @@
              xmlns:models="using:Movieverse.Models"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:custom="clr-namespace:Movieverse.CustomControls"
+             xmlns:selectors="using:Movieverse.Selectors"
              x:Class="Movieverse.Pages.MyListsPage"
              x:Name="MyListsRoot"
              x:DataType="viewModels:MyListsPageModel"
@@ -26,22 +27,26 @@
         <DataTemplate x:Key="CustomMediaListRow" x:DataType="models:MediaList">
             <VerticalStackLayout Spacing="0">
                 <Grid ColumnDefinitions="Auto,*,Auto,Auto"
-                      Padding="10,5,20,5"
-                      HeightRequest="40">
+                      RowDefinitions="Auto,Auto"
+                      Padding="12,5,12,5"
+                      MinimumHeightRequest="40">
                     <BoxView Grid.Column="0"
+                             Grid.RowSpan="2"
                              WidthRequest="3"
                              HeightRequest="24"
                              Margin="0,0,10,0"
                              VerticalOptions="Center"
                              BackgroundColor="{StaticResource PrimaryDark}" />
                     <Label Grid.Column="1"
+                           Grid.Row="0"
                            Text="{Binding Title}"
                            Style="{StaticResource MediumLabel}"
                            FontAttributes="Bold"
                            TextColor="{StaticResource LightOnDarkBackground}"
                            VerticalOptions="Center"
-                           LineBreakMode="TailTruncation" />
+                           LineBreakMode="WordWrap" />
                     <Border Grid.Column="2"
+                            Grid.Row="0"
                             Padding="7,2"
                             Margin="8,0"
                             Background="{StaticResource PrimaryDark}"
@@ -54,6 +59,7 @@
                                TextColor="Black" />
                     </Border>
                     <Button Grid.Column="3"
+                            Grid.Row="0"
                             Text="See all"
                             Padding="4,0"
                             HeightRequest="40"
@@ -62,13 +68,31 @@
                             IsVisible="{Binding HasItems}"
                             Command="{Binding Source={x:Reference MyListsRoot}, Path=BindingContext.OpenListCommand}"
                             CommandParameter="{Binding .}" />
+                    <Label Grid.Row="1"
+                           Grid.Column="1"
+                           Grid.ColumnSpan="3"
+                           Text="{Binding ExtraInfo2}"
+                           IsVisible="{Binding ExtraInfo2, Converter={StaticResource StringNullOrEmptyBoolConverter}}"
+                           FontSize="11"
+                           TextColor="#999999"
+                           LineBreakMode="WordWrap"
+                           Margin="0,0,0,4" />
                 </Grid>
 
                 <Grid HeightRequest="{Binding ContentHeight}">
                     <CollectionView ItemsSource="{Binding Container}"
                                     ItemTemplate="{StaticResource MovieListTemplate}"
+                                    Margin="7,0"
                                     ItemsLayout="HorizontalList"
                                     HeightRequest="{Binding ContentHeight}"
+                                    IsVisible="{Binding IsMediaList}"
+                                    SelectionMode="None" />
+                    <CollectionView ItemsSource="{Binding Container}"
+                                    ItemTemplate="{StaticResource PeopleListTemplate}"
+                                    Margin="12,0"
+                                    ItemsLayout="HorizontalList"
+                                    HeightRequest="{Binding ContentHeight}"
+                                    IsVisible="{Binding IsPeopleList}"
                                     SelectionMode="None" />
                     <Label Text="No titles yet"
                            IsVisible="{Binding IsEmpty}"
@@ -81,23 +105,114 @@
         </DataTemplate>
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="*,Auto"
+    <Grid RowDefinitions="Auto,*,Auto"
           BackgroundColor="{StaticResource DarkBackground}">
-        <CollectionView ItemsSource="{Binding MovieListsToDisplay}"
+        <HorizontalStackLayout Grid.Row="0"
+                               Spacing="8"
+                               Padding="16,12,16,10"
+                               HorizontalOptions="Center">
+            <Border StrokeThickness="1"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="14,7">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsMovieAndTvSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsMovieAndTvSelected}" Value="False">
+                        <Setter Property="BackgroundColor" Value="Transparent" />
+                        <Setter Property="Stroke" Value="Gray" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label Text="Movie &amp; TV"
+                       FontSize="13"
+                       TextColor="Gray">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsMovieAndTvSelected}" Value="True">
+                            <Setter Property="TextColor" Value="White" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectMediaFilterCommand}"
+                                          CommandParameter="Movie &amp; TV" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <Border StrokeThickness="1"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="14,7">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsMovieSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsMovieSelected}" Value="False">
+                        <Setter Property="BackgroundColor" Value="Transparent" />
+                        <Setter Property="Stroke" Value="Gray" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label Text="Movie"
+                       FontSize="13"
+                       TextColor="Gray">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsMovieSelected}" Value="True">
+                            <Setter Property="TextColor" Value="White" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectMediaFilterCommand}"
+                                          CommandParameter="Movie" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <Border StrokeThickness="1"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="14,7">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsTvSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsTvSelected}" Value="False">
+                        <Setter Property="BackgroundColor" Value="Transparent" />
+                        <Setter Property="Stroke" Value="Gray" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label Text="TV"
+                       FontSize="13"
+                       TextColor="Gray">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsTvSelected}" Value="True">
+                            <Setter Property="TextColor" Value="White" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectMediaFilterCommand}"
+                                          CommandParameter="TV" />
+                </Border.GestureRecognizers>
+            </Border>
+        </HorizontalStackLayout>
+
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding MovieListsToDisplay}"
                         ItemTemplate="{StaticResource CustomMediaListRow}"
                         IsVisible="{Binding HasLists}"
-                        SelectionMode="None" />
+                        SelectionMode="None">
+            <CollectionView.Footer>
+                <Label Text="{Binding EmptyMessage}"
+                       IsVisible="{Binding ShowEmptyMessage}"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       Margin="32,20"
+                       TextColor="#999999"
+                       FontSize="15" />
+            </CollectionView.Footer>
+        </CollectionView>
 
-        <Label Text="{Binding EmptyMessage}"
-               IsVisible="{Binding ShowEmptyMessage}"
-               HorizontalOptions="Center"
-               VerticalOptions="Center"
-               HorizontalTextAlignment="Center"
-               Margin="32"
-               TextColor="#999999"
-               FontSize="15" />
-
-        <custom:AdmobControl Grid.Row="1" />
+        <custom:AdmobControl Grid.Row="2" />
 
         <Border Background="White"
                 HeightRequest="40"

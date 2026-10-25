@@ -73,8 +73,6 @@ public class TmdbService
     private TaskCompletionSource _phase1Tcs = new();
     private readonly ConcurrentDictionary<string, List<WatchableVisualMedia>> _completedHomeFeedSections = new();
 
-    public event Action<string, List<WatchableVisualMedia>>? HomeFeedSectionLoaded;
-
     public IReadOnlyDictionary<string, List<WatchableVisualMedia>> GetCompletedHomeFeedSections() =>
         new Dictionary<string, List<WatchableVisualMedia>>(_completedHomeFeedSections);
 
@@ -213,7 +211,6 @@ public class TmdbService
         var items = await sectionTask.ConfigureAwait(false);
         assign(items);
         _completedHomeFeedSections[title] = items;
-        HomeFeedSectionLoaded?.Invoke(title, items);
     }
 
     // -------------------------------------------------------------------------

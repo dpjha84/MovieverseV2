@@ -59,7 +59,7 @@
                                 <Image HeightRequest="25" Source="{StaticResource IconPlay}" />
                             </Border>
                         </Grid>
-                        <Label Margin="0,10,0,20" Text="{Binding ExtraInfo}" MaxLines="2" MaximumWidthRequest="400" LineBreakMode="TailTruncation" Style="{StaticResource MediumLabel}" />
+                        <Label Margin="0,10,0,20" Text="{Binding ExtraInfo}" MaximumWidthRequest="400" LineBreakMode="WordWrap" Style="{StaticResource MediumLabel}" />
                     </VerticalStackLayout>
                 </DataTemplate>
             </CollectionView.ItemTemplate>

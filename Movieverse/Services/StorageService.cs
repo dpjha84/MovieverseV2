@@ -27,6 +27,7 @@ public class StorageService
 
     private readonly IAuthService _firebaseService;
     private readonly ILocalCache _localCache;
+    private readonly IWeeklyRecapService _weeklyRecapService;
     private static bool _isInitialized;
     private static readonly SemaphoreSlim _initLock = new(1, 1);
 
@@ -42,10 +43,14 @@ public class StorageService
 
     public const string FavoritePeople = "favorite-people";
 
-    public StorageService(IAuthService firebaseService, ILocalCache localCache)
+    public StorageService(
+        IAuthService firebaseService,
+        ILocalCache localCache,
+        IWeeklyRecapService weeklyRecapService = null)
     {
         _firebaseService = firebaseService;
         _localCache = localCache;
+        _weeklyRecapService = weeklyRecapService;
     }
 
     public bool CanWrite => _firebaseService.CanWrite;
@@ -167,6 +172,7 @@ public class StorageService
         EnsureWriteAccess();
         await _firebaseService.AddToCollection(collection, media);
         _isInitialized = false;
+        _weeklyRecapService?.RecordListUpdate("Added", media, GetCollectionLabel(collection));
     }
 
     public async Task RemoveFromStorage(string collection, WatchableVisualMedia media)
@@ -174,6 +180,7 @@ public class StorageService
         EnsureWriteAccess();
         await _firebaseService.RemoveFromCollection(collection, media.Id);
         _isInitialized = false;
+        _weeklyRecapService?.RecordListUpdate("Removed", media, GetCollectionLabel(collection));
     }
 
     public Task<List<CustomMediaList>> GetCustomMediaLists()
@@ -188,7 +195,7 @@ public class StorageService
         return _firebaseService.GetDocuments($"custom-list-{listId}");
     }
 
-    public async Task<CustomMediaList> CreateCustomMediaList(string name)
+    public async Task<CustomMediaList> CreateCustomMediaList(string name, string description = null)
     {
         EnsureWriteAccess();
         var normalizedName = name.Trim();
@@ -196,7 +203,8 @@ public class StorageService
         if (lists.Any(list => string.Equals(list.Name, normalizedName, StringComparison.CurrentCultureIgnoreCase)))
             throw new InvalidOperationException("A list with that name already exists.");
 
-        return await _firebaseService.CreateCustomMediaList(normalizedName);
+        var normalizedDescription = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        return await _firebaseService.CreateCustomMediaList(normalizedName, normalizedDescription);
     }
 
     public async Task<bool> IsInCustomMediaList(string listId, int mediaId)
@@ -209,14 +217,31 @@ public class StorageService
     public Task AddToCustomMediaList(string listId, WatchableVisualMedia media)
     {
         EnsureWriteAccess();
-        return _firebaseService.AddToCustomMediaList(listId, media);
+        return AddToCustomMediaListAsync(listId, media);
     }
 
-    public Task RemoveFromCustomMediaList(string listId, int mediaId)
+    private async Task AddToCustomMediaListAsync(string listId, WatchableVisualMedia media)
+    {
+        await _firebaseService.AddToCustomMediaList(listId, media);
+        _weeklyRecapService?.RecordListUpdate("Added", media, "Custom list");
+    }
+
+    public async Task RemoveFromCustomMediaList(string listId, int mediaId)
     {
         EnsureWriteAccess();
-        return _firebaseService.RemoveFromCustomMediaList(listId, mediaId);
+        var media = (await GetCustomMediaListItems(listId)).FirstOrDefault(item => item.Id == mediaId);
+        await _firebaseService.RemoveFromCustomMediaList(listId, mediaId);
+        if (media != null)
+            _weeklyRecapService?.RecordListUpdate("Removed", media, "Custom list");
     }
+
+    private static string GetCollectionLabel(string collection) => collection switch
+    {
+        WatchlistMovie or WatchlistSeries or WatchlistSeason or WatchlistEpisode => "Watchlist",
+        HistoryMovie or HistorySeries or HistorySeason or HistoryEpisode => "History",
+        FavoritePeople => "Favorites",
+        _ => "Your lists"
+    };
 
     private void EnsureWriteAccess()
     {
@@ -231,6 +256,7 @@ public class StorageService
         {
             MediaType.Movie => _movieWatchList,
             MediaType.Tv => _tvShowWatchList,
+            MediaType.Season => _seasonWatchList,
             MediaType.Episode => _episodeWatchList,
             _ => new List<WatchableVisualMedia>()
         };
@@ -242,6 +268,7 @@ public class StorageService
         {
             MediaType.Movie => _movieHistory,
             MediaType.Tv => _tvShowHistory,
+            MediaType.Season => _seasonHistory,
             MediaType.Episode => _episodeHistory,
             _ => Array.Empty<WatchableVisualMedia>()
         };

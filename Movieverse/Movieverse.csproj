@@ -57,6 +57,7 @@
 
 	<ItemGroup Condition="$(TargetFramework.Contains('-android'))">
 		<PackageReference Include="Plugin.AdMob" Version="3.0.2" />
+		<PackageReference Include="Plugin.Firebase.Analytics" Version="4.0.0" />
 
 		<PackageReference Include="Xamarin.GooglePlayServices.Measurement.Base" Version="123.0.0.2" />
 		<PackageReference Include="Xamarin.GooglePlayServices.Measurement" Version="123.0.0.1" />
@@ -142,6 +143,7 @@
 		</PackageReference>
 		<PackageReference Include="Sentry.Maui" Version="5.0.1" />
 		<PackageReference Include="CardsView.Maui" Version="1.1.0" />
+		<PackageReference Include="Plugin.LocalNotification" Version="14.1.2" />
 	</ItemGroup>
 
 	<ItemGroup>

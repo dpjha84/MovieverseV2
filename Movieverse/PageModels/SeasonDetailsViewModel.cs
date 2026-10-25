@@ -21,7 +21,10 @@ public partial class SeasonDetailsPageModel : DetailViewModel
     [ObservableProperty] private string _image;
 
     public SeasonDetailsPageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService) : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService)
+        StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService,
+        IReleaseReminderService releaseReminderService, ReleaseReminderAnalytics releaseReminderAnalytics)
+        : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService,
+            releaseReminderService, releaseReminderAnalytics)
     {
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
@@ -71,13 +74,14 @@ public partial class SeasonDetailsPageModel : DetailViewModel
 
         ResetLists();
         var mediaLists = new List<MediaList>();
-        mediaLists.Add(new MediaList
-        {
-            Title = "Cast",
-            Container = Casts,
-            Page = nameof(Casts),
-            Items = Media.Credits.Cast.ToMediaList().ToList()
-        });
+        if (Media.Credits?.Cast?.Count > 0)
+            mediaLists.Add(new MediaList
+            {
+                Title = "Cast",
+                Container = Casts,
+                Page = nameof(Casts),
+                Items = Media.Credits.Cast.ToMediaList().ToList()
+            });
         //mediaLists.Add(new MediaList
         //{
         //    Title = "Videos",
@@ -85,13 +89,14 @@ public partial class SeasonDetailsPageModel : DetailViewModel
         //    Page = nameof(Videos),
         //    Items = Transformer.Instance.ToMediaList(Media.Videos.Results)
         //}); //new() { Title = "Seasons", Page = "Seasons", SyncFetch = true, SyncItems = Media.Seasons},
-        mediaLists.Add(new MediaList
-        {
-            Title = "Episodes",
-            Container = Episodes,
-            Page = nameof(Episodes),
-            Items = Media.Episodes.ToMediaList(PageParams.SeriesId, PageParams.SeriesName, Media).ToList()
-        });
+        if (Media.Episodes?.Count > 0)
+            mediaLists.Add(new MediaList
+            {
+                Title = "Episodes",
+                Container = Episodes,
+                Page = nameof(Episodes),
+                Items = Media.Episodes.ToMediaList(PageParams.SeriesId, PageParams.SeriesName, Media).ToList()
+            });
         MovieListsToDisplay.AddRange(mediaLists);
         foreach (var list in mediaLists.Where(l => l.Items != null))
             list.Container.AddRange(list.Items);

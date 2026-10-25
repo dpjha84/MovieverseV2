@@ -14,9 +14,16 @@ namespace Movieverse.PageModels;
 public abstract partial class DetailViewModel : BasePageModel
 {
     private readonly IInAppReviewService _reviewService;
+    private readonly IReleaseReminderService _releaseReminderService;
+    private readonly ReleaseReminderAnalytics _releaseReminderAnalytics;
+    private DateTime? _reminderReleaseDate;
 
     [ObservableProperty] string _historyIconSource = "history";
     [ObservableProperty] string _watchlistIconSource = "bookmark";
+    [ObservableProperty] private bool _hasReleaseReminderOption;
+    [ObservableProperty] private bool _isReleaseReminderSet;
+    [ObservableProperty] private string _releaseReminderGlyph = "\uf115";
+    [ObservableProperty] private string _releaseReminderActionText = "Remind me";
     [ObservableProperty] private string _releaseDate;
     [ObservableProperty] private string _releaseYear;
     [ObservableProperty] private string _backdrop;
@@ -25,13 +32,101 @@ public abstract partial class DetailViewModel : BasePageModel
     //[ObservableProperty] private int _watchProvidersCount;
     //protected ObservableRangeCollection<WatchProvider> WatchProviders { get; } = new();
 
-    protected DetailViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient, StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService)
+    protected DetailViewModel(
+        TmdbService tmdbService,
+        IConnectivity connectivity,
+        OClient oClient,
+        StorageService storageService,
+        IInAppReviewService reviewService,
+        ISettingsService settingsService,
+        IReleaseReminderService releaseReminderService,
+        ReleaseReminderAnalytics releaseReminderAnalytics)
         : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
         _reviewService = reviewService;
+        _releaseReminderService = releaseReminderService;
+        _releaseReminderAnalytics = releaseReminderAnalytics;
     }
 
     protected abstract WatchableVisualMedia CreateWatchableMedia();
+
+    protected async Task LoadReleaseReminderStatusAsync(DateTime? releaseDate, MediaType mediaType)
+    {
+        _reminderReleaseDate = releaseDate?.Date;
+        HasReleaseReminderOption =
+            releaseDate.HasValue &&
+            releaseDate.Value.Date >= DateTime.Today &&
+            mediaType is MediaType.Movie or MediaType.Tv;
+
+        IsReleaseReminderSet = HasReleaseReminderOption &&
+            await _releaseReminderService.IsScheduledAsync(CreateWatchableMedia().Id, mediaType);
+        UpdateReleaseReminderVisuals();
+    }
+
+    partial void OnIsReleaseReminderSetChanged(bool value) => UpdateReleaseReminderVisuals();
+
+    private void UpdateReleaseReminderVisuals()
+    {
+        ReleaseReminderGlyph = IsReleaseReminderSet ? "\uf11b" : "\uf115";
+        ReleaseReminderActionText = IsReleaseReminderSet ? "Set" : "Remind me";
+    }
+
+    [RelayCommand]
+    private async Task ToggleReleaseReminder()
+    {
+        if (!HasReleaseReminderOption || !_reminderReleaseDate.HasValue)
+            return;
+
+        var media = CreateWatchableMedia();
+        try
+        {
+            if (IsReleaseReminderSet)
+            {
+                await _releaseReminderService.RemoveAsync(media.Id, media.MediaType);
+                IsReleaseReminderSet = false;
+                _releaseReminderAnalytics.TrackOptOut(media.MediaType);
+                await Toast.Make($"Release reminder removed for {media.Name}.").Show();
+                return;
+            }
+
+            var shouldEnable = await Shell.Current.DisplayAlertAsync(
+                "Get a release reminder?",
+                $"We’ll notify you at 9:00 AM local time on the release date for {media.Name}.",
+                "Continue",
+                "Not now");
+            if (!shouldEnable)
+                return;
+
+            if (!await _releaseReminderService.RequestNotificationPermissionAsync())
+            {
+                await Shell.Current.DisplayAlertAsync(
+                    "Notifications are off",
+                    "Enable notifications for Movieverse in your device settings to receive release reminders.",
+                    "OK");
+                return;
+            }
+
+            await _releaseReminderService.AddAsync(new ReleaseReminder(
+                media.Id,
+                media.MediaType,
+                media.Name,
+                _reminderReleaseDate.Value,
+                media.Image,
+                media.Backdrop));
+
+            IsReleaseReminderSet = true;
+            _releaseReminderAnalytics.TrackOptIn(media.MediaType);
+            await Toast.Make($"Reminder set for {media.Name}.").Show();
+        }
+        catch (Exception ex)
+        {
+            SentryHelper.Send(() => SentrySdk.CaptureException(ex));
+            await Shell.Current.DisplayAlertAsync(
+                "Reminder unavailable",
+                "Could not update this release reminder. Please try again.",
+                "OK");
+        }
+    }
 
     protected string GetWatchlistCollection(MediaType mediaType) => mediaType switch
     {
@@ -164,7 +259,17 @@ public abstract partial class DetailViewModel : BasePageModel
                 if (string.IsNullOrWhiteSpace(name))
                     return;
 
-                var createdList = await _storageService.CreateCustomMediaList(name);
+                var description = await Shell.Current.DisplayPromptAsync(
+                    "Describe your list",
+                    "Add a short description (optional)",
+                    "Create",
+                    "Cancel",
+                    "e.g. Movies for a rainy day",
+                    maxLength: 120);
+                if (description == null)
+                    return;
+
+                var createdList = await _storageService.CreateCustomMediaList(name, description);
                 await _storageService.AddToCustomMediaList(createdList.Id, media);
                 await Toast.Make($"Created “{createdList.Name}” and added {media.Name}").Show();
                 _settingsService.LastDataChangedTime = DateTime.Now;

@@ -21,7 +21,10 @@ public partial class SeriesDetailsViewModel : DetailViewModel
     //[ObservableProperty] private string _imdbRating;
 
     public SeriesDetailsViewModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService) : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService)
+        StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService,
+        IReleaseReminderService releaseReminderService, ReleaseReminderAnalytics releaseReminderAnalytics)
+        : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService,
+            releaseReminderService, releaseReminderAnalytics)
     {
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
@@ -68,7 +71,8 @@ public partial class SeriesDetailsViewModel : DetailViewModel
             ? Media.FirstAirDate.Value.Year.ToString() : "";
         ReleaseDate = Media.FirstAirDate.HasValue
             ? Media.FirstAirDate.Value.ToString("dd-MMM-yyyy") : "";
-        GenreText = string.Join(", ", Media.Genres.Select(x => x.Name).Take(2));
+        await LoadReleaseReminderStatusAsync(Media.FirstAirDate, MediaType.Tv);
+        GenreText = string.Join(", ", Media.Genres?.Select(x => x.Name).Take(2) ?? Enumerable.Empty<string>());
 
         ResetLists();
 
@@ -77,14 +81,15 @@ public partial class SeriesDetailsViewModel : DetailViewModel
         {
             var lists = new List<MediaList>();
 
-            lists.Add(new MediaList
-            {
-                Title = "Genres",
-                Container = GenreItems,
-                Items = Media.Genres
-                    .Select(x => new WatchableVisualMedia { Id = x.Id, Name = x.Name })
-                    .ToList()
-            });
+            if (Media.Genres?.Count > 0)
+                lists.Add(new MediaList
+                {
+                    Title = "Genres",
+                    Container = GenreItems,
+                    Items = Media.Genres
+                        .Select(x => new WatchableVisualMedia { Id = x.Id, Name = x.Name })
+                        .ToList()
+                });
 
             if (Media.Credits?.Cast?.Count > 0)
                 lists.Add(new MediaList
@@ -122,7 +127,7 @@ public partial class SeriesDetailsViewModel : DetailViewModel
                     Items = Media.Recommendations.Results.ToMediaList()
                 });
 
-            if (Media.Similar.Results?.Count > 0)
+            if (Media.Similar?.Results?.Count > 0)
                 lists.Add(new MediaList
                 {
                     Title = "Similar",

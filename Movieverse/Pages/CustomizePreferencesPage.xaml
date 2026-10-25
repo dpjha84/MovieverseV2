@@ -3,7 +3,6 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewModels="clr-namespace:Movieverse.PageModels"
-             xmlns:models="clr-namespace:Movieverse.Models"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="Movieverse.Pages.CustomizePreferencesPage"
              Shell.NavBarIsVisible="False"
@@ -16,34 +15,65 @@
                                         Command="{Binding RefreshCommand}" />
     </ContentPage.Behaviors>
 
-        <Grid>
-    <VerticalStackLayout
-          Margin="10,0,10,10">
-            <Label Margin="10,50,0,0"
-               VerticalTextAlignment="Start"
-               Style="{StaticResource BoldLargeLabel}"
-               Text="Customize Preferences" />
-        <CollectionView ItemsSource="{Binding Settings}">
-            <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="viewModels:SettingsItem">
-                        <Border Background="Transparent" Margin="0,10">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer
-                Command="{Binding x:DataType='viewModels:SettingsPageModel', Source={RelativeSource AncestorType={x:Type viewModels:SettingsPageModel}}, Path=ItemSelectedCommand}"
-                CommandParameter="{Binding .}" />
-                            </Border.GestureRecognizers>
-                            <VerticalStackLayout Margin="0">
-                                <Label Text="{Binding Name}" Style="{StaticResource MediumLabel}"
-                   TextColor="{StaticResource LabelTextDark}" />
-                                <Label Text="{Binding Value}" Style="{StaticResource SmallLabel}" TextColor="Gray" />
-                            </VerticalStackLayout>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-    </CollectionView>
-    </VerticalStackLayout>
-        <Button Style="{StaticResource AppButton}" Margin="20" Text="Continue" Clicked="Button_OnClicked"
-            VerticalOptions="End"></Button>
-    
-        </Grid>
+    <Grid RowDefinitions="*,Auto" BackgroundColor="{StaticResource DarkBackground}">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Margin="20,0,20,20" Spacing="5">
+                <Label Margin="0,28,0,4"
+                       Style="{StaticResource BoldLargeLabel}"
+                       Text="Customize Preferences" />
+
+                <VerticalStackLayout Spacing="10"
+                                     BindableLayout.ItemsSource="{Binding Settings}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="viewModels:SettingsItem">
+                            <Border Margin="5" Background="{StaticResource DarkSecondaryBackground}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+        Command="{Binding x:DataType='viewModels:SettingsPageModel', Source={RelativeSource AncestorType={x:Type viewModels:SettingsPageModel}}, Path=ItemSelectedCommand}"
+        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding Name}" Style="{StaticResource MediumLabel}"
+           TextColor="{StaticResource LabelTextDark}" />
+                                    <Label IsVisible="{Binding Value, Converter={StaticResource StringNullOrEmptyBoolConverter}}" Text="{Binding Value}" Style="{StaticResource SmallLabel}" TextColor="{StaticResource LightOnDarkBackground}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!--<Border BackgroundColor="#202126"
+                        Stroke="#35363C"
+                        StrokeThickness="1"
+                        Padding="14"
+                        StrokeShape="RoundRectangle 18">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Your favorites"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource LabelTextDark}" />
+                            <Label Text="Choose movies, shows, and people you love"
+                                   FontSize="12"
+                                   TextColor="Gray" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1"
+                                Text="Select"
+                                Padding="16,0"
+                                HeightRequest="40"
+                                CornerRadius="12"
+                                BackgroundColor="#245C3A"
+                                TextColor="White"
+                                Clicked="OpenFavorites_OnClicked" />
+                    </Grid>
+                </Border>-->
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button Grid.Row="1"
+                Style="{StaticResource AppButton}"
+                Margin="20,8,20,20"
+                Text="Continue"
+                Clicked="Button_OnClicked" />
+    </Grid>
 </ContentPage>

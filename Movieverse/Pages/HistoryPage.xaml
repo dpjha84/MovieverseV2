@@ -54,8 +54,7 @@ Padding="0,8,0,40">
        FontAttributes="Bold"
        TextColor="{StaticResource LabelTextDark}"
        Margin="20,0,20,16"
-       LineBreakMode="TailTruncation"
-       MaxLines="1" />
+       LineBreakMode="WordWrap" />
 
                 <!-- Divider -->
                 <BoxView HeightRequest="1"

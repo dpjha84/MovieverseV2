@@ -8,6 +8,8 @@ using Microsoft.Maui.LifecycleEvents;
 using Movieverse.Caching;
 using Microsoft.Maui.Handlers;
 using DevExpress.Maui;
+using Plugin.LocalNotification;
+using Plugin.LocalNotification.Core.Models.AndroidOption;
 
 
 #if ANDROID
@@ -43,7 +45,7 @@ namespace Movieverse
                         var settings = new CrossFirebaseSettings(
                             isAuthEnabled: true,
                             isFirestoreEnabled: true,
-                            isAnalyticsEnabled: false,
+                            isAnalyticsEnabled: true,
                             isCrashlyticsEnabled: false,
                             googleRequestIdToken: googleId);
 
@@ -65,6 +67,15 @@ namespace Movieverse
                     // Test ID: "ca-app-pub-3940256099942544/1033173712"
 #endif
                 .UseMauiCommunityToolkit()
+                .UseLocalNotification(config =>
+                {
+                    config.AddAndroid(android => android.AddChannel(new AndroidNotificationChannelRequest
+                    {
+                        Id = "release-reminders",
+                        Name = "Release reminders",
+                        Description = "Alerts for upcoming movie and TV releases"
+                    }));
+                })
                 .UseCardsView()
                 //.ConfigureMopups()
                 .UseSentry(options =>
@@ -143,6 +154,9 @@ namespace Movieverse
             //builder.Services.AddSingleton(MopupService.Instance);
             builder.Services.AddSingleton<OClient>();
             builder.Services.AddSingleton<StorageService>();
+            builder.Services.AddSingleton<IReleaseReminderService, ReleaseReminderService>();
+            builder.Services.AddSingleton<ReleaseReminderAnalytics>();
+            builder.Services.AddSingleton<IWeeklyRecapService, WeeklyRecapService>();
             builder.Services.AddSingleton<ILocalCache, MauiLocalCache>();
             builder.Services.AddSingleton<ISettingsService, SettingsService>();
             builder.Services.AddSingleton<CacheRepo>();
@@ -172,6 +186,8 @@ namespace Movieverse
             //builder.Services.AddTransient<TmdbDateFixHandler>();
             builder.Services.AddSingleton<TmdbService>();
             builder.Services.AddSingleton<EnrichmentService>();            
+            builder.Services.AddSingleton<PersonalizedPicksService>();
+            builder.Services.AddSingleton<PersonalizedPicksAnalytics>();
             builder.Services.AddTransient<TmdbRetryHandler>();
 
             // Pages + ViewModels
@@ -198,6 +214,7 @@ namespace Movieverse
             builder.Services.AddSingletonWithShellRoute<WelcomePage, IntroScreenViewModel>(nameof(WelcomePage));
             builder.Services.AddTransientWithShellRoute<DisclaimerPage, MoviesViewModel>(nameof(DisclaimerPage));
             builder.Services.AddTransientWithShellRoute<CustomizePreferencesPage, PreferencesViewModel>(nameof(CustomizePreferencesPage));
+            builder.Services.AddTransientWithShellRoute<FavoritesPage, FavoritesPageModel>(nameof(FavoritesPage));
 
             // App services
             builder.Services.AddSingleton<INavigationService, MauiNavigationService>();

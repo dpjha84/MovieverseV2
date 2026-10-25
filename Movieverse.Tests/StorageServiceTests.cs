@@ -16,7 +16,7 @@ public class StorageServiceTests
     {
         _mockAuth = new Mock<IAuthService>();
         _mockCache = new Mock<ILocalCache>();
-        _service = new StorageService(_mockAuth.Object, _mockCache.Object);
+        _service = new StorageService(_mockAuth.Object, _mockCache.Object, Mock.Of<IWeeklyRecapService>());
     }
 
     [Fact]
@@ -64,7 +64,22 @@ public class StorageServiceTests
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             () => _service.CreateCustomMediaList("Weekend picks"));
 
-        _mockAuth.Verify(a => a.CreateCustomMediaList(It.IsAny<string>()), Times.Never);
+        _mockAuth.Verify(a => a.CreateCustomMediaList(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task CreateCustomMediaList_WhenGoogleAuthenticated_TrimsNameAndDescription()
+    {
+        _mockAuth.Setup(a => a.CanWrite).Returns(true);
+        _mockAuth.Setup(a => a.GetCustomMediaLists()).ReturnsAsync(new List<CustomMediaList>());
+        _mockAuth.Setup(a => a.CreateCustomMediaList("Weekend picks", "For rainy days"))
+            .ReturnsAsync(new CustomMediaList { Name = "Weekend picks", Description = "For rainy days" });
+
+        var result = await _service.CreateCustomMediaList(" Weekend picks ", " For rainy days ");
+
+        Assert.Equal("Weekend picks", result.Name);
+        Assert.Equal("For rainy days", result.Description);
+        _mockAuth.Verify(a => a.CreateCustomMediaList("Weekend picks", "For rainy days"), Times.Once);
     }
 
     [Fact]

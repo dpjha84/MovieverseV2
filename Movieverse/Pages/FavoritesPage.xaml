@@ -1,0 +1,435 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:Movieverse.PageModels"
+             xmlns:models="clr-namespace:Movieverse.Models"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="Movieverse.Pages.FavoritesPage"
+             x:DataType="viewModels:FavoritesPageModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             Title="Your favorites">
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing"
+                                        Command="{Binding RefreshCommand}" />
+    </ContentPage.Behaviors>
+    <!--<Grid RowDefinitions="*,Auto" BackgroundColor="{StaticResource DarkBackground}">
+            <ScrollView Grid.Row="0">-->
+                <VerticalStackLayout Margin="10,0,20,16" Spacing="12">
+                    <Label Margin="0,28,0,0"
+                           Style="{StaticResource BoldLargeLabel}"
+                           Text="Choose what you have watched already" />
+                    <Label Text="{Binding SelectionGuidance}"
+                           FontSize="13"
+                           TextColor="Gray" />
+                    <Label Text="{Binding FavoritePicksSummary}"
+                           FontSize="12"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource PrimaryDark}" />
+                    <ActivityIndicator IsRunning="{Binding IsLoadingSuggestions}"
+                                       IsVisible="{Binding IsLoadingSuggestions}"
+                                       Color="{StaticResource PrimaryDark}" />
+
+                    <Label Text="Top-rated movies"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource LabelTextDark}"
+                           IsVisible="{Binding HasTopMoviePicks}" />
+                    <CollectionView ItemsSource="{Binding TopMoviePicks}"
+                                    HeightRequest="400"
+                                    SelectionMode="None"
+                                    IsVisible="{Binding HasTopMoviePicks}">
+                        <CollectionView.ItemsLayout>
+                            <GridItemsLayout Orientation="Vertical"
+                                             Span="3"
+                                             HorizontalItemSpacing="10"
+                                             VerticalItemSpacing="10" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="viewModels:FavoriteSearchResult">
+                                <Border Padding="4"
+                                        Stroke="#35363C"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 12"
+                                        Background="#202126">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="Background" Value="#12313A" />
+                                            <Setter Property="Stroke" Value="{StaticResource PrimaryDark}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding x:DataType='viewModels:FavoritesPageModel', Source={RelativeSource AncestorType={x:Type viewModels:FavoritesPageModel}}, Path=ToggleFavoritePickCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid RowDefinitions="112,Auto">
+                                        <Image Source="{Binding Media.Image}"
+                                               HeightRequest="112"
+                                               Aspect="AspectFill" />
+                                        <Border HeightRequest="24"
+                                                WidthRequest="24"
+                                                Margin="0,5,5,0"
+                                                Padding="0"
+                                                HorizontalOptions="End"
+                                                VerticalOptions="Start"
+                                                Stroke="{StaticResource PrimaryDark}"
+                                                StrokeThickness="1"
+                                                Background="{StaticResource OffBlack}"
+                                                StrokeShape="RoundRectangle 12">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDark}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Label Text=""
+                                                   FontSize="14"
+                                                   TextColor="{StaticResource PrimaryDarkText}"
+                                                   HorizontalTextAlignment="Center"
+                                                   VerticalTextAlignment="Center">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Text" Value="✓" />
+                                                        <Setter Property="TextColor" Value="{StaticResource PrimaryDark}"/>
+                                                </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Border>
+                                        <Label Grid.Row="1"
+                                               Text="{Binding Media.Name}"
+                                               Margin="2,4,2,2"
+                                               FontSize="11"
+                                               TextColor="{StaticResource LabelTextDark}"
+                                               LineBreakMode="WordWrap" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label Text="Top-rated TV shows" Margin="0,10,0,0"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource LabelTextDark}"
+                           IsVisible="{Binding HasTopTvPicks}" />
+                    <CollectionView ItemsSource="{Binding TopTvPicks}"
+                                    HeightRequest="400"
+                                    SelectionMode="None"
+                                    IsVisible="{Binding HasTopTvPicks}">
+                        <CollectionView.ItemsLayout>
+                            <GridItemsLayout Orientation="Vertical"
+                                             Span="3"
+                                             HorizontalItemSpacing="10"
+                                             VerticalItemSpacing="10" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="viewModels:FavoriteSearchResult">
+                                <Border Padding="4"
+                                        Stroke="#35363C"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 12"
+                                        Background="#202126">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="Background" Value="#12313A" />
+                                            <Setter Property="Stroke" Value="{StaticResource PrimaryDark}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding x:DataType='viewModels:FavoritesPageModel', Source={RelativeSource AncestorType={x:Type viewModels:FavoritesPageModel}}, Path=ToggleFavoritePickCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid RowDefinitions="112,Auto">
+                                        <Image Source="{Binding Media.Image}"
+                                               HeightRequest="112"
+                                               Aspect="AspectFill" />
+                                    <Border HeightRequest="24"
+        WidthRequest="24"
+        Margin="0,5,5,0"
+        Padding="0"
+        HorizontalOptions="End"
+        VerticalOptions="Start"
+        Stroke="{StaticResource PrimaryDark}"
+        StrokeThickness="1"
+        Background="{StaticResource OffBlack}"
+        StrokeShape="RoundRectangle 12">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDark}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text=""
+           FontSize="14"
+           TextColor="{StaticResource PrimaryDarkText}"
+           HorizontalTextAlignment="Center"
+           VerticalTextAlignment="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="Text" Value="✓" />
+                                                    <Setter Property="TextColor" Value="{StaticResource PrimaryDark}"/>
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                    <Label Grid.Row="1"
+                                               Text="{Binding Media.Name}"
+                                               Margin="2,4,2,2"
+                                               FontSize="11"
+                                               TextColor="{StaticResource LabelTextDark}"
+                                               LineBreakMode="WordWrap" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!--<Label Text="Popular people"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource LabelTextDark}"
+                           IsVisible="{Binding HasPopularPeoplePicks}" />
+                    <CollectionView ItemsSource="{Binding PopularPeoplePicks}"
+                                    HeightRequest="400"
+                                    SelectionMode="None"
+                                    IsVisible="{Binding HasPopularPeoplePicks}">
+                        <CollectionView.ItemsLayout>
+                            <GridItemsLayout Orientation="Vertical"
+                                             Span="3"
+                                             HorizontalItemSpacing="8"
+                                             VerticalItemSpacing="8" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="viewModels:FavoriteSearchResult">
+                                <Border Padding="4"
+                                        Stroke="#35363C"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="#202126">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="#12313A" />
+                                            <Setter Property="Stroke" Value="{StaticResource PrimaryDark}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding x:DataType='viewModels:FavoritesPageModel', Source={RelativeSource AncestorType={x:Type viewModels:FavoritesPageModel}}, Path=ToggleFavoritePickCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid RowDefinitions="112,Auto">
+                                        <Image Source="{Binding Media.Image}"
+                                               HeightRequest="112"
+                                               Aspect="AspectFill" />
+                                        <Border HeightRequest="24"
+                                                WidthRequest="24"
+                                                Margin="0,5,5,0"
+                                                Padding="0"
+                                                HorizontalOptions="End"
+                                                VerticalOptions="Start"
+                                                Stroke="{StaticResource PrimaryDark}"
+                                                StrokeThickness="1"
+                                                StrokeShape="RoundRectangle 12">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDark}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Label Text=""
+                                                   FontSize="14"
+                                                   TextColor="Red"
+                                                   HorizontalTextAlignment="Center"
+                                                   VerticalTextAlignment="Center">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Text" Value="✓" />
+                                                    <Setter Property="TextColor" Value="{StaticResource PrimaryDark}" />
+                                                </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Border>
+                                        <Label Grid.Row="1"
+                                               Text="{Binding Media.Name}"
+                                               Margin="2,4,2,2"
+                                               FontSize="11"
+                                               TextColor="{StaticResource LabelTextDark}"
+                                               LineBreakMode="WordWrap" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>-->
+
+                    <!--<Label Text="Search for more"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource LabelTextDark}"
+                           Margin="0,8,0,0" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Border Padding="12,6" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsMovieCategorySelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDark}" />
+                                    <Setter Property="Stroke" Value="{StaticResource PrimaryDark}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsMovieCategorySelected}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                    <Setter Property="Stroke" Value="#55565C" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="Movies" FontSize="12" TextColor="{StaticResource LabelTextDark}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsMovieCategorySelected}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource PrimaryDarkText}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectFavoriteCategoryCommand}" CommandParameter="Movie" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Border Padding="12,6" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsTvCategorySelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDark}" />
+                                    <Setter Property="Stroke" Value="{StaticResource PrimaryDark}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsTvCategorySelected}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                    <Setter Property="Stroke" Value="#55565C" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="TV shows" FontSize="12" TextColor="{StaticResource LabelTextDark}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsTvCategorySelected}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource PrimaryDarkText}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectFavoriteCategoryCommand}" CommandParameter="TV" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Border Padding="12,6" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsActorCategorySelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDark}" />
+                                    <Setter Property="Stroke" Value="{StaticResource PrimaryDark}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsActorCategorySelected}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                    <Setter Property="Stroke" Value="#55565C" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="People" FontSize="12" TextColor="{StaticResource LabelTextDark}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsActorCategorySelected}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource PrimaryDarkText}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectFavoriteCategoryCommand}" CommandParameter="Actor" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </HorizontalStackLayout>-->
+
+                    <!--<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Border Padding="10,0"
+                                BackgroundColor="#17171A"
+                                Stroke="#45464C"
+                                StrokeShape="RoundRectangle 12">
+                            <Entry Text="{Binding FavoriteSearchQuery}"
+                                   Placeholder="Search titles or people"
+                                   PlaceholderColor="#888888"
+                                   TextColor="{StaticResource LabelTextDark}"
+                                   ReturnType="Search"
+                                   ReturnCommand="{Binding SearchFavoritesCommand}" />
+                        </Border>
+                        <Button Grid.Column="1"
+                                Text="Search"
+                                Padding="14,0"
+                                HeightRequest="44"
+                                CornerRadius="12"
+                                BackgroundColor="{StaticResource PrimaryDark}"
+                                TextColor="{StaticResource PrimaryDarkText}"
+                                Command="{Binding SearchFavoritesCommand}" />
+                    </Grid>-->
+                    <!--<Label Text="{Binding FavoriteSearchMessage}"
+                           FontSize="11"
+                           TextColor="Gray" />-->
+                    <!--<CollectionView ItemsSource="{Binding FavoriteCandidates}"
+                                    HeightRequest="330"
+                                    SelectionMode="None"
+                                    IsVisible="{Binding ShowFavoriteSearchResults}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="viewModels:FavoriteSearchResult">
+                                <Border Padding="6"
+                                        Margin="0,2"
+                                        Stroke="#34353A"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="Transparent">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="#12313A" />
+                                            <Setter Property="Stroke" Value="{StaticResource PrimaryDark}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding x:DataType='viewModels:FavoritesPageModel', Source={RelativeSource AncestorType={x:Type viewModels:FavoritesPageModel}}, Path=ToggleFavoritePickCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="42,*,28" ColumnSpacing="10">
+                                        <Image Source="{Binding Media.Image}"
+                                               HeightRequest="54"
+                                               WidthRequest="40"
+                                               Aspect="AspectFill" />
+                                        <Label Grid.Column="1"
+                                               Text="{Binding Media.Name}"
+                                               FontSize="13"
+                                               TextColor="{StaticResource LabelTextDark}"
+                                               VerticalOptions="Center"
+                                               LineBreakMode="WordWrap" />
+                                        <Border Grid.Column="2"
+                                                HeightRequest="24"
+                                                WidthRequest="24"
+                                                Stroke="{StaticResource PrimaryDark}"
+                                                StrokeThickness="1"
+                                                StrokeShape="RoundRectangle 12"
+                                                VerticalOptions="Center"
+                                                HorizontalOptions="Center">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDark}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Label Text=""
+                                                   FontSize="14"
+                                                   TextColor="{StaticResource PrimaryDarkText}"
+                                                   HorizontalTextAlignment="Center"
+                                                   VerticalTextAlignment="Center">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Text" Value="✓" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>-->
+        <Button
+        Style="{StaticResource AppButton}"
+        Margin="20,8,20,20"
+        Text="{Binding CompletionButtonText}"
+        IsEnabled="{Binding CanComplete}"
+        Clicked="Complete_OnClicked" />
+    </VerticalStackLayout>
+            <!--</ScrollView>-->
+            
+    <!--</Grid>-->
+</ContentPage>

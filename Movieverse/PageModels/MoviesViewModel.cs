@@ -7,14 +7,20 @@ using Movieverse.Helpers;
 using Movieverse.Messages;
 using Movieverse.Models;
 using System.Diagnostics;
+using System.Text.Json;
 
 namespace Movieverse.PageModels;
 
 public partial class MoviesViewModel : BasePageModel
 {
     private readonly EnrichmentService _enrichmentService;
+    private readonly PersonalizedPicksService _picksService;
+    private readonly PersonalizedPicksAnalytics _picksAnalytics;
+    private readonly IReleaseReminderService _releaseReminderService;
+    private readonly IWeeklyRecapService _weeklyRecapService;
     private readonly HashSet<string> _renderedHomeSections = new(StringComparer.Ordinal);
     private bool _hasRenderedPhaseOne;
+    private int _homeLoadGeneration;
 
     [ObservableProperty] private bool _isEmpty = false;
     [ObservableProperty] private string _emptyMessage = "";
@@ -29,11 +35,18 @@ public partial class MoviesViewModel : BasePageModel
         OClient oClient,
         StorageService storageService,
         ISettingsService settingsService,
-        EnrichmentService enrichmentService)
+        EnrichmentService enrichmentService,
+        PersonalizedPicksService picksService,
+        PersonalizedPicksAnalytics picksAnalytics,
+        IReleaseReminderService releaseReminderService,
+        IWeeklyRecapService weeklyRecapService)
         : base(tmdbService, connectivity, oClient, storageService, settingsService)
     {
         _enrichmentService = enrichmentService;
-        _tmdbService.HomeFeedSectionLoaded += OnHomeFeedSectionLoaded;
+        _picksService = picksService;
+        _picksAnalytics = picksAnalytics;
+        _releaseReminderService = releaseReminderService;
+        _weeklyRecapService = weeklyRecapService;
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
             { PageType.NowPlayingMoviesPage.ToString(),      NowPlayingMovies     },
@@ -86,6 +99,9 @@ public partial class MoviesViewModel : BasePageModel
     public ObservableRangeCollection<WatchableVisualMedia> Popular { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> TopRated { get; } = new();
     public ObservableRangeCollection<WatchableVisualMedia> DiscoverItems { get; } = new();
+    public ObservableRangeCollection<WatchableVisualMedia> PersonalizedPicks { get; } = new();
+    public ObservableRangeCollection<WatchableVisualMedia> TvEpisodeUpdates { get; } = new();
+    public ObservableRangeCollection<WatchableVisualMedia> WeeklyRecapItems { get; } = new();
 
     // ── Section list state ────────────────────────────────────────────────────
     private List<MediaList> _allMediaLists = new();
@@ -94,6 +110,7 @@ public partial class MoviesViewModel : BasePageModel
     protected override void ResetLists()
     {
         base.ResetLists();
+        _homeLoadGeneration++;
         _hasRenderedPhaseOne = false;
         _renderedHomeSections.Clear();
         TrendingMovies.Clear();
@@ -108,6 +125,9 @@ public partial class MoviesViewModel : BasePageModel
         Popular.Clear();
         TopRated.Clear();
         DiscoverItems.Clear();
+        PersonalizedPicks.Clear();
+        TvEpisodeUpdates.Clear();
+        WeeklyRecapItems.Clear();
     }
 
     // ── LoadData ──────────────────────────────────────────────────────────────
@@ -117,6 +137,7 @@ public partial class MoviesViewModel : BasePageModel
         var lang = _settingsService.Language;
 
         ResetLists();
+        var loadGeneration = _homeLoadGeneration;
         IsEmpty = false;
 
         _allMediaLists = new List<MediaList>
@@ -148,15 +169,8 @@ public partial class MoviesViewModel : BasePageModel
 
         await MainThread.InvokeOnMainThreadAsync(() =>
         {
-            AddHomeFeedSection("Trending movies", _tmdbService.TrendingMovies.Take(10).ToList());
-            AddHomeFeedSection("Now playing movies", _tmdbService.NowPlayingMovies.Take(10).ToList());
+            AddInitialHomeFeedSections();
         });
-
-        foreach (var section in _tmdbService.GetCompletedHomeFeedSections())
-        {
-            await MainThread.InvokeOnMainThreadAsync(() =>
-                AddHomeFeedSection(section.Key, section.Value));
-        }
 
         // ── Wait for TMDB data; storage can finish while sections render ────
         await initTask;
@@ -183,6 +197,10 @@ public partial class MoviesViewModel : BasePageModel
                 NowPlayingMovies.AddRange(_tmdbService.NowPlayingMovies);
         });
 
+        var completedHomeSections = _tmdbService.GetCompletedHomeFeedSections();
+        await MainThread.InvokeOnMainThreadAsync(() =>
+            AddCompletedHomeFeedSections(completedHomeSections));
+
         // ── Stamp enrichment + watchlist state on Phase 1 items ──────────────
         // StampFromCacheAsync reads persisted provider data from disk cache —
         // on second launch this makes provider badges appear instantly with no API calls.
@@ -199,6 +217,10 @@ public partial class MoviesViewModel : BasePageModel
         _enrichmentService.StampWatchlistState(NowPlayingMovies, MediaType.Movie);
         _enrichmentService.StampWatchlistState(_tmdbService.PopularMovies, MediaType.Movie);
         _enrichmentService.StampWatchlistState(_tmdbService.TopRatedMovies, MediaType.Movie);
+
+        await LoadPersonalizedPicksAsync();
+        _ = LoadTvEpisodeUpdatesAsync(loadGeneration);
+        _ = LoadWeeklyRecapAsync(loadGeneration);
 
         const int itemsToPrefetch = 10;
         _ = Task.Run(async () =>
@@ -220,41 +242,440 @@ public partial class MoviesViewModel : BasePageModel
         });
     }
 
-    private void OnHomeFeedSectionLoaded(string title, List<WatchableVisualMedia> items)
+    private async Task LoadWeeklyRecapAsync(int loadGeneration)
     {
-        MainThread.BeginInvokeOnMainThread(() => AddHomeFeedSection(title, items));
+        var now = DateTime.Now;
+        var reminders = await _releaseReminderService.GetRemindersAsync();
+        var upcomingReleases = reminders
+            .Where(reminder => reminder.ReleaseDate.Date >= now.Date &&
+                               reminder.ReleaseDate.Date <= now.Date.AddDays(7))
+            .OrderBy(reminder => reminder.ReleaseDate)
+            .Select(reminder => new WatchableVisualMedia
+            {
+                Id = reminder.MediaId,
+                Name = reminder.Title,
+                MediaType = reminder.MediaType,
+                Image = reminder.Image,
+                Backdrop = reminder.Backdrop,
+                ExtraInfo = $"Releases {reminder.ReleaseDate:ddd, MMM d}"
+            })
+            .ToList();
+        var listUpdates = _weeklyRecapService.GetRecentListUpdates(now)
+            .Select(activity => new WatchableVisualMedia
+            {
+                Id = activity.MediaId,
+                Name = activity.Title,
+                MediaType = activity.MediaType,
+                Image = activity.Image,
+                ExtraInfo = $"{activity.Action} · {activity.Collection}"
+            })
+            .ToList();
+        var recapItems = upcomingReleases
+            .Concat(listUpdates)
+            .DistinctBy(item => $"{item.MediaType}:{item.Id}")
+            .Take(10)
+            .ToList();
+
+        if (recapItems.Count == 0 || loadGeneration != _homeLoadGeneration)
+            return;
+
+        await MainThread.InvokeOnMainThreadAsync(() =>
+        {
+            if (loadGeneration != _homeLoadGeneration)
+                return;
+
+            WeeklyRecapItems.AddRange(recapItems);
+            var section = new MediaList
+            {
+                Title = "Your week",
+                ExtraInfo1 = $"{upcomingReleases.Count} releases",
+                ExtraInfo2 = $"{listUpdates.Count} list updates",
+                Container = WeeklyRecapItems,
+                Items = recapItems
+            };
+            var episodeIndex = MovieListsToDisplay.IndexOf(
+                MovieListsToDisplay.FirstOrDefault(item => item.Title == "New from your TV watchlist"));
+            var picksIndex = MovieListsToDisplay.IndexOf(
+                MovieListsToDisplay.FirstOrDefault(item => item.Title == "What should I watch?"));
+            var insertIndex = episodeIndex >= 0
+                ? episodeIndex + 1
+                : picksIndex >= 0
+                    ? picksIndex + 1
+                    : 0;
+            MovieListsToDisplay.Insert(insertIndex, section);
+        });
     }
 
-    private void AddHomeFeedSection(string title, List<WatchableVisualMedia> items)
+    private async Task LoadTvEpisodeUpdatesAsync(int loadGeneration)
+    {
+        var shows = _storageService.GetWatchlist(MediaType.Tv).ToList();
+        if (shows.Count == 0)
+            return;
+
+        using var concurrencyLimit = new SemaphoreSlim(4);
+        var updateTasks = shows.Select(async show =>
+        {
+            await concurrencyLimit.WaitAsync();
+            try
+            {
+                var details = await _tmdbService.GetTvShow(show.Id);
+                if (details == null)
+                    return null;
+
+                var lastEpisode = details.LastEpisodeToAir == null
+                    ? null
+                    : new TvEpisodeSnapshot(
+                        details.LastEpisodeToAir.SeasonNumber,
+                        details.LastEpisodeToAir.EpisodeNumber,
+                        details.LastEpisodeToAir.Name,
+                        details.LastEpisodeToAir.AirDate);
+                var nextEpisode = details.NextEpisodeToAir == null
+                    ? null
+                    : new TvEpisodeSnapshot(
+                        details.NextEpisodeToAir.SeasonNumber,
+                        details.NextEpisodeToAir.EpisodeNumber,
+                        details.NextEpisodeToAir.Name,
+                        details.NextEpisodeToAir.AirDate);
+
+                return TvEpisodeTracker.CreateUpdate(show, lastEpisode, nextEpisode, DateTime.Today);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Could not load episode updates for '{show.Name}': {ex.Message}");
+                return null;
+            }
+            finally
+            {
+                concurrencyLimit.Release();
+            }
+        });
+
+        var updates = (await Task.WhenAll(updateTasks))
+            .Where(item => item != null)
+            .ToList();
+        if (updates.Count == 0 || loadGeneration != _homeLoadGeneration)
+            return;
+
+        await MainThread.InvokeOnMainThreadAsync(() =>
+        {
+            if (loadGeneration != _homeLoadGeneration)
+                return;
+
+            TvEpisodeUpdates.AddRange(updates);
+            var section = new MediaList
+            {
+                Title = "New from your TV watchlist",
+                Container = TvEpisodeUpdates,
+                Items = updates
+            };
+            var picksIndex = MovieListsToDisplay.IndexOf(
+                MovieListsToDisplay.FirstOrDefault(item => item.Title == "What should I watch?"));
+            var trendingIndex = MovieListsToDisplay.IndexOf(
+                MovieListsToDisplay.FirstOrDefault(item => item.Title == "Trending movies"));
+            var insertIndex = picksIndex >= 0 ? picksIndex + 1 : trendingIndex + 1;
+            MovieListsToDisplay.Insert(Math.Max(0, insertIndex), section);
+        });
+    }
+
+    private async Task LoadPersonalizedPicksAsync()
+    {
+        var watched = _storageService.GetHistorylist(MediaType.Movie)
+            .Concat(_storageService.GetHistorylist(MediaType.Tv)).ToList();
+        var watchlisted = _storageService.GetWatchlist(MediaType.Movie)
+            .Concat(_storageService.GetWatchlist(MediaType.Tv)).ToList();
+        List<FavoritePreference> favoritePreferences;
+        try
+        {
+            favoritePreferences = JsonSerializer.Deserialize<List<FavoritePreference>>(
+                _settingsService.FavoritePicksJson) ?? new List<FavoritePreference>();
+        }
+        catch (JsonException ex)
+        {
+            Debug.WriteLine($"Could not load onboarding favorites: {ex.Message}");
+            favoritePreferences = new List<FavoritePreference>();
+        }
+
+        var preferredTitles = favoritePreferences
+            .Where(item => item.MediaType is MediaType.Movie or MediaType.Tv)
+            .Select(item => new WatchableVisualMedia
+            {
+                Id = item.Id,
+                Name = item.Name,
+                Image = item.Image,
+                MediaType = item.MediaType,
+                GenreIds = item.GenreIds
+            })
+            .ToList();
+        var profileItems = watched.Concat(watchlisted).Concat(preferredTitles).ToList();
+
+        var profileGenres = profileItems
+            .SelectMany(item => item.GenreIds ?? new List<int>())
+            .ToHashSet();
+        foreach (var item in profileItems.Where(item => item.GenreIds == null || item.GenreIds.Count == 0).Take(6))
+        {
+            try
+            {
+                var genreIds = item.MediaType == MediaType.Tv
+                    ? (await _tmdbService.GetTvShow(item.Id))?.Genres?.Select(genre => genre.Id)
+                    : (await _tmdbService.GetMovieAsync(item.Id))?.Genres?.Select(genre => genre.Id);
+                if (genreIds != null)
+                    profileGenres.UnionWith(genreIds);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Could not load recommendation profile for {item.Id}: {ex.Message}");
+            }
+        }
+
+        var candidates = new Dictionary<string, RecommendationCandidate>(StringComparer.Ordinal);
+        void AddCandidate(WatchableVisualMedia media, int? favoritePersonId = null, string favoritePersonName = null)
+        {
+            if (media == null || media.Id <= 0 || media.MediaType is not (MediaType.Movie or MediaType.Tv))
+                return;
+
+            var key = RecommendationRanker.Key(media);
+            if (!candidates.TryGetValue(key, out var candidate))
+                candidates[key] = candidate = new RecommendationCandidate { Media = media };
+            if (favoritePersonId.HasValue)
+                candidate.FavoritePersonIds.Add(favoritePersonId.Value);
+            if (!string.IsNullOrWhiteSpace(favoritePersonName))
+                candidate.FavoritePersonNames.Add(favoritePersonName);
+        }
+
+        foreach (var media in _tmdbService.TrendingMovies
+                     .Concat(_tmdbService.NowPlayingMovies)
+                     .Concat(_tmdbService.PopularMovies)
+                     .Concat(_tmdbService.TopRatedMovies)
+                     .Concat(_tmdbService.PopularTvShows)
+                     .Concat(_tmdbService.TopRatedTvShows))
+            AddCandidate(media);
+
+        var favoritePeople = _storageService.GetFavoritePersonList()
+            .Concat(favoritePreferences
+                .Where(item => item.MediaType == MediaType.People)
+                .Select(item => new WatchableVisualMedia
+                {
+                    Id = item.Id,
+                    Name = item.Name,
+                    Image = item.Image,
+                    MediaType = MediaType.People
+                }))
+            .DistinctBy(item => item.Id)
+            .Take(5);
+        foreach (var favorite in favoritePeople)
+        {
+            try
+            {
+                var person = await _tmdbService.GetPersonAsync(favorite.Id);
+                if (person?.MovieCredits?.Cast is { } movieCredits)
+                {
+                    foreach (var credit in movieCredits.Take(12))
+                    {
+                        AddCandidate(new WatchableVisualMedia
+                        {
+                            Id = credit.Id,
+                            Name = credit.Title,
+                            MediaType = MediaType.Movie,
+                            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), credit.PosterPath),
+                            TmdbRating = "",
+                            GenreIds = new List<int>()
+                        }, favorite.Id, favorite.Name);
+                    }
+                }
+
+                if (person?.TvCredits?.Cast is { } tvCredits)
+                {
+                    foreach (var credit in tvCredits.Take(12))
+                    {
+                        AddCandidate(new WatchableVisualMedia
+                        {
+                            Id = credit.Id,
+                            Name = credit.Name,
+                            MediaType = MediaType.Tv,
+                            Image = AppConstants.GetImageSource(AppConstants.GetImagePrefix(ImageType.Poster.ToString()), credit.PosterPath),
+                            TmdbRating = "",
+                            GenreIds = new List<int>()
+                        }, favorite.Id, favorite.Name);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Could not load recommendations for favorite person {favorite.Id}: {ex.Message}");
+            }
+        }
+
+        await _enrichmentService.StampFromCacheAsync(candidates.Values.Select(candidate => candidate.Media));
+        var selectedProviders = _settingsService.SelectedStreamingProviderIds;
+        if (selectedProviders.Count > 0)
+        {
+            var needsProviderData = candidates.Values
+                .Where(candidate => !selectedProviders.Contains(candidate.Media.TopProviderId))
+                .OrderByDescending(candidate => candidate.FavoritePersonIds.Count)
+                .ThenByDescending(candidate => double.TryParse(candidate.Media.TmdbRating, out var rating) ? rating : 0)
+                .Take(20)
+                .ToList();
+            using var throttle = new SemaphoreSlim(4);
+            await Task.WhenAll(needsProviderData.Select(async candidate =>
+            {
+                await throttle.WaitAsync();
+                try
+                {
+                    var providers = await _tmdbService.GetWatchProvidersAsync(
+                        candidate.Media.Id, candidate.Media.MediaType == MediaType.Tv);
+                    var provider = providers.FirstOrDefault(item => selectedProviders.Contains(item.ProviderId));
+                    if (provider != null)
+                    {
+                        candidate.Media.TopProviderId = provider.ProviderId;
+                        candidate.Media.TopProviderName = provider.ProviderName;
+                        candidate.Media.TopProviderLogo = provider.LogoUrl;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"Could not load provider for pick {candidate.Media.Id}: {ex.Message}");
+                }
+                finally
+                {
+                    throttle.Release();
+                }
+            }));
+        }
+
+        var dismissed = _picksService.GetDismissedKeys();
+        var items = RecommendationRanker.Rank(
+            candidates.Values,
+            watched.Concat(preferredTitles).Select(RecommendationRanker.Key).ToHashSet(StringComparer.Ordinal),
+            watchlisted.Select(RecommendationRanker.Key).ToHashSet(StringComparer.Ordinal),
+            profileGenres,
+            selectedProviders,
+            dismissed,
+            limit: 10);
+
+        if (items.Count == 0)
+            return;
+
+        PersonalizedPicks.AddRange(items);
+        var index = _allMediaLists.FindIndex(section => section.Title == "Trending movies");
+        var picksSection = new MediaList
+        {
+            Title = "What should I watch?",
+            Container = PersonalizedPicks,
+            Items = items
+        };
+        MovieListsToDisplay.Insert(index < 0 ? 0 : index + 1, picksSection);
+    }
+
+    [RelayCommand]
+    private async Task OpenPickDetails(WatchableVisualMedia item)
+    {
+        if (item == null)
+            return;
+
+        _picksAnalytics.TrackDetailVisit(item.MediaType);
+        await GoToDetails(item);
+    }
+
+    [RelayCommand]
+    private void DismissPick(WatchableVisualMedia item)
+    {
+        if (item == null)
+            return;
+
+        _picksService.Dismiss(item);
+        PersonalizedPicks.Remove(item);
+        UpdatePicksSection();
+    }
+
+    [RelayCommand]
+    private async Task SavePick(WatchableVisualMedia item)
+    {
+        if (item == null || !await RequireWriteAccessAsync())
+            return;
+
+        var collection = item.MediaType == MediaType.Tv
+            ? StorageService.WatchlistSeries
+            : StorageService.WatchlistMovie;
+        try
+        {
+            await _storageService.AddToStorage(collection, item);
+            item.IsOnWatchlist = true;
+            _enrichmentService.UpdateWatchlistState(item, true);
+            _settingsService.LastDataChangedTime = DateTime.Now;
+            _picksAnalytics.TrackSaved(item.MediaType);
+            WeakReferenceMessenger.Default.Send(new WatchlistChangedMessage(item.MediaType));
+            PersonalizedPicks.Remove(item);
+            UpdatePicksSection();
+            ShowSnackbar($"'{item.Name}' added to watchlist");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Could not save personalized pick: {ex.Message}");
+            ShowSnackbar($"Could not add '{item.Name}' to your watchlist. Please try again.");
+        }
+    }
+
+    private void UpdatePicksSection()
+    {
+        var section = MovieListsToDisplay.FirstOrDefault(item => item.Title == "What should I watch?");
+        if (section == null)
+            return;
+        section.Items = PersonalizedPicks.ToList();
+        if (PersonalizedPicks.Count == 0)
+            MovieListsToDisplay.Remove(section);
+    }
+
+    private void AddInitialHomeFeedSections()
     {
         if (!_hasRenderedPhaseOne)
             return;
 
-        var sectionIndex = _allMediaLists.FindIndex(section => section.Title == title);
-        if (sectionIndex < 0)
+        var sectionsToAdd = new List<MediaList>();
+        AddSection("Trending movies", _tmdbService.TrendingMovies);
+        AddSection("Now playing movies", _tmdbService.NowPlayingMovies);
+        MovieListsToDisplay.AddRange(sectionsToAdd);
+
+        void AddSection(string title, List<WatchableVisualMedia> items)
+        {
+            var section = _allMediaLists.FirstOrDefault(item => item.Title == title);
+            if (section == null || !_renderedHomeSections.Add(title))
+                return;
+
+            var sectionItems = items.Take(10).ToList();
+            section.Items = sectionItems;
+            if (sectionItems.Count > 0)
+                section.Container.AddRange(sectionItems);
+            sectionsToAdd.Add(section);
+        }
+    }
+
+    private void AddCompletedHomeFeedSections(
+        IReadOnlyDictionary<string, List<WatchableVisualMedia>> completedSections)
+    {
+        if (!_hasRenderedPhaseOne)
             return;
 
-        var section = _allMediaLists[sectionIndex];
-        var sectionItems = title == "Discover by Genre" ? items : items.Take(10).ToList();
-        if (_renderedHomeSections.Contains(title))
+        var sectionsToAdd = new List<MediaList>();
+        foreach (var section in _allMediaLists)
         {
-            if (section.Container.Count == 0 && sectionItems.Count > 0)
-            {
-                section.Items = sectionItems;
-                section.Container.AddRange(sectionItems);
-            }
-            return;
+            if (_renderedHomeSections.Contains(section.Title) ||
+                !completedSections.TryGetValue(section.Title, out var items))
+                continue;
+
+            _renderedHomeSections.Add(section.Title);
+            var sectionItems = section.Title == "Discover by Genre"
+                ? items
+                : items.Take(10).ToList();
+            if (sectionItems.Count == 0)
+                continue;
+
+            section.Items = sectionItems;
+            section.Container.AddRange(sectionItems);
+            sectionsToAdd.Add(section);
         }
 
-        _renderedHomeSections.Add(title);
-        section.Items = sectionItems;
-        if (sectionItems.Count > 0)
-            section.Container.AddRange(sectionItems);
-
-        var insertIndex = _allMediaLists
-            .Take(sectionIndex)
-            .Count(loadedSection => MovieListsToDisplay.Contains(loadedSection));
-        MovieListsToDisplay.Insert(insertIndex, section);
+        if (sectionsToAdd.Count > 0)
+            MovieListsToDisplay.AddRange(sectionsToAdd);
     }
 
     // ── Quick Actions (3-dot menu) ────────────────────────────────────────────

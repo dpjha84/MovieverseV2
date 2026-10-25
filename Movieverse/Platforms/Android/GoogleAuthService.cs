@@ -115,15 +115,20 @@ public class GoogleAuthService : IAuthService
         EnsureGoogleAccount();
         var lists = await GetUserCollection("custom-media-lists").GetDocumentsAsync<CustomMediaList>();
         return lists.Documents
-            .Select(document => new CustomMediaList { Id = document.Reference.Id, Name = document.Data.Name })
+            .Select(document => new CustomMediaList
+            {
+                Id = document.Reference.Id,
+                Name = document.Data.Name,
+                Description = document.Data.Description
+            })
             .OrderBy(list => list.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }
 
-    public async Task<CustomMediaList> CreateCustomMediaList(string name)
+    public async Task<CustomMediaList> CreateCustomMediaList(string name, string description)
     {
         EnsureGoogleAccount();
-        var list = new CustomMediaList { Name = name };
+        var list = new CustomMediaList { Name = name, Description = description };
         var document = GetUserCollection("custom-media-lists").CreateDocument();
         await document.SetDataAsync(list);
         list.Id = document.Id;

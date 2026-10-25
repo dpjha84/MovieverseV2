@@ -18,7 +18,10 @@ public partial class EpisodeDetailsPageModel : DetailViewModel
     [ObservableProperty] private int _watchProvidersCount;
 
     public EpisodeDetailsPageModel(TmdbService tmdbService, IConnectivity connectivity, OClient oClient,
-        StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService) : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService)
+        StorageService storageService, IInAppReviewService reviewService, ISettingsService settingsService,
+        IReleaseReminderService releaseReminderService, ReleaseReminderAnalytics releaseReminderAnalytics)
+        : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService,
+            releaseReminderService, releaseReminderAnalytics)
     {
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {

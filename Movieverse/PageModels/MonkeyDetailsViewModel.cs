@@ -27,8 +27,11 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
         OClient oClient,
         StorageService storageService,
         IInAppReviewService reviewService,
-        ISettingsService settingsService)
-        : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService)
+        ISettingsService settingsService,
+        IReleaseReminderService releaseReminderService,
+        ReleaseReminderAnalytics releaseReminderAnalytics)
+        : base(tmdbService, connectivity, oClient, storageService, reviewService, settingsService,
+            releaseReminderService, releaseReminderAnalytics)
     {
         pageToDataMapping = new Dictionary<string, ObservableRangeCollection<WatchableVisualMedia>>
         {
@@ -101,6 +104,7 @@ public partial class MonkeyDetailsViewModel : DetailViewModel
 
         ReleaseDate = Media.ReleaseDate?.ToString("dd-MMM-yyyy") ?? "N/A";
         ReleaseYear = Media.ReleaseDate?.Year.ToString() ?? "";
+        await LoadReleaseReminderStatusAsync(Media.ReleaseDate, MediaType.Movie);
         Duration = Media.Runtime.HasValue ? $"{Media.Runtime} min" : "";
         GenreText = Media.Genres != null
             ? string.Join(", ", Media.Genres.Select(x => x.Name).Take(2))

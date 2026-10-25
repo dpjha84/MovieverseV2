@@ -14,6 +14,20 @@ public partial class MediaDetailHeader : ContentView
         this.Loaded += (s, e) => ApplySystemInsets();
     }
 
+    public static readonly BindableProperty IsOverviewExpandedProperty =
+        BindableProperty.Create(nameof(IsOverviewExpanded), typeof(bool), typeof(MediaDetailHeader), false,
+            propertyChanged: (bindable, _, value) =>
+            {
+                var header = (MediaDetailHeader)bindable;
+                header.OverviewToggleText = (bool)value ? "See less" : "See more";
+            });
+
+    public static readonly BindableProperty HasLongOverviewProperty =
+        BindableProperty.Create(nameof(HasLongOverview), typeof(bool), typeof(MediaDetailHeader), false);
+
+    public static readonly BindableProperty OverviewToggleTextProperty =
+        BindableProperty.Create(nameof(OverviewToggleText), typeof(string), typeof(MediaDetailHeader), "See more");
+
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
@@ -94,6 +108,21 @@ public partial class MediaDetailHeader : ContentView
     public static readonly BindableProperty ManageCustomListsProperty =
         BindableProperty.Create(nameof(ManageCustomLists), typeof(ICommand), typeof(MediaDetailHeader));
 
+    public static readonly BindableProperty ToggleReleaseReminderProperty =
+        BindableProperty.Create(nameof(ToggleReleaseReminder), typeof(ICommand), typeof(MediaDetailHeader));
+
+    public static readonly BindableProperty HasReleaseReminderOptionProperty =
+        BindableProperty.Create(nameof(HasReleaseReminderOption), typeof(bool), typeof(MediaDetailHeader));
+
+    public static readonly BindableProperty IsReleaseReminderSetProperty =
+        BindableProperty.Create(nameof(IsReleaseReminderSet), typeof(bool), typeof(MediaDetailHeader));
+
+    public static readonly BindableProperty ReleaseReminderGlyphProperty =
+        BindableProperty.Create(nameof(ReleaseReminderGlyph), typeof(string), typeof(MediaDetailHeader));
+
+    public static readonly BindableProperty ReleaseReminderActionTextProperty =
+        BindableProperty.Create(nameof(ReleaseReminderActionText), typeof(string), typeof(MediaDetailHeader));
+
     public static readonly BindableProperty GotoImdbProperty =
         BindableProperty.Create(nameof(GotoImdb), typeof(ICommand), typeof(MediaDetailHeader));
 
@@ -134,7 +163,14 @@ public partial class MediaDetailHeader : ContentView
 
     public static readonly BindableProperty OverviewProperty =
         BindableProperty.Create(nameof(Overview), typeof(string), typeof(MediaDetailHeader),
-            propertyChanged: (b, _, n) => ((MediaDetailHeader)b).HasOverview = !string.IsNullOrEmpty((string)n));
+            propertyChanged: (b, _, n) =>
+            {
+                var header = (MediaDetailHeader)b;
+                var overview = n as string;
+                header.HasOverview = !string.IsNullOrWhiteSpace(overview);
+                header.HasLongOverview = overview?.Length > 180;
+                header.IsOverviewExpanded = false;
+            });
 
     public static readonly BindableProperty HasOverviewProperty =
         BindableProperty.Create(nameof(HasOverview), typeof(bool), typeof(MediaDetailHeader), false);
@@ -226,6 +262,9 @@ public partial class MediaDetailHeader : ContentView
     public bool HasEpisodeNumber { get => (bool)GetValue(HasEpisodeNumberProperty); set => SetValue(HasEpisodeNumberProperty, value); }
     public string Overview { get => (string)GetValue(OverviewProperty); set => SetValue(OverviewProperty, value); }
     public bool HasOverview { get => (bool)GetValue(HasOverviewProperty); set => SetValue(HasOverviewProperty, value); }
+    public bool HasLongOverview { get => (bool)GetValue(HasLongOverviewProperty); private set => SetValue(HasLongOverviewProperty, value); }
+    public bool IsOverviewExpanded { get => (bool)GetValue(IsOverviewExpandedProperty); private set => SetValue(IsOverviewExpandedProperty, value); }
+    public string OverviewToggleText { get => (string)GetValue(OverviewToggleTextProperty); private set => SetValue(OverviewToggleTextProperty, value); }
     public string Tagline { get => (string)GetValue(TaglineProperty); set => SetValue(TaglineProperty, value); }
     public bool HasTagline { get => (bool)GetValue(HasTaglineProperty); set => SetValue(HasTaglineProperty, value); }
 
@@ -261,6 +300,14 @@ public partial class MediaDetailHeader : ContentView
     public ICommand AddToWatchlist { get => (ICommand)GetValue(AddToWatchlistProperty); set => SetValue(AddToWatchlistProperty, value); }
     public ICommand AddToHistory { get => (ICommand)GetValue(AddToHistoryProperty); set => SetValue(AddToHistoryProperty, value); }
     public ICommand ManageCustomLists { get => (ICommand)GetValue(ManageCustomListsProperty); set => SetValue(ManageCustomListsProperty, value); }
+    public ICommand ToggleReleaseReminder { get => (ICommand)GetValue(ToggleReleaseReminderProperty); set => SetValue(ToggleReleaseReminderProperty, value); }
+    public bool HasReleaseReminderOption { get => (bool)GetValue(HasReleaseReminderOptionProperty); set => SetValue(HasReleaseReminderOptionProperty, value); }
+
+    private void ToggleOverview_OnClicked(object? sender, EventArgs e) =>
+        IsOverviewExpanded = !IsOverviewExpanded;
+    public bool IsReleaseReminderSet { get => (bool)GetValue(IsReleaseReminderSetProperty); set => SetValue(IsReleaseReminderSetProperty, value); }
+    public string ReleaseReminderGlyph { get => (string)GetValue(ReleaseReminderGlyphProperty); set => SetValue(ReleaseReminderGlyphProperty, value); }
+    public string ReleaseReminderActionText { get => (string)GetValue(ReleaseReminderActionTextProperty); set => SetValue(ReleaseReminderActionTextProperty, value); }
     public ICommand GotoImdb { get => (ICommand)GetValue(GotoImdbProperty); set => SetValue(GotoImdbProperty, value); }
     public ICommand GotoTmdb { get => (ICommand)GetValue(GotoTmdbProperty); set => SetValue(GotoTmdbProperty, value); }
     public ICommand ShareMedia { get => (ICommand)GetValue(ShareMediaProperty); set => SetValue(ShareMediaProperty, value); }

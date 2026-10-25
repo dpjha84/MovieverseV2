@@ -18,7 +18,7 @@ public interface IAuthService
     Task RemoveFromCollection(string collectionName, int id);
     Task<List<WatchableVisualMedia>> GetDocuments(string collectionName);
     Task<List<CustomMediaList>> GetCustomMediaLists();
-    Task<CustomMediaList> CreateCustomMediaList(string name);
+    Task<CustomMediaList> CreateCustomMediaList(string name, string description);
     Task AddToCustomMediaList(string listId, WatchableVisualMedia media);
     Task RemoveFromCustomMediaList(string listId, int mediaId);
 }

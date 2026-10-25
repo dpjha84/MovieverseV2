@@ -28,16 +28,34 @@
         Command="{Binding NavigatedFromCommand}" />
     </ContentPage.Behaviors>
 
-    <Grid RowDefinitions="40,*,50"
+    <Grid RowDefinitions="44,*,50"
           RowSpacing="0"
           BackgroundColor="{AppThemeBinding Light={StaticResource DarkBackground}, Dark={StaticResource DarkBackground}}">
-        <HorizontalStackLayout Grid.Row="0">
-            <custom:BackButton/>
-            <Label Margin="10,10,0,10"
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" Padding="0,0,12,0">
+            <custom:BackButton Grid.Column="0" />
+            <Label Grid.Column="1"
+                   Margin="10,0"
                    VerticalTextAlignment="Center"
                    Text="{Binding ItemsTitle}"
-                   Style="{StaticResource BoldLargeLabel}" />
-        </HorizontalStackLayout>
+                   Style="{StaticResource BoldLargeLabel}"
+                   LineBreakMode="TailTruncation"
+                   MaxLines="1" />
+            <Button Grid.Column="2"
+                    Text="Sort"
+                    Padding="8,0"
+                    HeightRequest="36"
+                    BackgroundColor="Transparent"
+                    TextColor="{StaticResource PrimaryDark}"
+                    Command="{Binding SortItemsCommand}" />
+            <Button Grid.Column="3"
+                    Text="Similar +"
+                    Padding="4,0"
+                    HeightRequest="36"
+                    BackgroundColor="Transparent"
+                    TextColor="{StaticResource PrimaryDark}"
+                    IsVisible="{Binding CanAddSimilarTitles}"
+                    Command="{Binding AddSimilarTitlesCommand}" />
+        </Grid>
         <custom:AdmobControl Grid.Row="2" />
         <custom:MediaGridView Grid.Row="1" ItemsSource="{Binding Items}"></custom:MediaGridView>
         <Border Background="White" Grid.RowSpan="3"

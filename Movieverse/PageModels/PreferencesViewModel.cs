@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Movieverse.Caching;
 using Movieverse.Messages;
@@ -10,7 +10,12 @@ public partial class PreferencesViewModel : SettingsPageModel
 {
     private readonly ISettingsService _settingsService;
 
-    public PreferencesViewModel(TmdbService tmdbService, IInAppReviewService reviewService, ISettingsService settingsService) : base(tmdbService, null, reviewService, settingsService)
+    public PreferencesViewModel(
+        TmdbService tmdbService,
+        IInAppReviewService reviewService,
+        ISettingsService settingsService,
+        IWeeklyRecapService weeklyRecapService)
+        : base(tmdbService, null, reviewService, settingsService, weeklyRecapService)
     {
         _settingsService = settingsService;
     }

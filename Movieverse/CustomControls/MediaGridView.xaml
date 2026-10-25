@@ -8,7 +8,7 @@
     
     <CollectionView.ItemTemplate>
         <DataTemplate x:DataType="models:WatchableVisualMedia">
-        <VerticalStackLayout Margin="5">
+        <VerticalStackLayout Margin="7">
             <Border x:Name=""
                HeightRequest="160"
                WidthRequest="110"
@@ -47,16 +47,14 @@
                     </Border>
                 </Grid>
             </Border>
-            <Grid Margin="10,5,0,20"
+            <Grid Margin="7,5,0,20"
                   WidthRequest="120"
                   Grid.RowDefinitions="Auto,Auto">
-                <Label MaxLines="2"
-                       LineBreakMode="TailTruncation"
+                <Label LineBreakMode="WordWrap"
                        WidthRequest="110"
                        Style="{StaticResource SmallLabel}"
                        Text="{Binding Name}" />
-                <Label MaxLines="2"
-                       LineBreakMode="TailTruncation"
+                <Label LineBreakMode="WordWrap"
                        WidthRequest="110"
                        Grid.Row="1"
                        IsVisible="{Binding ExtraInfo, Converter={StaticResource StringNullOrEmptyBoolConverter}}"

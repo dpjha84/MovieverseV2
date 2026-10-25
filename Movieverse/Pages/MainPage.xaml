@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:pages="clr-namespace:Movieverse.Pages"
              xmlns:pageModels="clr-namespace:Movieverse.PageModels"
+             xmlns:models="clr-namespace:Movieverse.Models"
              xmlns:customControls="clr-namespace:Movieverse.CustomControls"
+             xmlns:f="clr-namespace:Fonts"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:selectors="using:Movieverse.Selectors"
              xmlns:dx="clr-namespace:DevExpress.Maui.CollectionView;assembly=DevExpress.Maui.CollectionView"
@@ -17,11 +19,134 @@
     </pages:EdgeToEdgePage.Behaviors>
 
     <pages:EdgeToEdgePage.Resources>
+        <DataTemplate x:Key="PersonalizedPicksRow" x:DataType="models:MediaList">
+            <VerticalStackLayout Padding="12,12,12,8" Spacing="8" HeightRequest="300">
+                <Label Text="{Binding Title}"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource LightOnDarkBackground}" />
+                <dx:DXCollectionView ItemsSource="{Binding Container}"
+                                     Orientation="Horizontal"
+                                     ItemSize="280"
+                                     ItemSpacing="0"
+                                     HeightRequest="350"
+                                     IsScrollBarVisible="False"
+                                     SelectionMode="None">
+                    <dx:DXCollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:WatchableVisualMedia">
+                            <VerticalStackLayout WidthRequest="250" Spacing="4">
+                                <Border Padding="0"
+                                        HeightRequest="150"
+                                        WidthRequest="250"
+                                        Margin="5,0"
+                                        Style="{StaticResource BorderCardView}">
+                                    <Grid>
+                                        <Image Aspect="AspectFill">
+                                            <Image.Source>
+                                                <UriImageSource Uri="{Binding Image}"
+                                                                CachingEnabled="True"
+                                                                CacheValidity="14.00:00:00" />
+                                            </Image.Source>
+                                        </Image>
+                                        <Border Padding="0"
+                                                Background="{Binding TmdbRating, Converter={StaticResource RatingToColorConverter}}"
+                                                HeightRequest="25"
+                                                WidthRequest="30"
+                                                Margin="5"
+                                                HorizontalOptions="End"
+                                                VerticalOptions="Start"
+                                                StrokeShape="RoundRectangle 10">
+                                            <Label Text="{Binding TmdbRating}"
+                                                   Style="{StaticResource SmallLabel}"
+                                                   TextColor="White"
+                                                   HorizontalTextAlignment="Center"
+                                                   VerticalTextAlignment="Center" />
+                                        </Border>
+                                        <Border IsVisible="{Binding IsOnWatchlist}"
+                                                Background="#CC17171A"
+                                                Padding="5"
+                                                HorizontalOptions="Start"
+                                                VerticalOptions="Start">
+                                            <Label Text="Saved" TextColor="White" FontSize="11" />
+                                        </Border>
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding x:DataType='pageModels:MoviesViewModel', Source={RelativeSource AncestorType={x:Type pageModels:MoviesViewModel}}, Path=OpenPickDetailsCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Grid.GestureRecognizers>
+                                    </Grid>
+                                </Border>
+                                <Label Text="{Binding Name}"
+                                       WidthRequest="250"
+                                       LineBreakMode="WordWrap"
+                                       Style="{StaticResource SmallLabel}" />
+                                <Label Text="{Binding RecommendationReason}"
+                                       WidthRequest="250"
+                                       LineBreakMode="WordWrap"
+                                       FontSize="9"
+                                       TextColor="#888888"
+                                       FontAttributes="Italic" />
+                                <HorizontalStackLayout Spacing="10"
+                                                       HorizontalOptions="Start">
+                                    <Grid WidthRequest="44"
+                                          HeightRequest="40"
+                                          AutomationProperties.Name="Save to watchlist">
+                                        <Border HeightRequest="40"
+                                                WidthRequest="40"
+                                                Padding="0"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center"
+                                                Stroke="#555555"
+                                                StrokeThickness="1"
+                                                StrokeShape="RoundRectangle 20">
+                                            <ImageButton Source="{StaticResource IconWatchlistAdd}" Padding="10"
+                                                   HeightRequest="10" WidthRequest="10"
+                                                         Command="{Binding x:DataType='pageModels:MoviesViewModel', Source={RelativeSource AncestorType={x:Type pageModels:MoviesViewModel}}, Path=SavePickCommand}"
+CommandParameter="{Binding .}"/>
+                                            <!--<Border.GestureRecognizers>
+                                                    <TapGestureRecognizer
+                                                        Command="{Binding x:DataType='pageModels:MoviesViewModel', Source={RelativeSource AncestorType={x:Type pageModels:MoviesViewModel}}, Path=SavePickCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                                </Border.GestureRecognizers>-->
+                                        </Border>
+                                        
+                                    </Grid>
+                                    <Grid WidthRequest="44"
+                                          HeightRequest="40"
+                                          AutomationProperties.Name="Dismiss recommendation">
+                                        <Border HeightRequest="40"
+                                                WidthRequest="40"
+                                                Padding="0"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center"
+                                                Stroke="#555555"
+                                                StrokeThickness="1"
+                                                StrokeShape="RoundRectangle 20">
+                                            <Label Text="×"
+                                                   FontSize="24"
+                                                   TextColor="Gray"
+                                                   HorizontalTextAlignment="Center"
+                                                   VerticalTextAlignment="Center" />
+                                        </Border>
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding x:DataType='pageModels:MoviesViewModel', Source={RelativeSource AncestorType={x:Type pageModels:MoviesViewModel}}, Path=DismissPickCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Grid.GestureRecognizers>
+                                    </Grid>
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </dx:DXCollectionView.ItemTemplate>
+                </dx:DXCollectionView>
+            </VerticalStackLayout>
+        </DataTemplate>
         <selectors:DefaultDataTemplateSelector x:Key="DefaultDataTemplateSelector"
                                                PeopleListTemplate="{StaticResource PeopleListRow}"
                                                MovieListTemplate="{StaticResource MovieListRow}"
                                                TopRatedListTemplate="{StaticResource TopRatedListRow}"
                                                TrendingMoviesTemplate="{StaticResource TrendingListRow}"
+                                               RecommendationsTemplate="{StaticResource PersonalizedPicksRow}"
                                                VideoTemplate="{StaticResource VideoListRow}"
                                                DiscoverTemplate="{StaticResource DiscoverIemsRow}"/>
     </pages:EdgeToEdgePage.Resources>
@@ -86,8 +211,7 @@
                    FontAttributes="Bold"
                    TextColor="{StaticResource LabelTextDark}"
                    Margin="20,0,20,16"
-                   LineBreakMode="TailTruncation"
-                   MaxLines="1" />
+                   LineBreakMode="WordWrap" />
 
                 <!-- Divider -->
                 <BoxView HeightRequest="1"
